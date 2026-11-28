@@ -138,7 +138,9 @@ RECORDING_REMEDY = "Setting up the AI interviewer records it, which is {required
 
 # ---------------------------------------------------------------------------- the wire's fixed words
 
-MARK = "Keel · AI interviewer"
+#: Spec 174 FR-1 (keel-cloud 287 T1, `InterviewerPlayer.MARK`, contract 98): the served mark; 094's words before 287.
+MARK = "Keel · AI research assistant"
+MARK_BEFORE_287 = "Keel · AI interviewer"
 FAILURE = "One of the clips could not be recorded."
 RECORDING_STATES = ("NOT_RECORDED", "RECORDING", "READY", "FAILED")
 #: Spec 247 (FR-5): a kind's own states -- NOT_SET_UP in place of 094's project-level NOT_RECORDED.
@@ -161,8 +163,16 @@ INSUFFICIENT_PROJECT = "INSUFFICIENT_CREDITS_FOR_NEW_PROJECT"
 #: source, the composer's own constants (`tests/test_interviewer_marks.py` holds them to its source). The opening says
 #: who speaks, whose idea it is (`{First}`: `Interview.founderFirstName` as served, else *The founder*), the route the
 #: link takes and how to answer; the problem and the idea passages close on a beat to think, then the count.
-INTRODUCED = "I'm Keel's interviewer. I'm an AI, not a person."
-HOW_TO_ANSWER = "Say the answer that fits, or tap it."
+#: Spec 174 FR-1 (keel-cloud 287 FR-1, keel-cloud-docs `37e62aef`): the one opening on every link and route --
+#: `INTRODUCED`, *{First}* + `EXPLORING`, `WHAT_HAPPENS`, `HOW_TO_ANSWER`; the route is no longer said (the four route
+#: lines stay as the links' names for their route). 101's two sentences are `*_BEFORE_287`.
+INTRODUCED = "Hi! I'm Keel's AI research assistant."
+EXPLORING = " is exploring a topic you may have experience with."
+WHAT_HAPPENS = ("I'll briefly introduce the topic and ask you a few questions. There are no right or wrong answers. Just "
+                "share your experience.")
+HOW_TO_ANSWER = "You can say the answer that fits or simply tap it."
+INTRODUCED_BEFORE_287 = "I'm Keel's interviewer. I'm an AI, not a person."
+HOW_TO_ANSWER_BEFORE_287 = "Say the answer that fits, or tap it."
 FULL_ROUTE = "First the problem, then the idea, with a few questions about each."
 #: 101 judgement call 3: the decision-maker's link opens with the idea, then the money side.
 COMMERCIAL_ROUTE = "First the idea, then a few questions on the money side."
@@ -198,13 +208,38 @@ def number(n: int) -> str:
 
 
 def opening(first: str | None, commercial_link: bool = False, *, checked: bool = False) -> str:
-    """`PassageComposer.opening`: *I'm Keel's interviewer. I'm an AI, not a person. {First} has an idea for a problem
-    you may know. First the problem, then the idea, with a few questions about each. Say the answer that fits, or tap
-    it.* -- the decision-maker's link says its own route. Spec 124 FR-3 (keel-cloud 194 FR-2): `checked` -- the link
-    asks a condition before the idea (no gate) -- says `CHECKED_COMMERCIAL_ROUTE`."""
+    """`PassageComposer.opening` since keel-cloud 287 FR-1 (spec 174 FR-1): one wording for every link, whatever the
+    route -- *Hi! I'm Keel's AI research assistant. {First} is exploring a topic you may have experience with. I'll
+    briefly introduce the topic and ask you a few questions. There are no right or wrong answers. Just share your
+    experience. You can say the answer that fits or simply tap it.* (`{First}`: `Interview.founderFirstName` as served,
+    else *The founder*). `commercial_link` and `checked` name the route, which is no longer said; they are kept for the
+    callers (and `opening_before_287`)."""
+    founder = (first or "").strip() or FOUNDER_FALLBACK
+    return _join(INTRODUCED, founder + EXPLORING, WHAT_HAPPENS, HOW_TO_ANSWER)
+
+
+def opening_before_287(first: str | None, commercial_link: bool = False, *, checked: bool = False) -> str:
+    """The opening keel-cloud 101 / 194 composed until contract 98: who speaks, whose idea, the route, how to answer --
+    what a recording made before 287 still says."""
     founder = (first or "").strip() or FOUNDER_FALLBACK
     route = (CHECKED_COMMERCIAL_ROUTE if checked else COMMERCIAL_ROUTE) if commercial_link or checked else FULL_ROUTE
-    return _join(INTRODUCED, f"{founder} has an idea for a problem you may know.", route, HOW_TO_ANSWER)
+    return _join(INTRODUCED_BEFORE_287, f"{founder} has an idea for a problem you may know.", route,
+                 HOW_TO_ANSWER_BEFORE_287)
+
+
+def spoken_opening(interview: dict | None) -> str | None:
+    """Spec 174 FR-3: the OPENING clip's words for the link `interview` serves, as keel-cloud 287 composes them
+    (`PassageComposer.compose`): a link whose films are served and that opens on the idea (the money link, spec 288's
+    `MoneyLink`) -- None, its opening is not 287's; a link whose films are served with a gate (the solution link) -- the
+    one opening, then `passages.opening` (who believes what); every other link -- the one opening."""
+    iv = interview or {}
+    passages = iv.get("passages") or None
+    first = iv.get("founderFirstName")
+    if passages and (iv.get("kind") == "COMMERCIAL_LINK" or not iv.get("gate")):
+        return None
+    if passages:
+        return _join(opening(first), passage_said(passages.get("opening")) if passages.get("opening") else None)
+    return opening(first)
 
 
 def then(count: int, about: str) -> str:
@@ -301,6 +336,7 @@ def before_101(kind: str, script: str) -> str:
 
 #: The full link's opening when the interview serves no first name.
 OPENING = opening(None)
+OPENING_BEFORE_287 = opening_before_287(None)
 DIDNT_CATCH = "I didn't catch that, could you say it again?"
 PILOT_ASK = "Would you like to take part in the pilot?"
 #: keel-cloud 158 T013 (`ItemFrames.ONE_MORE`, `PassageComposer.ONE_MORE`): the ITEM_MORE clip and the written second
@@ -325,12 +361,180 @@ GATE_YES_OR_NO = "Yes or no."
 #: `GOT_IT`, `TWO_MINUTES` once it is built -- contract 97, not on keel-cloud-docs master at this spec): the respondent's
 #: long answers -- the one ask after eight seconds of quiet, the acknowledgement on the close, the two-minute cap's line.
 #: No slot, no persona, no model: the same on every link. The stub walks read the page's captions against these.
+#: Spec 174 FR-1 (keel-web 283 FR-2): `ANYTHING_ELSE` is kept for the pre-283 players the matrix may still meet -- on
+#: 283's player no free window says it (the record control's stop closes the window, never the quiet); it is no
+#: longer expected on the story.
 ANYTHING_ELSE = 'Anything else? Say "that\'s it" when you are done.'
 GOT_IT = "Got it. Thank you."
 TWO_MINUTES = "That is two minutes. I have kept every word."
 LONG_LINES = (ANYTHING_ELSE, GOT_IT, TWO_MINUTES)
 #: keel-web 274 FR-3: the solution link's bridge to the film, captioned as said (`SolutionLink.TO_THE_FILM`).
 TO_THE_FILM = "Let us see it."
+
+
+# ------------------------------------------------------------- spec 174: the stranger's conversation (keel-cloud 287)
+
+#: Spec 174 FR-1 (keel-cloud 287 FR-3, `SpokenCap.STORY_ASK`): the story prompt's fixed second sentence, the same on the
+#: spoken prompt and the written one; 170's *Tell us what happened.* before contract 98.
+STORY_ASK = "Tell me how you did it, what got in your way, and what it cost you."
+STORY_ASK_BEFORE_287 = "Tell us what happened."
+#: keel-cloud 287 FR-4 (`PassageComposer.STORY_WAY` / `STORY_LIMIT` / `STORY_COST`): the three fixed follow-ups -- the
+#: way where the story did not tell it, and a limitation's or a pain's line where the reading's own question was
+#: refused (or the board has none); said and written the same.
+STORY_WAY = "How did you do it that time?"
+STORY_LIMIT = "What got in your way?"
+STORY_COST = "What did it cost you?"
+STORY_FIXED = {"way": STORY_WAY, "limit": STORY_LIMIT, "cost": STORY_COST}
+#: keel-cloud 287 FR-4 (`StoryFollowUps.MAX`, keel-web 283 `MAX_STORY_FOLLOW_UPS`): at most three follow-ups a story.
+MAX_STORY_FOLLOW_UPS = 3
+#: The plan's order (`StoryFollowUps.plan`): every pending board limitation in the board's order, then the way, then
+#: every pain not said.
+STORY_FOLLOW_UP_ORDER = ("limit", "way", "cost")
+#: The two frames the reading writes inside and code holds (287's *How do you handle ...?* / *And ..., how much does
+#: that cost you?*); the stack's fake reading (`FakeStoryReadings.experienceRead`) fills them with the board's own words:
+#: *How do you handle it when {limitation}?* and *And {pain}, how much does that cost you?*.
+LIMIT_FRAME = re.compile(r"^How do you handle (?P<subject>.+)\?$")
+COST_FRAME = re.compile(r"^And (?P<subject>.+), how much does that cost you\?$")
+
+
+def _stop(text: str | None) -> str:
+    return re.sub(r"[.!?]+$", "", str(text or "")).strip()
+
+
+def _lower_first(text: str) -> str:
+    return text[:1].lower() + text[1:] if text else text
+
+
+def fake_limit_question(limit: str | None) -> str:
+    """`FakeStoryReadings.experienceRead`'s question for a board limitation the story did not hit."""
+    return f"How do you handle it when {_lower_first(_stop(limit))}?"
+
+
+def fake_cost_question(cost: str | None) -> str:
+    """`FakeStoryReadings.experienceRead`'s question for a board pain the story did not say."""
+    return f"And {_lower_first(_stop(cost))}, how much does that cost you?"
+
+
+def story_follow_up_kind(text: str | None) -> str | None:
+    """Which slot a follow-up the sheet asks is, by its words (the page draws the question, not its kind): the way's
+    fixed line, a limitation's (the frame or the fixed line), a pain's (the frame or the fixed line); None otherwise."""
+    t = " ".join(str(text or "").split())
+    if t == STORY_WAY:
+        return "way"
+    if t == STORY_LIMIT or LIMIT_FRAME.match(t):
+        return "limit"
+    if t == STORY_COST or COST_FRAME.match(t):
+        return "cost"
+    return None
+
+
+def _subject(text: str, frame: re.Pattern) -> str | None:
+    m = frame.match(" ".join(str(text or "").split()))
+    return m.group("subject").strip() if m else None
+
+
+def follow_up_answer(question: str | None, scripted=None, n: int = 0) -> str:
+    """Spec 174 FR-2: what a walk's stranger says to the story's `n`-th follow-up -- the entry's scripted answer where it
+    has one (`scripted`: a list in the order asked, or a dict by slot -- `limit`, `way`, `cost` -- whose value is the
+    words or a list of them), else one sentence that names what was asked: the limitation (*When {it}, I sort it out
+    by hand, one at a time.*), the way, or the pain. Never a number, never empty."""
+    kind = story_follow_up_kind(question)
+    if isinstance(scripted, (list, tuple)) and n < len(scripted) and str(scripted[n] or "").strip():
+        return str(scripted[n]).strip()
+    if isinstance(scripted, dict) and kind in scripted:
+        said = scripted[kind]
+        if isinstance(said, (list, tuple)):
+            said = said[min(n, len(said) - 1)] if said else None
+        if str(said or "").strip():
+            return str(said).strip()
+    if kind == "limit":
+        subject = _subject(question or "", LIMIT_FRAME)
+        if subject and subject.lower().startswith("it when "):
+            return f"When {subject[len('it when '):]}, I sort it out by hand, one at a time."
+        if subject:
+            return f"I handle {subject} by hand, one at a time."
+        return "The tools did not line up, so I sorted it out by hand."
+    if kind == "way":
+        return "I did it by hand that time, one step after another."
+    if kind == "cost":
+        subject = _subject(question or "", COST_FRAME)
+        if subject:
+            return f"{subject[:1].upper()}{subject[1:]} costs me most of an afternoon each time."
+        return "It cost me most of an afternoon."
+    return "I sorted it out by hand that time."
+
+
+def _board_limits(board: dict | None) -> list[str]:
+    limits = (board or {}).get("limits") or []
+    return [str(x.get("limit") if isinstance(x, dict) else x) for x in limits]
+
+
+def _board_costs(board: dict | None) -> list[str]:
+    b = board or {}
+    if isinstance(b.get("costs"), list):
+        return [str(x.get("cost") if isinstance(x, dict) else x) for x in b["costs"]]
+    pain = b.get("cost") or b.get("pain")
+    return [str(pain)] if pain else []
+
+
+def story_follow_up_faults(served, asked=None, board: dict | None = None, *, story_item: str | None = None,
+                           full: bool = False, fake_reading: bool = False) -> list[str]:
+    """Spec 174 FR-3: the story's follow-ups (`Transcript.storyFollowUps` as the story's window served them) held to
+    keel-cloud 287's plan -- at most three; limitations first, then the way, then the pains; each on its own `itemId`
+    (never the story's); the way's words the fixed line; a limitation's or a pain's the frame or its slot's fixed line
+    (a fixed line names no `limitK` / `costK`); `spoken` the same as `text`; the limitations' `limitK` in the board's
+    order. `board` (`{limits, cost}` as `film_told.board_of` reads the film's story): every `limitK` / `costK` on it,
+    and (`fake_reading`, the stack's `FakeStoryReadings`) each composed question the board's own words. `full`: the walk
+    told every limitation, the way and the pain -- none is owed. `asked`: the questions the page asked, one window
+    each, in the served order. The faults, by name; none is right."""
+    served = [f for f in (served or []) if isinstance(f, dict)]
+    faults: list[str] = []
+    if len(served) > MAX_STORY_FOLLOW_UPS:
+        faults.append(f"{len(served)} follow-ups served, past the cap of {MAX_STORY_FOLLOW_UPS}")
+    kinds = [f.get("kind") for f in served]
+    unknown = [k for k in kinds if k not in STORY_FOLLOW_UP_ORDER]
+    if unknown:
+        faults.append(f"a follow-up of no known kind: {unknown}")
+    elif [STORY_FOLLOW_UP_ORDER.index(k) for k in kinds] != sorted(STORY_FOLLOW_UP_ORDER.index(k) for k in kinds):
+        faults.append(f"the follow-ups out of 287's order (the limitations, the way, the pains): {kinds}")
+    if kinds.count("way") > 1:
+        faults.append("the way asked twice")
+    ids = [f.get("itemId") for f in served]
+    if any(not i for i in ids) or len(set(ids)) != len(ids) or (story_item and story_item in ids):
+        faults.append(f"the follow-ups' windows are not their own items: {ids}")
+    limits, costs = _board_limits(board), _board_costs(board)
+    ks = [f.get("limitK") for f in served if f.get("kind") == "limit" and f.get("limitK") is not None]
+    if ks != sorted(set(ks)):
+        faults.append(f"the limitations not asked once each in the board's order: {ks}")
+    for f in served:
+        kind, text = f.get("kind"), " ".join(str(f.get("text") or "").split())
+        if f.get("spoken") is not None and " ".join(str(f.get("spoken")).split()) != text:
+            faults.append(f"said and written differ: {f.get('spoken')!r} / {text!r}")
+        if kind == "way" and text != STORY_WAY:
+            faults.append(f"the way's follow-up is not *{STORY_WAY}*: {text!r}")
+        for slot, fixed, frame, key, rows, compose in (
+                ("limit", STORY_LIMIT, LIMIT_FRAME, "limitK", limits, fake_limit_question),
+                ("cost", STORY_COST, COST_FRAME, "costK", costs, fake_cost_question)):
+            if kind != slot:
+                continue
+            if text == fixed:
+                if f.get(key) is not None:
+                    faults.append(f"the fixed *{fixed}* names {key} {f.get(key)}")
+            elif not frame.match(text):
+                faults.append(f"a {slot} follow-up outside 287's frame: {text!r}")
+            elif rows and not (isinstance(f.get(key), int) and 0 <= f[key] < len(rows)):
+                faults.append(f"a {slot} follow-up's {key} {f.get(key)!r} is not on the board ({len(rows)})")
+            elif rows and fake_reading and text != compose(rows[f[key]]):
+                faults.append(f"the fake reading's {slot} question is not the board's words: {text!r} / "
+                              f"{compose(rows[f[key]])!r}")
+    if full and served:
+        faults.append(f"a story that told everything was served {len(served)} follow-up(s): {kinds}")
+    if asked is not None:
+        said = [" ".join(str((a or {}).get("question") or "").split()) for a in asked]
+        want = [" ".join(str(f.get("text") or "").split()) for f in served][:MAX_STORY_FOLLOW_UPS]
+        if said != want:
+            faults.append(f"the page asked {said} where the story's window served {want}")
+    return faults
 
 #: Spec 172 FR-6 (keel-cloud 285 FR-1, keel-cloud-docs `496ded8b`: `ItemFrames.FILM_FREQUENCY` / `FILM_IMPORTANCE`,
 #: `SolutionQuestions.FILM_*`): the questions after the film in code's own short frames, restated as the fake door
@@ -434,11 +638,18 @@ def story_escape(chips, occasion: str | None) -> str | None:
 #: Spec 124 FR-1 (keel-cloud 194, contract 57): CONDITION, last in the enum -- the condition said aloud (*{question} Yes
 #: or no.*), one a role, no item; in the spoken order before the gate's ITEM on a gated link, after the OPENING
 #: elsewhere. A recording from before 194 holds none and is not refused.
+#: Spec 174 (keel-cloud 272, 286, 287 at keel-cloud-docs `37e62aef`): the enum's nine since -- the solution link's
+#: three (`TO_THE_FILM`, `PLATE_BEFORE`, `PLATE_AFTER`) and the player's six fixed lines (`PLAYER_LINES`: 286's three,
+#: 287's three story follow-ups), recorded with the link's clips and said only when the player needs them.
 KINDS = ("OPENING", "PROBLEM", "ITEM", "ITEM_MORE", "SOLUTION", "COMMERCIAL", "DIDNT_CATCH", "PILOT", "THANKS",
-         "IS_THAT_RIGHT", "FOLLOW_UP", "CONDITION")
+         "IS_THAT_RIGHT", "FOLLOW_UP", "CONDITION", "TO_THE_FILM", "PLATE_BEFORE", "PLATE_AFTER", "ANYTHING_ELSE",
+         "GOT_IT", "TWO_MINUTES", "STORY_WAY", "STORY_LIMIT", "STORY_COST")
+#: keel-cloud 286 FR-2 / 287 FR-4 (`PassageComposer.PLAYER_LINES`): the player's fixed lines, in the order they close
+#: a set.
+PLAYER_LINES = ("ANYTHING_ELSE", "GOT_IT", "TWO_MINUTES", "STORY_WAY", "STORY_LIMIT", "STORY_COST")
 #: The clips said only when an answer asks for them -- never in the spoken order (103: the follow-up, only when the
-#: walk finds its rung).
-UNSPOKEN = ("DIDNT_CATCH", "IS_THAT_RIGHT", "FOLLOW_UP")
+#: walk finds its rung; spec 174: the player's fixed lines).
+UNSPOKEN = ("DIDNT_CATCH", "IS_THAT_RIGHT", "FOLLOW_UP") + PLAYER_LINES
 PASSAGES = ("PROBLEM", "SOLUTION", "COMMERCIAL")
 #: Which passage introduces a part, by the part's vector (`InterviewPart.vector` on the wire, or its number).
 PASSAGE_OF_VECTOR = {"PROBLEM": "PROBLEM", "SOLUTION": "SOLUTION", "COMMERCIAL": "COMMERCIAL"}

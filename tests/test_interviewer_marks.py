@@ -985,17 +985,25 @@ def test_the_composers_number_words_fallback_and_the_shape_of_its_sentences():
     text = _composer()
     words = re.search(r"NUMBER_WORDS = List\.of\(([^)]*)\)", text, re.S)
     assert words and tuple(re.findall(r'"(\w+)"', words.group(1))) == fake.NUMBER_WORDS
-    assert f'"{fake.FOUNDER_FALLBACK}"' in text and '" has an idea for a problem you may know."' in text
+    # spec 174 FR-1 (keel-cloud 287 FR-1): the founder's first name, then `EXPLORING`
+    assert f'"{fake.FOUNDER_FALLBACK}"' in text and f'EXPLORING = "{fake.EXPLORING}";' in text
+    assert re.sub(r'"\s*\+\s*"', "", text).count(f'"{fake.WHAT_HAPPENS}"') == 1
     assert '"Then I\'ll ask you "' in text and '"about it"' in text and '"on whether it would help you"' in text
 
 
 def test_the_fakes_framing_lines():
-    assert fake.opening("Maya") == ("I'm Keel's interviewer. I'm an AI, not a person. Maya has an idea for a problem "
-                                    "you may know. First the problem, then the idea, with a few questions about each. "
-                                    "Say the answer that fits, or tap it.")
-    assert fake.opening("  ", True) == ("I'm Keel's interviewer. I'm an AI, not a person. The founder has an idea for a "
-                                        "problem you may know. First the idea, then a few questions on the money side. "
-                                        "Say the answer that fits, or tap it.")
+    # spec 174 FR-1 (keel-cloud 287 FR-1): one wording on every route
+    assert fake.opening("Maya") == ("Hi! I'm Keel's AI research assistant. Maya is exploring a topic you may have "
+                                    "experience with. I'll briefly introduce the topic and ask you a few questions. "
+                                    "There are no right or wrong answers. Just share your experience. You can say the "
+                                    "answer that fits or simply tap it.")
+    assert fake.opening("  ", True) == fake.opening("The founder") == fake.opening(None, False, checked=True)
+    assert fake.opening_before_287("Maya") == (
+        "I'm Keel's interviewer. I'm an AI, not a person. Maya has an idea for a problem you may know. First the problem, "
+        "then the idea, with a few questions about each. Say the answer that fits, or tap it.")
+    assert fake.opening_before_287("  ", True) == (
+        "I'm Keel's interviewer. I'm an AI, not a person. The founder has an idea for a problem you may know. First the "
+        "idea, then a few questions on the money side. Say the answer that fits, or tap it.")
     assert fake.OPENING == fake.opening(None)
     assert fake.problem_passage("Payroll runs late.", 4) == ("Payroll runs late. That's the problem. Take a moment with "
                                                             "it. Then I'll ask you four questions about it.")

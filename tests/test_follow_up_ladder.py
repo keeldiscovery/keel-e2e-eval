@@ -302,7 +302,8 @@ def test_fill_and_its_words():
 
 def test_the_fakes_follow_up_lines():
     # spec 124 re-pin (keel-cloud 194, contract 57): CONDITION follows FOLLOW_UP in `ClipKind`
-    assert fake.KINDS[-2:] == ("FOLLOW_UP", "CONDITION") and "FOLLOW_UP" in fake.UNSPOKEN
+    # spec 174: the nine kinds of keel-cloud 272 / 286 / 287 follow CONDITION in `ClipKind`
+    assert fake.KINDS[10:12] == ("FOLLOW_UP", "CONDITION") and "FOLLOW_UP" in fake.UNSPOKEN
     assert fake.follow_up_script(fake.spoken_filled("problem.importance", {"{founder_item}": "knowing what the cry "
                                                                                        "means"})) == (
         "One more thing. What mattered more to you than knowing what the cry means?")  # keel-cloud 208's Lullaby row

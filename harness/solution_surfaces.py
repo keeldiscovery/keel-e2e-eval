@@ -15,6 +15,7 @@ from __future__ import annotations
 import re
 from typing import Any, Iterable
 
+from harness import interviewer_fake as fake
 from harness import three_surfaces as ts
 
 # ------------------------------------------------------------------------------------------- the words (contract 90)
@@ -62,8 +63,12 @@ PILOT = "Would you try {name} for real?"
 #: keel-cloud 267 / 272 (`PassageComposer.INTRODUCED`, `HOW_TO_ANSWER`; 272 judgement call 3): the opening clip the orb and
 #: the face say is the interviewer's introduction and how to answer, then `passages.opening` -- the card's intro reads
 #: the same three sentences (its `third` form).
-INTRODUCED = "I'm Keel's interviewer. I'm an AI, not a person."
-HOW_TO_ANSWER = "Say the answer that fits, or tap it."
+#: Spec 174 FR-1 (keel-cloud 287 FR-1): since contract 98 the solution link opens with the one opening (`fake.opening`,
+#: the founder's first name in it), then `passages.opening`; 272's two sentences are `*_BEFORE_287`.
+INTRODUCED = fake.INTRODUCED
+HOW_TO_ANSWER = fake.HOW_TO_ANSWER
+INTRODUCED_BEFORE_287 = fake.INTRODUCED_BEFORE_287
+HOW_TO_ANSWER_BEFORE_287 = fake.HOW_TO_ANSWER_BEFORE_287
 #: keel-cloud 272 FR-5 (`CallScriptComposer.Plate`): the card's first-person plate line.
 PLATE_BEFORE_FIRST = "Now I have built {name}."
 #: The spoken-form cap (keel-cloud `SpokenForm.STEM_MAX_WORDS`): every sentence at most 20 words.
@@ -386,7 +391,8 @@ def served_record(interview: dict | None) -> list[dict]:
     plate = iv.get("plate") or {}
     films = films_lines(iv)
     said = passages.get("opening")
-    out = [ts.step("opening", f"{INTRODUCED} {HOW_TO_ANSWER} {said}" if said else said)]
+    # spec 174 FR-1 (keel-cloud 287 FR-1): the one opening, then who believes what
+    out = [ts.step("opening", fake.spoken_opening(iv) if said else said)]
     gate = iv.get("gate") or {}
     condition = (gate.get("condition") or iv.get("condition") or {}).get("question")
     if condition:

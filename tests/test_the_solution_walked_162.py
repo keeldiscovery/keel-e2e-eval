@@ -27,6 +27,7 @@ from evals import three_views as tv
 from evals import three_views_report as report
 from harness import classifier_guard as guard
 from harness import interview_charge as charge
+from harness import interviewer_fake as fake
 from harness import solution_surfaces as sol
 from harness import story_screens as ss
 from harness import three_surfaces as ts
@@ -293,11 +294,13 @@ def test_the_links_words_are_keel_clouds():
 
 def test_the_opening_said_is_the_interviewers_introduction_then_the_passage():
     """keel-cloud 272 judgement call 3: the opening clip says the interviewer's introduction and how to answer, then
-    `passages.opening` -- the words `served_record` holds the card's intro to."""
+    `passages.opening` -- the words `served_record` holds the card's intro to. Spec 174 FR-1 (keel-cloud 287 FR-1):
+    since contract 98 the introduction is the one opening, the founder's first name in it."""
     rel = "application/interviewer/PassageComposer.java"
     _need(JAVA / rel)
     assert _java_string(rel, "INTRODUCED") == sol.INTRODUCED and _java_string(rel, "HOW_TO_ANSWER") == sol.HOW_TO_ANSWER
-    assert sol.served_record(_interview())[0]["words"].startswith(f"{sol.INTRODUCED} {sol.HOW_TO_ANSWER} Ada believes")
+    words = sol.served_record(_interview())[0]["words"]
+    assert words.startswith(f"{fake.opening('Ada')} Ada believes") and words.count(sol.HOW_TO_ANSWER) == 1
 
 
 def _interview(*, setup: bool = True, pilot: bool = True) -> dict:
@@ -449,7 +452,7 @@ def test_the_founders_page_reads_share_bars_evidence_and_the_brief():
 def _script() -> dict:
     iv = _interview()
     return {"passages": [
-        {"kind": "intro", "text": {"third": f"{sol.INTRODUCED} {sol.HOW_TO_ANSWER} {iv['passages']['opening']}",
+        {"kind": "intro", "text": {"third": f"{fake.opening(iv['founderFirstName'])} {iv['passages']['opening']}",
                                    "first": "I believe payroll ..."}},
         {"kind": "gate", "condition": {"question": "Do you run payroll?"}, "bridge": sol.TO_THE_FILM,
          "lines": iv["story"]["readInstead"], "stem": ts.GATE_EXAMPLE,

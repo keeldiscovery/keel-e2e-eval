@@ -56,14 +56,17 @@ def test_the_condition_clip_and_the_counts_say_194s_words():
     assert fake.checks(1, "about it").endswith("Then I'll ask you one question about it.")
     assert fake.problem_passage("", 4) == ("That's the problem. Take a moment with it. Then I'll ask you four questions "
                                            "about it."), "an ungated part 1 keeps today's sentence"
-    assert fake.opening("Athul", True, checked=True) == (
+    assert fake.opening_before_287("Athul", True, checked=True) == (
         "I'm Keel's interviewer. I'm an AI, not a person. Athul has an idea for a problem you may know. First a quick "
         "check that this is for you. Then the idea, and a few questions on the money side. Say the answer that fits, or "
         "tap it.")
-    assert fake.opening("Athul", True) == fake.opening("Athul", True, checked=False) != fake.opening("Athul", True,
-                                                                                                     checked=True)
+    assert fake.opening_before_287("Athul", True) == fake.opening_before_287("Athul", True, checked=False) \
+        != fake.opening_before_287("Athul", True, checked=True)
     # money alone's person link (no gate) asks its condition before the idea too
-    assert fake.opening(None, False, checked=True).count(fake.CHECKED_COMMERCIAL_ROUTE) == 1
+    assert fake.opening_before_287(None, False, checked=True).count(fake.CHECKED_COMMERCIAL_ROUTE) == 1
+    # spec 174 FR-1 (keel-cloud 287 FR-1): since contract 98 no route is said -- one opening on every link
+    assert fake.opening("Athul", True, checked=True) == fake.opening("Athul") and fake.CHECKED_COMMERCIAL_ROUTE not in \
+        fake.opening("Athul", True, checked=True)
 
 
 def test_the_condition_a_link_asks():
@@ -77,9 +80,10 @@ def test_the_condition_a_link_asks():
 
 
 def test_the_kinds_carry_condition_last_and_in_the_spoken_order():
-    assert fake.KINDS[-1] == "CONDITION" and "CONDITION" not in fake.UNSPOKEN
+    # spec 174: keel-cloud 272 / 286 / 287's nine kinds follow CONDITION in the enum
+    assert fake.KINDS[11] == "CONDITION" and "CONDITION" not in fake.UNSPOKEN
     text = _cloud("src/main/java/com/keeldiscovery/cloud/domain/interviewer/ClipKind.java")
-    assert re.search(r"^\s+CONDITION;", text, re.M)
+    assert re.search(r"^\s+CONDITION[,;]", text, re.M)
 
 
 # ------------------------------------------------------------------------------------------------- FR-2
@@ -129,13 +133,13 @@ def test_the_framing_words_on_a_gated_link_and_the_deciders():
     assert words["PROBLEM"]["whole"].endswith("First a quick check or two that this is for you. Then I'll ask you "
                                               "three questions about it."), "the gate is not counted"
     assert words["CONDITION"] == {"whole": "Do you run payroll? Yes or no."}
-    assert fake.FULL_ROUTE in words["OPENING"]["whole"]
+    assert words["OPENING"]["whole"] == fake.opening("Athul")       # spec 174 FR-1: no route said (keel-cloud 287)
     old = il._framing_words(served, role, with_condition=False)
     assert "CONDITION" not in old and old["PROBLEM"]["whole"].endswith("Then I'll ask you four questions about it.")
     decider = {"kind": "COMMERCIAL_LINK", "condition": {"question": "Does your team call patients?"},
                "idea": {"problem": None}}
     dwords = il._framing_words(decider, {"parts": [{"part": 3, "items": ["x", "y"]}]})
-    assert fake.CHECKED_COMMERCIAL_ROUTE in dwords["OPENING"]["whole"]
+    assert dwords["OPENING"]["whole"] == fake.OPENING
     assert dwords["SOLUTION"]["ends"].endswith("Then I'll ask you two questions on whether it would help you.")
 
 
