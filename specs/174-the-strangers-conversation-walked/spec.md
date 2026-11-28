@@ -8,7 +8,10 @@ me how you did it, what got in your way, and what it cost you.*; after the story
 served on the story window's `Transcript.storyFollowUps` (one per board limitation the story did not mention, *How do
 you handle …?*; the way; one per board pain, *And …, how much does that cost you?*), each answered on its own `itemId`
 by `transcribeAnswer`; the story's window and each follow-up's are closed by the red stop (`ai-stop`), never by quiet or
-*Anything else?*; the film's pause / start-over sit top-right and stay after the end, *Begin* below; the player's mark is
+*Anything else?*; the film's pause / start-over sit top-right and stay after the end and there is NO Begin button (the founder, 2026-11-28
+~14:20 ET: the player goes on by itself 1.5 s after the last frame; start over during that pause cancels the go-on); every
+free answer (the story, its follow-ups, the rung's follow-up, numbers, amounts or hours) takes the record control and is
+closed by the stop, never by quiet; the player's mark is
 *Keel · AI research assistant*. The harness restates the old lines in `interviewer_fake.py` (the fake interviewer,
 `opening`, `ANYTHING_ELSE`, `MARK`), `solution_surfaces.py`, `interviewer_screens.py` and the players' walks
 (`film_strangers.py`, the s0xx journeys, `three_views.py`'s stranger legs, `vectors_screens.py` `MARKET_QUESTION`'s
@@ -26,12 +29,20 @@ neighbours), and the told-card judge reads `ExperienceTold` without the follow-u
   `ai-stop` (pre-283) walks as before -- the walk reads the DOM, never the version.
 - **FR-3 The checks.** The opening heard once as 287 composes it (every link kind); the story prompt's words; the
   follow-ups' count and order against the board and the story (none on a full story; a pending limitation first); the
-  film's corner present after the end with *Begin* below; the mark. The told card's reading shows each follow-up's
+  film's corner present after the end and no *Begin* (the walk waits for the player to go on by itself); the mark. The
+  rung's follow-up and every number or amount window end by the stop too (the walk presses `ai-stop` after its words). The told card's reading shows each follow-up's
   verdict (`handled / not_applicable / hit`, `bites / minor / not_theirs`) once keel-web draws it (a later spec: the
   check is `skip` until then).
 - **FR-4 The founder's dry run** serves no follow-ups: the dry-run walk asserts none.
 - **FR-5 Nothing paid.** `make unit` green (no new red beside the known 89 of 172's line); the matrix's remote journeys run
   only on the founder's word against staging after both deploys.
+
+- **FR-6 keel-web 283 as built** (master f04f8316): the stop is `ai-stop` inside `RecordControl` (`data-sound` marks the
+  window open; the walks wait for it before pressing); an empty stop plays the didn't-catch line and reopens the window; a
+  follow-up answered with silence twice moves on; the words that changed on the player: *Research interview* -> *Research
+  conversation*, *Tap to hear the interviewer* -> *Tap to listen*, *{name} · AI interviewer* -> *{name} · AI research
+  assistant*, *You ended the interview.* -> *You ended the conversation.*; *Take your time. Say "that's it"…* and
+  *Anything else?* are no longer shown on free windows.
 
 ## Out of scope
 The founder's beats (keel-web 285), the boxes (284), the film by one recording (286 / 289): their walker specs follow.
