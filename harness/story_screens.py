@@ -471,7 +471,7 @@ VERDICT_IDS_BEFORE_268 = ("story-verdict", "idea-verdict-screen", "idea-verdict-
 #: by no screen since keel-web 268.
 VERDICT_LINE = ("I will call this real if at least six in ten say it happened, most of those say most times or every "
                 "time, and most put it in their top two.")
-STORY_READY = "Ready? I am ready when you are. Let us start with the problem."
+STORY_BRIDGE = "Let us start with the problem."
 SOLUTION_READY = "Ready? Let us first go through the problem."
 SOLUTION_TURN = "This is the problem. Now let us talk about the solution. How will your product solve it?"
 #: keel-web 245 `translate.ts` STORY: the begin screen, the boxes' and the stories' questions, the return line.
@@ -1486,7 +1486,7 @@ class StoryWalk(Conversation):
             woke = self.wake()
             seen = {"woke": woke, "start": self.snapshot()}
             h.add_screenshot(self._b.screenshot("story-ready"))
-            self.silence()
+            # keel-web 281 (eval 173): the bridge is said and the page goes to beat 1 by itself -- no silence to feed
             self.wait_path(r"/define/story/\d$")
             seen["landed"] = self.page.url
             h.record_wire({"GET": "define/story/start"}, seen)

@@ -712,11 +712,11 @@ def tell_on_screen(run: Run, leg: Leg, project_id: str, label: str, *, telling: 
     opening = walk.open_start(project_id, goto=goto)
     woke = opening["woke"]
     leg.check(run, f"{label}: the opening -- the stage's opener passed by its Skip or the begin screen's orb tapped "
-                   "(*Tap me to begin.*), then *Ready?* and the quiet open beat 1; no button but the orb",
+                   "(*Tap me to begin.*), then the bridge *Let us start with the problem.* opens beat 1 by itself; no button but the orb",
               opening["landed"].rstrip("/").endswith("/define/story/1")
               and (woke["begin"] or "opener" in woke["sheets"]
                    or bool(ss.sheet_verdict(walk.sheets_of(project_id))["opener_on"]))
-              and (opening["start"].get("question") == ss.STORY_READY) and not opening["start"].get("buttons")
+              and (opening["start"].get("question") == ss.STORY_BRIDGE) and not opening["start"].get("buttons")
               and not ((woke.get("begin_screen") or {}).get("buttons")),
               screen="define/story/start", detail=opening)
     told = list(ss.said_turns(run.readings))

@@ -345,7 +345,7 @@ def test_the_story_lines_are_keel_webs():
     for n, question in questions.items():
         assert f'"{question}"' in source, (n, question)
     # spec 162 (keel-web 259): the solution's *Ready?* and its turn line retired with the replay
-    for line in (ss.STORY_READY,) + (() if ss.web_has_259(WEB) else (ss.SOLUTION_READY, ss.SOLUTION_TURN)):
+    for line in (ss.STORY_BRIDGE,) + (() if ss.web_has_259(WEB) else (ss.SOLUTION_READY, ss.SOLUTION_TURN)):
         assert f'"{line}"' in source, line
     translate = (WEB / "src" / "lib" / "translate.ts").read_text(encoding="utf-8")
     for words in (ss.STORY_KICKER, ss.VOICE_READS, ss.BEGIN_TITLE, ss.BOXES_LINE["story"],
