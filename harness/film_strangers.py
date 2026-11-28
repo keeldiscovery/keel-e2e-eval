@@ -119,6 +119,9 @@ def people_plans(people: list) -> list[dict]:
             "importance": importance,
             "own": bool(importance) and importance[0] == OWN_CODE,
             "why": getattr(p, "follow_up", None) or None,
+            # spec 174 FR-2: the told-personas' answers to the story's follow-ups (a list in the order asked, or by slot
+            # -- `limit`, `way`, `cost`), where the entry scripts them; None: one sentence naming what was asked
+            "follow_ups": getattr(p, "story_follow_ups", None) or None,
         })
     return out
 
@@ -158,7 +161,9 @@ def walk_plan(plan: dict, interview: dict, *, own_label: str | None, other_tasks
             "story": plan.get("story"), "frequency": plan.get("frequency"), "own": plan.get("own"),
             "own_label": own_label, "other_tasks": list(other_tasks or []),
             "pick": importance_pick(item, first, own_label=own_label, other_tasks=other_tasks) if item else None,
-            "why": plan.get("why")}
+            "why": plan.get("why"),
+            # spec 174 FR-2: the entry's scripted answers to the story's follow-ups, where it has them
+            "follow_ups": plan.get("follow_ups")}
 
 
 # ------------------------------------------------------------------------------------------------ spec 166: the solution
@@ -439,6 +444,13 @@ def walk_summary(plan: dict, link: dict, walked: dict | None, *, error: str | No
             # across the pause, Keel's acknowledgement (*Got it. Thank you.*)
             **({"told": told} if (told := next((r.get("told") for r in rows if r.get("story") and r.get("told")),
                                                 None)) else {}),
+            # spec 174 FR-2 (keel-web 283 FR-3, keel-cloud 287 FR-4): the story's follow-ups as its window served them
+            # and as the stranger answered them (their words are appended to the story by the cloud at submit; the
+            # told card's truth stays the story said, judgement call 6)
+            **({"story_follow_ups": {"served": (walked or {}).get("served_follow_ups") or [],
+                                     "asked": [{k: a.get(k) for k in ("n", "question", "said")}
+                                               for a in (told or {}).get("follow_ups") or []]}}
+               if (told or {}).get("by") == "stop" else {}),
             **({"chip_remapped": remapped} if (remapped := chip_remapped(plan, rows)) else {}),
             **({"error": error} if error else {})}
 
@@ -468,6 +480,16 @@ def told_faults(walks: list[dict] | None) -> list[dict]:
                                 f"it. Thank you.*): {json.dumps({k: told.get(k) for k in ('open_across', 'ack', 'held')})}",
                         "owed": "keel-web 274 FR-1 / FR-2", "detail": " | ".join(told.get("parts") or [])[:300],
                         "frame": None})
+        follow = w.get("story_follow_ups")
+        if follow is not None:
+            # spec 174 FR-3: the follow-ups held to keel-cloud 287's plan and asked as served -- a capture fault
+            from harness import interviewer_fake as fake    # noqa: PLC0415
+            faults = fake.story_follow_up_faults(follow.get("served"), follow.get("asked"))
+            if faults:
+                out.append({"what": f"{w.get('person')}'s story follow-ups: {'; '.join(faults)}"[:400],
+                            "owed": "keel-cloud 287 FR-4 / keel-web 283 FR-3",
+                            "detail": " | ".join(a.get("question") or "" for a in follow.get("asked") or [])[:300],
+                            "frame": None})
     return out
 
 

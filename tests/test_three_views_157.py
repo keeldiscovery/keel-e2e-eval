@@ -262,18 +262,23 @@ WEB_SELECTORS = {
     # stage; the text player's story card (`StoryScreen`) and its voice bar (`CardVoice`) are no longer walked. Spec 160
     # (keel-web 256): the film's dim orb and *Go on to the question* are gone; *Begin the interview*, the face's column
     # and caption, the tick; the intro's one button and its block; the replay mark; the film's icons and board; the words
+    # spec 174 FR-3 (keel-web 283 FR-1): *Begin the interview* is gone -- the film goes on by itself; the walk still
+    # presses it on a player before 283 (read off the DOM)
     "src/components/interview/ai/AiInterviewPlayer.tsx": ("ai-player", "ai-stage", "ai-orb", "ai-orb-state", "ai-story",
-                                                          "ai-film-begin", "ai-face", "ai-facecol", "ai-caption",
+                                                          "ai-face", "ai-facecol", "ai-caption",
                                                           "ai-face-state", "ai-done", "ai-done-tick"),
     # spec 170 (keel-web 266): the one line (`ai-intro-line`) and *Say anything.* (`ai-mic-say`); 256's study line,
     # asks line and chips are gone
     "src/components/interview/ai/AiIntro.tsx": ("ai-intro", "intro-orb", "ai-start", "ai-mic-test", "ai-mic-heard",
                                                 "ai-mic-say", "ai-mic-block", "ai-intro-answers", "ai-intro-line",
                                                 "ai-intro-mic-line", "ai-intro-transcribed", "ai-intro-consent"),
+    # spec 174 FR-2 (keel-web 283 FR-2): *Anything else?* (`ai-story-ask`) is no longer drawn on a free window
     "src/components/interview/ai/Sheet.tsx": ("ai-sheet", "ai-options", "ai-back", "ai-skip", "ai-yes", "ai-save",
-                                              "ai-field", "ai-replay", "ai-story-ask", "ai-story-got-it"),
+                                              "ai-field", "ai-replay", "ai-story-got-it"),
+    # spec 174 FR-2 / FR-3 (keel-web 283 FR-1, FR-2): the record control and its stop; the film's corner
+    "src/components/interview/ai/RecordControl.tsx": ("ai-record", "ai-record-wave", "ai-record-time", "ai-stop"),
     "src/lib/story/StoryPlayer.tsx": ("story-player", "story-board", "story-line", "story-read", "ai-film-pause",
-                                      "ai-film-again", "ai-film-board"),
+                                      "ai-film-again", "ai-film-board", "ai-film-corner"),
     "src/components/interview/ai/SpokenWords.tsx": ("ai-words",),
     "src/components/interviews/SentPage.tsx": ("try-it-yourself", "try-keel-voice"),
     "src/routes/landing/ProjectTabs.tsx": ("project-row-defined",),

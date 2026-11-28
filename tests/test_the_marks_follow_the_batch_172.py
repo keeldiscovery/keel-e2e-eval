@@ -239,14 +239,15 @@ def test_the_players_long_answer_words_are_keel_web_274s():
     assert ivs.LONG_ASK == ss.BEAT_ASK == fake.ANYTHING_ELSE and ivs.LONG_GOT_IT == fake.GOT_IT
     assert ivs.LONG_CAP == fake.TWO_MINUTES
     sheet = _web("src/components/interview/ai/Sheet.tsx")
-    assert f'"{ivs.LONG_ASK_ID}"' in sheet and f'"{ivs.LONG_GOT_IT_ID}"' in sheet
+    # spec 174 FR-6 (keel-web 283 FR-2): the ask (`ai-story-ask`) is no longer drawn on a free window; the constants stay
+    assert f'"{ivs.LONG_GOT_IT_ID}"' in sheet and (f'"{ivs.LONG_ASK_ID}"' in sheet or "RecordControl" in sheet)
     player = _web("src/components/interview/ai/AiInterviewPlayer.tsx")
     assert f'"{ivs.PASSAGE_CAPTION}"' in player and f'"{ivs.NO_WORDS_ID}"' in player
     flow = _web("src/lib/aiInterviewFlow.ts")
     assert "STORY_LONG_CAP_MS" in flow and str(ivs.STORY_CAP_MS) in flow.replace("_", "")
     assert ivs.STORY_PAUSE_S * 1000 < ivs.LONG_WAIT_MS and ivs.STORY_PAUSE_S * 1000 > 2_500     # past PAUSE_MS
     assert ivs.STORY_BEFORE_274 not in translate
-    assert marks.INTERVIEWER_MARKS_VERSION == 20 and marks.STORY == ivs.STORY and marks.LONG_GOT_IT == ivs.LONG_GOT_IT
+    assert marks.INTERVIEWER_MARKS_VERSION == 21 and marks.STORY == ivs.STORY and marks.LONG_GOT_IT == ivs.LONG_GOT_IT
 
 
 def test_a_story_is_split_in_two_at_a_sentence_and_ends_on_the_done_word():

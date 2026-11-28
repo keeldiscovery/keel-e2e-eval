@@ -1390,6 +1390,13 @@ def dry_run_written_down(drawn: dict, gate_item: str | None, story: str) -> list
     hold = x.get("hold") or {}
     if hold.get("ack") != ivs.LONG_GOT_IT or hold.get("held"):
         faults.append(f"the story's close was not acknowledged with *{ivs.LONG_GOT_IT}*: {hold!r}")
+    # spec 174 FR-4 (keel-cloud 287 judgement call 4, keel-web 283 FR-3): the founder's dry run serves no follow-up --
+    # none on the story's reply, none asked
+    served = [t for t in said if t.get("storyFollowUps")]
+    asked = (x.get("told") or {}).get("follow_ups") or []
+    if served or asked:
+        faults.append(f"the dry run served the story's follow-ups: {[t.get('storyFollowUps') for t in served]} / "
+                      f"asked {[a.get('question') for a in asked]}")
     seen = " ".join([x.get("sheet_text") or ""] + [str(v.get("status")) for v in x.get("statuses") or []])
     missed = [w for w in DRY_RUN_MISS_WORDS if w in seen]
     if missed or ivs.TAG_NOT_TAKEN in ((x.get("hold") or {}).get("heard") or ""):
@@ -1412,12 +1419,14 @@ def _dry_run_story(player, served: dict) -> dict:
             on_the_way.append({"question": q, "hold": player.hold(timeout_s=30)})
             continue
         try:
-            status_before = player.wait_status(ivs.STORY, timeout_s=10)
+            # spec 174 FR-2 (keel-web 283 FR-2): keel-web 274's status line, or 283's record control in its place
+            status_before = player.wait_story_window(timeout_s=10)
         except AssertionError:
             return {"reached": False, "question": q, "status": player.status(), "on_the_way": on_the_way}
         player.wait_listening()
         said_at = _now(player)
-        # spec 172 FR-2 (keel-web 274 FR-1, FR-2): the story closed by the done word, acknowledged -- no hold on it
+        # spec 172 FR-2 (keel-web 274 FR-1, FR-2): the story closed by the done word, acknowledged -- no hold on it;
+        # spec 174 FR-2 / FR-4 (keel-web 283): closed by the stop where it is drawn, and the dry run serves no follow-up
         told = player.say_story(DRY_RUN_STORY, parts=1)
         hold = {"status": told.get("ack"), "ack": told.get("ack"), "ack_kind": told.get("ack_kind"),
                 "held": told.get("held"), "heard": ""}
@@ -1501,7 +1510,9 @@ def _transcribed(response) -> dict:
     except Exception:  # noqa: BLE001 - a body that is not JSON
         got = {}
     return {"itemId": body.get("itemId"), "maxSeconds": body.get("maxSeconds"), "status": response.status,
-            "text": got.get("text"), "url": response.url.split("?")[0]}
+            "text": got.get("text"), "url": response.url.split("?")[0],
+            # spec 174 FR-4 (keel-cloud 287 judgement call 4): the dry run's story window serves no follow-up
+            "storyFollowUps": got.get("storyFollowUps") if isinstance(got, dict) else None}
 
 
 def _send_link(j, fmt: str, person: str) -> dict:
@@ -2223,25 +2234,36 @@ class _Walk:
                                   "it): script the chip instead": story})
         p.wait_listening()
         try:
-            status_before = p.wait_status(ivs.STORY, timeout_s=5)
+            status_before = p.wait_story_window(timeout_s=5)
         except AssertionError:
             status_before = p.status()
         save_before = p.save_state()
         reads0 = len(p.classified)
         said_at = _now(p)
-        # spec 172 FR-2 (keel-web 274 FR-1): a pause never ends the story -- by the wait it is ended by the done word
-        # said as its last words; by Save the words are said and Save pressed
-        p.say(story if self.story_by == "save" else ss.with_done_word(story), True)
-        waited = 0
-        while waited < 3_000 * p.patience and not p.save_state()["shown"]:
-            p.page.wait_for_timeout(50)
-            waited += 50
-        save_after = p.save_state()
-        pressed_at = None
-        if self.story_by == "save" and save_after["shown"]:
-            pressed_at = _now(p)
-            p.page.get_by_test_id("ai-save").click()
+        told = None
+        if p.stop_drawn():
+            # spec 174 FR-2 (keel-web 283 FR-2, FR-3): no Save and no done word on the record control -- the words, the
+            # stop, then every follow-up the story's window served, each answered and stopped
+            self.story_by = "stop"
+            told = p.say_story(story, parts=1)
+            save_after = p.save_state()
+            pressed_at = _now(p) if (told.get("stopped") or {}).get("pressed") else None
+        else:
+            # spec 172 FR-2 (keel-web 274 FR-1): a pause never ends the story -- by the wait it is ended by the done
+            # word said as its last words; by Save the words are said and Save pressed
+            p.say(story if self.story_by == "save" else ss.with_done_word(story), True)
+            waited = 0
+            while waited < 3_000 * p.patience and not p.save_state()["shown"]:
+                p.page.wait_for_timeout(50)
+                waited += 50
+            save_after = p.save_state()
+            pressed_at = None
+            if self.story_by == "save" and save_after["shown"]:
+                pressed_at = _now(p)
+                p.page.get_by_test_id("ai-save").click()
         hold = p.long_close(timeout_s=20)          # spec 172 FR-2: acknowledged, no hold on the story
+        if told is not None and told.get("ack") and not hold.get("ack"):
+            hold.update(status=told["ack"], ack=told["ack"], ack_kind=told.get("ack_kind"))
         _wait_next(p, entry["question"])
         events = p.timeline()
         held_at = next((e["t"] for e in events if e.get("kind") == "phase" and e.get("value") == "held"
@@ -2253,8 +2275,11 @@ class _Walk:
             "final_to_held_ms": round(held_at - said_at) if held_at is not None else None,
             "press_to_held_ms": round(held_at - pressed_at) if held_at is not None and pressed_at is not None else None,
             "presses": _presses_between(p, said_at, _now(p)), "classified": len(p.classified) - reads0,
-            "next": p.question()}
-        entry["did"].append("said the story, then " + ("Save and next" if pressed_at is not None else "the done word"))
+            "next": p.question(),
+            **({"stopped": told.get("stopped"), "follow_ups": told.get("follow_ups") or [],
+                "served_follow_ups": p.served_follow_ups(self.gate.get("itemId"))} if told is not None else {})}
+        entry["did"].append("said the story, then " + ("the stop" if self.story_by == "stop" else
+                                                       "Save and next" if pressed_at is not None else "the done word"))
 
     def pilot(self, entry: dict) -> None:
         """The pilot ask -- *Last question*, never skipped: "yes" said, and (keel-web 073 FR-7) held like any confident
@@ -2377,6 +2402,23 @@ class _Walk:
         p = self.player
         p.wait_listening()
         said_at = _now(p)
+        if p.stop_drawn():
+            # spec 174 FR-3 (keel-web 283 FR-2, clarified 14:45 ET): the rung's follow-up is a free answer -- closed by
+            # the stop after its words, never by the quiet or Save, then acknowledged (no hold)
+            p.say(line, True, look=False, stop=False)
+            stopped = p.press_stop(said=line)
+            closed = p.long_close(timeout_s=20)
+            sheet = p.sheet()
+            out = {"path": "recorded", "ended": "stop", "said": line, "stopped": stopped, "pressed": stopped["pressed"],
+                   "held_status": closed.get("ack"), "heard": sheet["heard"], "banner": sheet.get("banner"),
+                   "presses": _presses_between(p, said_at, _now(p)), "classified": len(p.classified),
+                   "went_on": closed.get("went_on")}
+            if end_in_hold:
+                out["after_end"] = self._end_in_hold()
+                out["next"] = out["after_end"]["where"]
+            elif by == "save" or step_after:
+                out.update(_step_after(p, closed.get("question")))
+            return out
         p.say(line, True, look=False)
         waited = 0
         while waited < 3_000 * p.patience and not p.save_state()["shown"]:
@@ -2440,6 +2482,15 @@ class _Walk:
         p.wait_listening()
         sound_at = box.speak()
         box.quiet()
+        if p.stop_drawn():
+            # spec 174 FR-3 (keel-web 283 FR-2): no quiet closes a free window -- the stop after the sound
+            stopped = p.press_stop()
+            closed = p.long_close(timeout_s=30)
+            sheet = p.sheet()
+            return {"path": "recorded", "ended": "stop", "recording_started": started, "sound_at": sound_at,
+                    "stopped": stopped, "held_status": closed.get("ack"), "heard": sheet["heard"],
+                    "banner": sheet.get("banner"), "classified": len(p.classified),
+                    "classified_before": opened.get("classified_before")}
         status = p.wait_status(ivs.HELD, timeout_s=30)
         stamps = _record_stamps(p)
         # the last tick the recorder heard the sound (the seam's `__soundAt`), not the walk's own clock

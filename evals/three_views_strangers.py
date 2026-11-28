@@ -518,7 +518,14 @@ def link_walk(run, page, url: str, interview: dict, *, no_on: str | None = None,
                 # spec 172 FR-2 (keel-web 274 FR-1): the story said in two parts across a pause under eight seconds,
                 # ended on *that's it* -- a pause never closes it; Keel acknowledges (*Got it. Thank you.*)
                 row["said"] = (plan or {}).get("story") or STORY_SAID
-                row["told"] = p.say_story(row["said"])
+                # spec 174 FR-2 (keel-web 283 FR-2, FR-3): on the record control the story is closed by the stop and each
+                # served follow-up answered on its own window -- the entry's scripted answers where the plan carries
+                # them (`follow_ups`), else one sentence naming what was asked
+                scripted = (plan or {}).get("follow_ups")
+                row["told"] = p.say_story(row["said"],
+                                          answer_for=lambda q, n, s=scripted: fake.follow_up_answer(q, s, n))
+                if row["told"].get("follow_ups") is not None:
+                    row["follow_ups"] = row["told"]["follow_ups"]
         elif where == ivs.LAST_QUESTION:
             yes_no("yes")
         elif options:
@@ -580,9 +587,13 @@ def link_walk(run, page, url: str, interview: dict, *, no_on: str | None = None,
     except Exception:  # noqa: BLE001 - read below as missing
         pass
     page.wait_for_timeout(500)
+    transcripts = p.transcripts()
     return {"rows": rows, "done": ss._tc(done.first), "last_page": last_page(page), "intro": intro, "mic": mic,
             "plated": bool(interview.get("plate")),
-            "responses": responses, "log": ss.iv_log(page), "plays": ss.iv_plays(page), "replay": replayed}
+            "responses": responses, "log": ss.iv_log(page), "plays": ss.iv_plays(page), "replay": replayed,
+            # spec 174 FR-2: every window written down, and the story's follow-ups as its window served them
+            "transcripts": transcripts, "stops": list(p.stops),
+            "served_follow_ups": p.served_follow_ups((interview.get("gate") or {}).get("itemId"))}
 
 
 # ------------------------------------------------------------------------------------------------ spec 160 machinery
@@ -627,13 +638,13 @@ def film_controls(p, page, *, timeout_s: float = 60) -> dict:
         sig = f.get("sig") or {}
         if f.get("mode") == "pictures" and first_shown is None:
             first_shown = sig.get("shown")
-        if not f.get("drawn") or f.get("begin") or (sig.get("on") or 0) >= 3 \
+        if not f.get("drawn") or f.get("begin") or f.get("state") == "ended" or (sig.get("on") or 0) >= 3 \
                 or (f.get("mode") == "pictures" and sig.get("shown") and first_shown and sig.get("shown") != first_shown):
             break
         page.wait_for_timeout(150)
     out["first_shown"] = first_shown
     out["playing"] = f
-    if not f.get("drawn") or f.get("begin"):
+    if not f.get("drawn") or f.get("begin") or f.get("state") == "ended":
         out["missed"] = "the film ended (or went) before three strokes were drawn"
         return out
     page.get_by_test_id(ivs.FILM_PAUSE).first.click()
@@ -688,12 +699,16 @@ def watch_film(run, p, page, interview: dict, *, checks: bool = False, timeout_s
     if checks:
         row["controls"] = film_controls(p, page)
     begin = page.get_by_test_id(ivs.FILM_BEGIN)
-    try:
-        begin.first.wait_for(state="visible", timeout=limit)
-    except Exception as missed:  # noqa: BLE001 - recorded; the walk goes on where it can
-        row["stuck"] = str(missed)[:200]
+    # spec 174 FR-3 (keel-web 283 FR-1): the film's end is *Begin the interview* before 283, its own `ended` after --
+    # the corner kept, nothing to press, the player on by itself after the beat
+    end = _film_end(p, page, limit)
+    if end.get("by") == "itself":
+        return _went_on_by_itself(p, page, interview, row, end)
+    if end.get("by") != "begin":
+        row["stuck"] = end.get("stuck") or "the film never ended"
         row["returned"] = returned(p, page)
         return row
+    row["end_by"] = "begin"
     shown_at = p.now_ms()
     page.wait_for_timeout(2000)
     row["at_end"] = {"film": p.film(), "phase": p.phase(), "plays": _plays_after(page, shown_at),
@@ -708,6 +723,52 @@ def watch_film(run, p, page, interview: dict, *, checks: bool = False, timeout_s
         row["stuck"] = str(missed)[:200]
     page.wait_for_timeout(200)
     row["after"] = {"plays": _plays_after(page, pressed_at)[:4], "phase": p.phase(), "speaker": p.speaker_box(),
+                    "opening": gate_clip(interview)}
+    row["returned"] = returned(p, page)
+    return row
+
+
+def _film_end(p, page, limit_ms: float) -> dict:
+    """The problem film's end as the page draws it: *Begin the interview* shown (`by` "begin", before keel-web 283), or
+    the player `ended` with no Begin (`by` "itself", keel-web 283 FR-1) -- read the moment it stands (`film`, `at`); the
+    film gone before either was seen (`by` "gone"); or the time ran out (`stuck`)."""
+    from harness import interviewer_screens as ivs    # noqa: PLC0415
+    deadline = time.monotonic() + limit_ms / 1000
+    while time.monotonic() < deadline:
+        begin = page.get_by_test_id(ivs.FILM_BEGIN)
+        if begin.count() and begin.first.is_visible():
+            return {"by": "begin"}
+        f = p.film()
+        if not f.get("drawn"):
+            return {"by": "gone", "stuck": "the film went before its end was seen"}
+        if f.get("state") == "ended" and not f.get("begin"):
+            return {"by": "itself", "film": f, "at": p.now_ms()}
+        page.wait_for_timeout(100)
+    return {"by": None, "stuck": f"the film did not end within {round(limit_ms / 1000)} s"}
+
+
+def _went_on_by_itself(p, page, interview: dict, row: dict, end: dict) -> dict:
+    """keel-web 283 FR-1 (amended 2026-11-28): at the film's end nothing is pressed -- the corner's two icons stand (the
+    pause greyed, start over), no *Begin*, and `FILM_BEAT_MS` after the last frame the player goes on by itself. What it
+    drew at the end (`at_end`), how long it took to go on (`went_on_ms`), and what played after (`after`)."""
+    from harness import interviewer_screens as ivs    # noqa: PLC0415
+    ended_at = end["at"]
+    film = end.get("film") or {}
+    row["end_by"] = "itself"
+    row["at_end"] = {"film": film, "phase": p.phase(), "speaker": p.speaker_box(),
+                     "words": page.get_by_test_id(ivs.WORDS).count(), "begin": None,
+                     "corner": bool(film.get("corner")), "pause": bool(film.get("cornerPause")),
+                     "again": bool(film.get("cornerAgain")), "pause_disabled": film.get("pauseDisabled")}
+    try:
+        page.get_by_test_id("ai-story").first.wait_for(
+            state="detached", timeout=(ivs.FILM_BEAT_MS + ivs.FILM_GO_ON_TOLERANCE_MS) * p.patience)
+        row["went_on_ms"] = round(p.now_ms() - ended_at)
+        p.wait_phase("speaking", "listening", "beat", timeout_s=15)
+    except Exception as missed:  # noqa: BLE001 - recorded
+        row["stuck"] = str(missed)[:200]
+        row["went_on_ms"] = None
+    page.wait_for_timeout(200)
+    row["after"] = {"plays": _plays_after(page, ended_at)[:4], "phase": p.phase(), "speaker": p.speaker_box(),
                     "opening": gate_clip(interview)}
     row["returned"] = returned(p, page)
     return row
@@ -982,20 +1043,36 @@ def film_checks(run, leg, walked: dict, interview: dict, *, view: str) -> None:
                                  "hidden": {k: hidden.get(k) for k in ("read", "expanded")}}, stop=False)
     end = film.get("at_end") or {}
     end_film = end.get("film") or {}
-    leg.check(run, f"the film's end: *{ivs.FILM_BEGIN_WORDS}* in the icons' place, and for 2 s nothing plays, the "
-                   "stage stays on the film, no speaker seen, no words",
-              end.get("begin") == ivs.FILM_BEGIN_WORDS and not end_film.get("pause") and not end.get("plays")
-              and end.get("phase") == "story" and not ((end.get("speaker") or {}).get("seen")
-                                                       and not (end.get("speaker") or {}).get("covered"))
-              and not end.get("words"), screen="the film's end", view=view,
-              detail={"begin": end.get("begin"), "plays": end.get("plays"), "phase": end.get("phase"),
-                      "speaker": end.get("speaker"), "stuck": film.get("stuck")}, stop=False)
+    by_itself = film.get("end_by") == "itself"
+    if by_itself:
+        # spec 174 FR-3 (keel-web 283 FR-1, amended 2026-11-28): the corner stays after the end, there is no Begin, and
+        # the player goes on by itself after the beat -- the walk presses nothing
+        went = film.get("went_on_ms")
+        leg.check(run, f"the film's end (keel-web 283 FR-1): the corner's two icons stay (`{ivs.FILM_CORNER}`), no "
+                       f"*{ivs.FILM_BEGIN_WORDS}*, and the player goes on by itself about {ivs.FILM_BEAT_MS / 1000:g} s "
+                       "after the last frame, nothing pressed",
+                  end.get("corner") is True and end.get("again") is True and end.get("pause") is True
+                  and not end_film.get("begin") and went is not None
+                  and went <= ivs.FILM_BEAT_MS + ivs.FILM_GO_ON_TOLERANCE_MS and not film.get("stuck"),
+                  screen="the film's end", view=view,
+                  detail={k: end.get(k) for k in ("corner", "pause", "again", "pause_disabled", "phase")}
+                  | {"went_on_ms": went, "begin": end_film.get("begin"), "stuck": film.get("stuck")}, stop=False)
+    else:
+        leg.check(run, f"the film's end: *{ivs.FILM_BEGIN_WORDS}* in the icons' place, and for 2 s nothing plays, the "
+                       "stage stays on the film, no speaker seen, no words",
+                  end.get("begin") == ivs.FILM_BEGIN_WORDS and not end_film.get("pause") and not end.get("plays")
+                  and end.get("phase") == "story" and not ((end.get("speaker") or {}).get("seen")
+                                                           and not (end.get("speaker") or {}).get("covered"))
+                  and not end.get("words"), screen="the film's end", view=view,
+                  detail={"begin": end.get("begin"), "plays": end.get("plays"), "phase": end.get("phase"),
+                          "speaker": end.get("speaker"), "stuck": film.get("stuck")}, stop=False)
+    then = "after the film goes on by itself" if by_itself else "after *Begin the interview*"
     after_press = film.get("after") or {}
     plays = after_press.get("plays") or []
     first_clip = plays[0][3] if plays and len(plays[0]) > 3 else None
     box = after_press.get("speaker") or {}
     if (interview.get("gate") or {}).get("itemId"):
-        leg.check(run, "after *Begin the interview*: the gate's clip is the first to play (keel-web 258 FR-2b: the "
+        leg.check(run, f"{then}: the gate's clip is the first to play (keel-web 258 FR-2b: the "
                        "opening and the screener said before the film), and the speaker is drawn (large, as it asks)",
                   bool(plays) and first_clip == after_press.get("opening")
                   and box.get("seen") and not box.get("covered") and box.get("size") == ivs.SIZE_LARGE,
@@ -1005,7 +1082,7 @@ def film_checks(run, leg, walked: dict, interview: dict, *, view: str) -> None:
     else:
         # the decision-maker's link (spec 164, keel-web 258 FR-2b): the problem check follows the film -- a step with
         # no clip of its own (`stepsOf`: `clip: undefined`), so nothing plays and its window opens
-        leg.check(run, "after *Begin the interview*: the problem check, asked with no clip of its own (keel-web 258 "
+        leg.check(run, f"{then}: the problem check, asked with no clip of its own (keel-web 258 "
                        "FR-2b: the opening and the screener said before the film), the speaker drawn",
                   not plays and after_press.get("phase") == "listening" and box.get("seen") and not box.get("covered"),
                   screen="Begin the interview -> the check", view=view,
@@ -1060,6 +1137,105 @@ def chip_checks(run, leg, walked: dict, *, view: str, speaker: str, name: str | 
                                                 "in her caption band while she asks, under her portrait once the "
                                                 "sheet opens"), ok, screen="the stage · the chip", view=view,
               detail={"words": words, "places": places}, stop=False)
+
+
+# ------------------------------------------------------------------------------------- spec 174: the conversation
+
+#: Spec 174 FR-3: the told card's reading of each follow-up (keel-cloud 287 FR-5, `ExperienceTold.Followed`): a
+#: limitation's outcome and a pain's -- checked once keel-web draws them (a later spec); `skip` until then.
+FOLLOWED_LIMIT = ("handled", "not_applicable", "hit")
+FOLLOWED_COST = ("bites", "minor", "not_theirs")
+TOLD_FOLLOWED_SKIP = ("the told card's reading of each follow-up (handled / not_applicable / hit, bites / minor / "
+                      "not_theirs): skip -- keel-web draws no follow-up verdict yet (spec 174 FR-3; a later spec)")
+
+
+def story_row(walked: dict | None) -> dict:
+    """The walk's story row (the gate's story, told -- never a chip's tap), or {}."""
+    return next((r for r in (walked or {}).get("rows") or [] if r.get("story") and r.get("told")), {})
+
+
+def conversation_verdict(walked: dict | None, interview: dict | None, *, board: dict | None = None,
+                         fake_reading: bool = False, full: bool = False) -> dict:
+    """Spec 174 FR-3, read off one link's walk (no stack): the opening heard once (its clip played once); the story
+    prompt's second sentence keel-cloud 287's (`STORY_ASK`); the story closed by the stop where the player draws it
+    (`ai-stop`, after `data-sound`), never by a done word; the follow-ups the story's window served (`storyFollowUps`)
+    held to 287's plan (`fake.story_follow_up_faults`) and asked one by one in that order, each stopped and written
+    down on its own item; the served mark. `parts` is each part's ok; `ok` all of them (a part not owed is None)."""
+    iv = interview or {}
+    w = walked or {}
+    parts: dict = {}
+    detail: dict = {}
+    opening = opening_clip(iv)
+    heard = [x for x in w.get("plays") or [] if len(x) > 3 and opening and x[3] == opening]
+    parts["the opening heard once"] = len(heard) == 1 if opening else None
+    detail["opening plays"] = len(heard)
+    prompt = str((iv.get("gate") or {}).get("storyPrompt") or "")
+    parts["the story prompt's second sentence"] = (" ".join(prompt.split()).endswith(fake.STORY_ASK)
+                                                   if prompt else None)
+    detail["storyPrompt"] = prompt or None
+    mark = (iv.get("interviewer") or {}).get("mark")
+    parts["the served mark"] = mark == fake.MARK if iv.get("interviewer") else None
+    detail["mark"] = mark
+    row = story_row(w)
+    told = row.get("told") or {}
+    if told.get("by") == "stop":
+        stopped = told.get("stopped") or {}
+        parts["the story closed by the stop"] = bool(stopped.get("pressed")) \
+            and stopped.get("sound_after_ms") is not None \
+            and not any(fake_done(p) for p in told.get("parts") or [])
+        served = list(w.get("served_follow_ups") or [])
+        asked = told.get("follow_ups") or []
+        faults = fake.story_follow_up_faults(served, asked, board, story_item=(iv.get("gate") or {}).get("itemId"),
+                                             full=full, fake_reading=fake_reading)
+        unstopped = [a.get("question") for a in asked if not (a.get("stopped") or {}).get("pressed")]
+        if unstopped:
+            faults.append(f"a follow-up's window not closed by the stop: {unstopped}")
+        written = {t.get("itemId"): t for t in w.get("transcripts") or []}
+        unwritten = [f.get("itemId") for f in served[:fake.MAX_STORY_FOLLOW_UPS] if f.get("itemId") not in written]
+        if unwritten and asked:
+            faults.append(f"a follow-up not written down on its own item: {unwritten}")
+        parts["the follow-ups, by 287's plan"] = not faults
+        parts["Got it after the last"] = told.get("ack") is not None
+        detail.update(served=[{k: f.get(k) for k in ("kind", "limitK", "costK", "text")} for f in served],
+                      asked=[a.get("question") for a in asked], faults=faults, ack=told.get("ack"))
+    else:
+        parts["the story closed by the stop"] = None            # a player before keel-web 283 (no `ai-stop`)
+        detail["story by"] = told.get("by")
+    owed = [v for v in parts.values() if v is not None]
+    return {"ok": all(owed) and bool(owed), "parts": parts, "detail": detail}
+
+
+def fake_done(part: str | None) -> bool:
+    """A part the walk said with a done word at its end (keel-web 274's close, not 283's)."""
+    return ss.without_done_word(" ".join(str(part or "").split())) != " ".join(str(part or "").split())
+
+
+def conversation_checks(run, leg, walked: dict, interview: dict, *, view: str) -> None:
+    """Spec 174 FR-3 on a link's walk: `conversation_verdict` (the board the film's story was built from, the fake
+    reading's words held where the stack is local); the opening's words as keel-cloud 287 composes them, read off the
+    stack's `speech_clip` row on the orb (local only); the told card's follow-up verdicts noted as skip."""
+    from harness import film_told    # noqa: PLC0415
+    board = film_told.board_of(interview.get("story"))
+    v = conversation_verdict(walked, interview, board=board, fake_reading=not run.remote)
+    leg.check(run, "the stranger's conversation (keel-cloud 287, keel-web 283): the opening heard once, the story "
+                   f"prompt's *{fake.STORY_ASK}*, the story closed by the stop, its follow-ups asked one by one in "
+                   "287's order (the limitations, the way, the pains) and each stopped, *Got it* after the last, the "
+                   f"mark *{fake.MARK}*", v["ok"], screen="the story -> its follow-ups", view=view,
+              detail=v, stop=False)
+    leg.notes.append(f"{view}: {TOLD_FOLLOWED_SKIP}")
+    want = fake.spoken_opening(interview)
+    clip = opening_clip(interview)
+    if run.remote or not want or not clip or (interview.get("interviewer") or {}).get("speaker") != "ORB":
+        leg.notes.append(f"{view}: the opening's words not read off the stack (remote, a money link's own opening, "
+                         "or the face's recording)")
+        return
+    from stack import ledger    # noqa: PLC0415
+    row = ledger.speech_clip(run.stack, clip) or {}
+    leg.check(run, "the opening said as keel-cloud 287 composes it -- one wording on every link (the founder's first "
+                   "name, no route), the `speech_clip` row keyed as Keel AI keys it",
+              bool(row) and ss.speech_key(row.get("voice"), want) == row.get("cache_key"),
+              screen="GET /v2/i/{token}/interview", view=f"{view} (wire)",
+              detail={"want": want, "row": {k: row.get(k) for k in ("voice", "cache_key")}}, stop=False)
 
 
 def last_page_checks(run, leg, walked: dict, interview: dict, *, view: str) -> None:
@@ -1290,6 +1466,7 @@ def orb_view(run, leg, study: str, project_id: str) -> None:
     replay_checks(run, leg, walked, view=view)
     last_page_checks(run, leg, walked, interview, view=view)
     chip_checks(run, leg, walked, view=view, speaker=ivs.SPEAKER_ORB)
+    conversation_checks(run, leg, walked, interview, view=view)        # spec 174 FR-3
     screener_order_check(run, leg, walked, interview, view=view)
     leg.notes.append(f"the orb's walk ({study}): {len(steps)} steps -- " + " > ".join(s_["step"] for s_ in steps)[:600])
     orb_states_check(run, leg, walked, view=view)
@@ -1718,6 +1895,7 @@ def avatar_view(run, leg, study: str, project_id: str) -> None:
         replay_checks(run, leg, walked, view="avatar")
         last_page_checks(run, leg, walked, interview, view="avatar")
         chip_checks(run, leg, walked, view="avatar", speaker=ivs.SPEAKER_AVATAR, name=name)
+        conversation_checks(run, leg, walked, interview, view="avatar")    # spec 174 FR-3
         screener_order_check(run, leg, walked, interview, view="avatar")
         same_walk_check(run, leg, study, view="avatar")
         leg.check(run, "Daphne returns after the film and each hand-over: the story gone, her face on the stage",

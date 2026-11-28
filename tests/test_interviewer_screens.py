@@ -83,7 +83,10 @@ def test_say_is_keel_webs_fixture_restated():
     assert _const(fixture, "PADDED_BYTES") == "20 * 1024"
     squash = lambda t: re.sub(r"\s+", "", t.replace("'", '"'))  # noqa: E731 - the seam is JS in single quotes
     fx, ours = squash(fixture), squash(ivs.SPEECH_SEAM)
-    for piece in ('if(final){said.push(text);speaking="";pulse=SAY_TICKS;}elsespeaking=text;',
+    # spec 174 FR-2 (keel-web 283 FR-2): keel-web's fake presses the stop itself on a number's window (`__manualStop`
+    # off); the harness's seam does not -- its walk presses `ai-stop` (`Player.press_stop`) -- so the final's three
+    # moves are held, not the block's end
+    for piece in ('if(final){said.push(text);speaking="";pulse=SAY_TICKS;',
                   'consttext=[...said,speaking].filter(Boolean).join("");',
                   'mimeType:"audio/webm"',
                   'newUint8Array(Math.max(PADDED_BYTES,words.length));',

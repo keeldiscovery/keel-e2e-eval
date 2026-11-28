@@ -127,7 +127,13 @@ from harness import interviewer_fake as fake
 #: phase, no *say no to change*, no *Heard:* line on the story) -- then on, never classified, the response carrying the
 #: story (its done word stripped). The short answers' hold (IM3, IM6, IM7) is unchanged. No mark born or dropped. Live
 #: `make eval-live K=s012` re-scoring stays the founder's call (paid). What follows is v19's account.
-INTERVIEWER_MARKS_VERSION = 20   # spec 172: IM22 on keel-web 274's long answers (170's v19: IM17 on 266's entry screen)
+#: v21 (spec 174 FR-2 / FR-3, keel-web 283 FR-2, FR-3): IM22 also reads the story's window as 283 draws it -- the record
+#: control in the status line's place (*Tap when you are done speaking.*, `RECORD_LINE`), no *Save and next* before or
+#: after the words, the story ended by the stop (`by` stop: the one press `ai-stop`, after `data-sound`), the
+#: follow-ups the story's window served asked and answered before the acknowledgement, *Got it. Thank you.* after the
+#: last, never classified, then on; the response's story the story's own words (the cloud appends the follow-ups' at
+#: submit). A player before 283 is read as v20. No mark born or dropped. What follows is v20's account.
+INTERVIEWER_MARKS_VERSION = 21   # spec 174: IM22 on keel-web 283's stop (172's v20: IM22 on keel-web 274's long answers)
 #: The answer path's reads, which store nothing (keel-cloud 099 FR-1 / FR-4, the founder's routes of its T011): a dry
 #: run that only asks them has written nothing.
 READS = re.compile(r"/(interview|interviewer)/(classify|answer|transcribe|follow-up)$")
@@ -165,6 +171,8 @@ STORY = 'Take your time. Say "that\'s it" when you are done, or tap Save.'
 STORY_BEFORE_274 = "Take your time. Pause for a few seconds when you’re done, or tap Save."
 #: keel-web 274 FR-2 (`AI_LONG.gotIt`, IM22 v20): the story's close acknowledged.
 LONG_GOT_IT = "Got it. Thank you."
+#: keel-web 283 FR-2 (`RECORD.line`, IM22 v21): the record control's line, in the story's status line's place.
+RECORD_LINE = "Tap when you are done speaking."
 BEAT = "Take a moment."
 BEAT_PILL = "pause"
 #: A beat shorter than this share of its length (`BEAT_MS`, 2.0 s) is not the beat.
@@ -826,6 +834,8 @@ def _the_storys_save(r: dict) -> tuple[bool, Any]:
     x = r["story"]
     before, after, held = x.get("save_before") or {}, x.get("save_after_final") or {}, x.get("held") or {}
     by = x.get("by")
+    if by == "stop":
+        return _the_storys_stop(x)
     ended = (by == "wait" and not x.get("pressed") and not x.get("presses")) or (
         by == "save" and x.get("pressed") is True
         and [p.get("testid") for p in x.get("presses") or []] == ["ai-save"])
@@ -838,6 +848,30 @@ def _the_storys_save(r: dict) -> tuple[bool, Any]:
           and sent == said)
     return ok, {k: x.get(k) for k in ("by", "status_before", "save_before", "save_after_final", "pressed",
                                       "presses", "classified", "sent", "held_phase_seen")} | {
+        "acknowledged": {k: held.get(k) for k in ("status", "ack_kind", "held", "went_on")}}
+
+
+def _the_storys_stop(x: dict) -> tuple[bool, Any]:
+    """IM22 v21 (spec 174, keel-web 283 FR-2 / FR-3): the story's window under the record control -- its line where the
+    status was, no Save, closed by the one stop press, the served follow-ups asked one by one before *Got it. Thank
+    you.*, never a hold, never classified, then on; the response carries the story's own words."""
+    before, after, held = x.get("save_before") or {}, x.get("save_after_final") or {}, x.get("held") or {}
+    stopped = x.get("stopped") or {}
+    served = [f.get("text") for f in x.get("served_follow_ups") or []][:3]
+    asked = [a.get("question") for a in x.get("follow_ups") or []]
+    said = _norm(x.get("said"))
+    sent = _norm(str(x.get("sent") or ""))
+    presses = [p.get("testid") for p in x.get("presses") or []]
+    ok = (x.get("status_before") == RECORD_LINE and before.get("shown") is False and after.get("shown") is False
+          and stopped.get("pressed") is True and stopped.get("sound_after_ms") is not None
+          and presses.count("ai-stop") == 1 + len(asked) and "ai-save" not in presses
+          and asked == served and x.get("held_phase_seen") is False and held.get("status") == LONG_GOT_IT
+          and not held.get("held") and bool(said) and held.get("went_on") is True and x.get("classified") == 0
+          and x.get("next") != x.get("question") and sent == said)
+    return ok, {k: x.get(k) for k in ("by", "status_before", "save_before", "save_after_final", "classified", "sent",
+                                      "held_phase_seen")} | {
+        "stopped": {k: stopped.get(k) for k in ("pressed", "sound_after_ms")}, "presses": presses,
+        "served": served, "asked": asked,
         "acknowledged": {k: held.get(k) for k in ("status", "ack_kind", "held", "went_on")}}
 
 

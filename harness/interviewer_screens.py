@@ -251,16 +251,25 @@ HOW_IT_WORKS = "How it works"
 WALKTHROUGH_GOT_IT = "Got it"
 #: The orb's chip, the served `InterviewerPlayer.mark` (`aiMarkWords`; a dry run adds *· try run*). Spec 160 (keel-web 256
 #: FR-6, judgement call 9): the face's chip reads her own name -- `face_mark`.
-MARK = "Keel · AI interviewer"
-MARK_TRY = "Keel · AI interviewer · try run"
+#: Spec 174 FR-1 / FR-6 (keel-cloud 287, keel-web 283 FR-4, contract 98): *Keel · AI research assistant*; 094's
+#: *Keel · AI interviewer* is `MARK_BEFORE_287`.
+MARK = "Keel · AI research assistant"
+MARK_TRY = "Keel · AI research assistant · try run"
+MARK_BEFORE_287 = "Keel · AI interviewer"
 TRY_MARK_SUFFIX = "try run"
 
 
 def face_mark(name: str, *, try_run: bool = False) -> str:
-    """keel-web 256 FR-6 (`aiFaceMark`, `aiMarkWords`): the face's chip -- *{name} · AI interviewer* (*· try run* on a dry
-    run), in her caption band while she speaks and under her portrait once the sheet opens."""
-    words = f"{name} · AI interviewer"
+    """keel-web 256 FR-6 (`aiFaceMark`, `aiMarkWords`): the face's chip -- *{name} · AI research assistant* since keel-web
+    283 FR-4 (*{name} · AI interviewer* before it), *· try run* on a dry run -- in her caption band while she speaks
+    and under her portrait once the sheet opens."""
+    words = f"{name} · AI research assistant"
     return f"{words} · {TRY_MARK_SUFFIX}" if try_run else words
+
+
+def face_stage_label(face: str) -> str:
+    """keel-web 283 FR-4 (`AI_STAGE_LABEL`, aria): *{face}, the AI research assistant, on video*."""
+    return f"{face}, the AI research assistant, on video"
 
 
 # ---- spec 159 (keel-web 253 FR-1 / FR-2, keel-cloud 267 FR-2): one player, the orb in the face's place
@@ -273,7 +282,16 @@ SPEAKER_AVATAR = "AVATAR"
 #: `ai_intro_line` (`aiIntroLine`).
 ORB_NAME = "Keel"
 ORB_STAGE_NAME = "Keel AI"
-ORB_STAGE_LABEL = "Keel AI, the AI interviewer"
+ORB_STAGE_LABEL = "Keel AI, the AI research assistant"        # keel-web 283 FR-4 (spec 174 FR-6)
+ORB_STAGE_LABEL_BEFORE_283 = "Keel AI, the AI interviewer"
+#: Spec 174 FR-6 (keel-web 283 FR-4): the player's other changed words -- its head (`AI_HEAD_WHAT`; the text page keeps
+#: `INTERVIEW_HEAD_WHAT` *Research interview*), a clip that would not play (`AI_TAP_TO_HEAR`), End before anything went
+#: (`AI_ENDED_NOTHING`).
+AI_HEAD_WHAT = "Research conversation"
+TAP_TO_LISTEN = "Tap to listen"
+TAP_TO_HEAR_BEFORE_283 = "Tap to hear the interviewer"
+ENDED_NOTHING = "You ended the conversation. Nothing was sent."
+ENDED_NOTHING_BEFORE_283 = "You ended the interview. Nothing was sent."
 
 
 #: keel-web `listSizeWord`: a count in words up to ten, digits past.
@@ -318,6 +336,14 @@ SIZE_LARGE = "large"
 SIZE_SMALL = "small"
 WORDS = "ai-words"
 #: keel-web 256 FR-3: the respondent's film -- two icons, the board tapped for the words, *Begin the interview* at its end.
+#: Spec 174 FR-3 / FR-6 (keel-web 283 FR-1, amended 2026-11-28 ~14:20 ET): the two icons sit on the frame's top-right
+#: corner (`ai-film-corner`) from the first frame and after its end, and there is NO *Begin*: `FILM_BEAT_MS` after the
+#: last frame the player goes on by itself (start over in the beat cancels it). A player still drawing `ai-film-begin`
+#: is before 283 and is walked as before (the walk reads the DOM, never a version).
+FILM_CORNER = "ai-film-corner"
+FILM_BEAT_MS = 1_500
+#: How long past the beat the walk lets the page take to go on by itself before it names the film stuck.
+FILM_GO_ON_TOLERANCE_MS = 4_000
 FILM_PAUSE = "ai-film-pause"
 FILM_AGAIN = "ai-film-again"
 FILM_BOARD = "ai-film-board"
@@ -370,7 +396,9 @@ SAY_ANYTHING = "Say anything."
 MIC_SAY_ID = "ai-mic-say"
 MIC_WORKS = "Your mic works."
 MIC_NOT_HEARD = "We did not hear you. Check your mic is not muted, then try again."
-MIC_BLOCK = "This interview needs your microphone. Allow it for this page in your browser, then try again."
+MIC_BLOCK = "This conversation needs your microphone. Allow it for this page in your browser, then try again."
+#: keel-web 266's block line before 283 FR-4 (spec 174 FR-6).
+MIC_BLOCK_BEFORE_283 = "This interview needs your microphone. Allow it for this page in your browser, then try again."
 MIC_SOUND = "hello"
 #: Spec 170 FR-1: keel-web 256's entry words (*Say hello*, the mic label, *Heard: {words}*, *Start the interview*, the
 #: block's two lines). They are read only to say a screen still shows them: a DRIFT capture note (`entry_drift`), never a
@@ -428,21 +456,52 @@ STORY_CAP_MS = 120_000
 STORY_PAUSE_S = 4.0
 #: The close word the strangers say last (spec 161's *that's it*, keel-web 274 FR-1).
 LONG_DONE_WORD = "That's it."
+#: Spec 174 FR-2 / FR-6 (keel-web 283 FR-2, `RecordControl`): every free answer's window -- the story, its follow-ups,
+#: the rung's follow-up, a number, an amount or hours -- draws the record control in the sheet's foot in place of the
+#: status line and *Save and next*: the wave (`ai-record-wave`), *Listening · m:ss* (`ai-record-time`), the red stop
+#: (`ai-stop`, aria *Tap when you are done speaking*) and the line under it. No quiet closes the window: the stop does.
+#: `data-sound` on `ai-record` says a sound came in on this window -- the walk waits for it before it presses (an empty
+#: stop plays the didn't-catch and opens the window again). *Take your time. Say "that's it"...* (`STORY`) and
+#: *Anything else?* (`LONG_ASK`) are no longer drawn on a free window; a player with no `ai-stop` is before 283.
+RECORD_ID = "ai-record"
+STOP_ID = "ai-stop"
+RECORD_TIME_ID = "ai-record-time"
+RECORD_WAVE_ID = "ai-record-wave"
+RECORD_SOUND = "[data-testid=ai-record][data-sound]"
+RECORD_STOP_LABEL = "Tap when you are done speaking"
+RECORD_LINE = "Tap when you are done speaking."
+#: How long the walk waits for `data-sound` after its words before it names the window deaf.
+SOUND_WAIT_S = 10.0
 
 
-def story_parts(words: str, parts: int = 2) -> list[str]:
+def record_listening(elapsed: str = "0:00") -> str:
+    """keel-web 283 `recordListening`: *Listening · 0:42*."""
+    return f"Listening · {elapsed}"
+
+
+#: Spec 174 FR-2 (keel-web 283 FR-3, keel-cloud 287 FR-4): after the story the sheet asks the story's follow-ups --
+#: `data-ask="storyFollowUp"`, the question under the story's kicker (`.iv-q`), no hint, no Back, its own window with the
+#: record control -- each written down by `transcribeAnswer` on its own `itemId`; then *Got it. Thank you.* and on.
+ASK_STORY = "story"
+ASK_STORY_FOLLOW_UP = "storyFollowUp"
+MAX_STORY_FOLLOW_UPS = 3
+
+
+def story_parts(words: str, parts: int = 2, *, done_word: bool = True) -> list[str]:
     """Spec 172 FR-2: a story as a stranger says it in `parts` -- split at a sentence's end as near the middle as it
-    falls (the whole where it is one sentence), the done word after the last part."""
+    falls (the whole where it is one sentence), the done word after the last part. Spec 174 FR-2 (keel-web 283 FR-2):
+    `done_word` False where the stop closes the window -- the words alone."""
     text = " ".join(str(words or "").split())
     if text and text[-1] not in ".!?,;:":
         text += "."                                  # keel-web's `DONE_AT_END`: the done word after a sentence's end
+    close = f" {LONG_DONE_WORD}" if done_word else ""
     if parts < 2:
-        return [f"{text} {LONG_DONE_WORD}".strip()]
+        return [f"{text}{close}".strip()]
     cuts = [m.end() for m in re.finditer(r"[.!?](?=\s)", text)]
     if not cuts:
-        return [f"{text} {LONG_DONE_WORD}".strip()]
+        return [f"{text}{close}".strip()]
     cut = min(cuts, key=lambda c: abs(c - len(text) / 2))
-    return [text[:cut].strip(), f"{text[cut:].strip()} {LONG_DONE_WORD}"]
+    return [text[:cut].strip(), f"{text[cut:].strip()}{close}"]
 #: keel-web 075 FR-1: the beat after the PROBLEM and SOLUTION passage clips (`BEAT_MS`, `AI_STATUS.beat`, the pill's
 #: `AI_STATE.beat`); the seam's `beatMs` is left at the page's default on the stack (spec 050 judgement call 3).
 BEAT = "Take a moment."
@@ -1106,6 +1165,8 @@ FILM_JS = r"""() => {
   const tap = story.querySelector('[data-testid=ai-film-board]');
   const read = story.querySelector('[data-testid=story-read]');
   const begin = story.querySelector('[data-testid=ai-film-begin]');
+  // spec 174 FR-3 (keel-web 283 FR-1): the two icons on the frame's corner
+  const corner = story.querySelector('[data-testid=ai-film-corner]');
   const sp = document.querySelector('[data-testid=ai-orb], [data-testid=ai-facecol]');
   let covered = null;
   if (sp) {
@@ -1122,6 +1183,8 @@ FILM_JS = r"""() => {
     paused: pause ? pause.getAttribute('data-paused') : null, pauseDisabled: pause ? pause.disabled : null,
     again: !!story.querySelector('[data-testid=ai-film-again]'),
     begin: !!begin, beginWords: t(begin),
+    corner: !!corner, cornerPause: !!(corner && corner.querySelector('[data-testid=ai-film-pause]')),
+    cornerAgain: !!(corner && corner.querySelector('[data-testid=ai-film-again]')),
     board: !!tap, expanded: tap ? tap.getAttribute('aria-expanded') : null,
     read: !!read, lines: read ? [...read.querySelectorAll('li')].map(t) : [],
     worded: [...story.querySelectorAll('button')].map(t).filter(Boolean),
@@ -1164,7 +1227,14 @@ class Player:
         #: Spec 049 (keel-web 073 FR-1): what the sheet showed a moment after each final said on a question's or a
         #: confirmation's window, inside the quiet gap -- before the utterance was read.
         self.hearing: list[dict] = []
+        #: Spec 174 FR-2: every `transcribe` the page sent (the stranger's `interview/transcribe`, the founder's
+        #: `interviewer/transcribe`), its response kept to be read after (`transcripts`): the story's window carries
+        #: `Transcript.storyFollowUps` (keel-cloud 287, contract 98).
+        self._transcribes: list = []
+        #: Spec 174 FR-2: every press of the record control's stop (`press_stop`), in order.
+        self.stops: list[dict] = []
         page.on("request", self._keep)
+        page.on("response", self._keep_transcribe)
 
     def _keep(self, request) -> None:
         if "/v2/" in request.url and request.method != "GET":
@@ -1179,6 +1249,37 @@ class Player:
                     body = {**{k: v for k, v in body.items() if k != "audio"}, "heard": decode_said(body.get("audio")),
                             "audio_bytes": _audio_bytes(body.get("audio"))}
                 self.classified.append({"url": request.url, "body": body})
+
+    def _keep_transcribe(self, response) -> None:
+        if response.request.method == "POST" and response.url.split("?")[0].endswith(
+                ("/interview/transcribe", "/interviewer/transcribe")):
+            self._transcribes.append(response)
+
+    def transcripts(self) -> list[dict]:
+        """Spec 174 FR-2: every `transcribe` the page sent, read now -- the item, `maxSeconds`, the status, the words
+        written down and, where the reply carries them, the story's follow-ups (`storyFollowUps`; absent: None)."""
+        out = []
+        for r in self._transcribes:
+            try:
+                body = r.request.post_data_json or {}
+            except Exception:  # noqa: BLE001 - a body that is not JSON
+                body = {}
+            try:
+                got = r.json() if r.status == 200 else {}
+            except Exception:  # noqa: BLE001 - a reply not read (gone, or not JSON)
+                got = {}
+            got = got if isinstance(got, dict) else {}
+            out.append({"itemId": body.get("itemId"), "maxSeconds": body.get("maxSeconds"), "status": r.status,
+                        "text": got.get("text"), "storyFollowUps": got.get("storyFollowUps"),
+                        "url": r.url.split("?")[0]})
+        return out
+
+    def served_follow_ups(self, story_item: str | None = None) -> list[dict]:
+        """keel-web 283 FR-3: the story's follow-ups as the story's window last served them -- the last reply on the
+        story's item (`story_item`, else the last reply that carries `storyFollowUps`) -- [] where none."""
+        rows = [t for t in self.transcripts() if t.get("storyFollowUps") is not None
+                and (story_item is None or t.get("itemId") == story_item)]
+        return list((rows[-1].get("storyFollowUps") if rows else None) or [])
 
     # ---- arriving
     def open(self, url: str) -> dict:
@@ -1440,7 +1541,7 @@ class Player:
             self.page.wait_for_timeout(100)
         raise AssertionError({"the sheet never asked": asks, "ask": self.ask(), "question": self.question()})
 
-    def say(self, text: str, final: bool = True, *, look: bool = True) -> bool:
+    def say(self, text: str, final: bool = True, *, look: bool = True, stop: bool | None = None) -> bool:
         """The stranger speaks into the window the page records (spec 074, keel-web 115 FR-5: the level pulses, then
         silence; the recording carries the words). The page stops the window two seconds after the last sound (four on
         free text) and Keel writes it down and reads it; nothing is pressed after it. On a question's or a
@@ -1450,6 +1551,9 @@ class Player:
         143's *Writing down what you said…*), nothing read yet."""
         phase = self.phase() if final and look else None
         before = self._drawn() if phase in ("listening", "confirming") else None
+        # spec 174 FR-2 (keel-web 283 FR-2): a free window (the record control drawn) closes only by its stop -- a final
+        # said into one is followed by the press, unless the caller holds it (`stop=False`: a story in parts)
+        press = self.stop_drawn() if stop is None and final else bool(stop)
         said = bool(self.page.evaluate("([t, f]) => window.__say(t, f)", [text, final]))
         if before is not None and said:
             self.page.wait_for_timeout(250)
@@ -1457,7 +1561,65 @@ class Player:
             self.hearing.append({"said": text, "phase": phase, "before": before, "after": after,
                                  "still": self.phase() == phase and after["status"] == RECORDING
                                  and after["heard"] in (HEARING_YOU, HEARD_WRITING_DOWN)})
+        if said and press:
+            self.press_stop(said=text)
         return said
+
+    # ---- spec 174 (keel-web 283 FR-2): the record control
+    def stop_drawn(self) -> bool:
+        """The record control's stop (`ai-stop`) on the page now -- a keel-web 283 player on a free window. False on a
+        player before 283 (the walk reads the DOM, never a version)."""
+        return self.page.get_by_test_id(STOP_ID).count() > 0
+
+    def record_control(self) -> dict:
+        """The record control as drawn now: drawn, `data-sound`, the count's words, the stop's name and state, the line
+        under it, and whether a status line or *Save and next* stands beside it (283: neither)."""
+        return self.page.evaluate(r"""() => {
+            const t = (el) => (el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : null);
+            const rec = document.querySelector('[data-testid=ai-record]');
+            const stop = document.querySelector('[data-testid=ai-stop]');
+            return { drawn: !!rec, sound: !!(rec && rec.hasAttribute('data-sound')),
+                     time: t(document.querySelector('[data-testid=ai-record-time]')),
+                     wave: !!document.querySelector('[data-testid=ai-record-wave]'),
+                     stop: !!stop, label: stop ? stop.getAttribute('aria-label') : null,
+                     disabled: stop ? stop.disabled : null,
+                     line: t(rec && rec.querySelector('.aiv-rec__line')),
+                     status: t(document.querySelector('[data-testid=ai-status]')),
+                     save: !!document.querySelector('[data-testid=ai-save]') };
+        }""")
+
+    def press_stop(self, *, said: str | None = None, timeout_s: float = SOUND_WAIT_S) -> dict:
+        """keel-web 283 FR-2: the stop pressed once the control says a sound came in (`ai-record[data-sound]`) -- as
+        keel-web's own walk presses it. What it drew (`record_control` before the press), how long the sound took, and
+        whether it was pressed; kept on `stops`."""
+        at = time.monotonic()
+        out: dict = {"said": said, "pressed": False}
+        try:
+            self.page.locator(RECORD_SOUND).first.wait_for(state="attached", timeout=timeout_s * 1000 * self.patience)
+            out["sound_after_ms"] = round((time.monotonic() - at) * 1000)
+        except Exception:  # noqa: BLE001 - named: the window never heard a sound
+            out["sound_after_ms"] = None
+        out["control"] = self.record_control()
+        out["question"] = self.question()
+        out["ask"] = self.ask()
+        stop = self.page.get_by_test_id(STOP_ID)
+        if stop.count() and stop.first.is_enabled():
+            stop.first.click()
+            out["pressed"] = True
+        self.stops.append(out)
+        return out
+
+    def wait_story_window(self, *, timeout_s: float = 10) -> str:
+        """The story's window open: keel-web 274's status line (`STORY`), or keel-web 283's record control -- its line
+        (`RECORD_LINE`) is what the window then says. The words read; AssertionError where neither stands."""
+        deadline = time.monotonic() + timeout_s * self.patience
+        while time.monotonic() < deadline:
+            if self.stop_drawn():
+                return RECORD_LINE
+            if STORY in self.status():
+                return self.status()
+            self.page.wait_for_timeout(100)
+        raise AssertionError({"the story's window never opened": self.status(), "phase": self.phase()})
 
     def _drawn(self) -> dict:
         """The sheet's ticks, field, preview, heard line and status, read in one evaluate (inside the gap it must be
@@ -1543,21 +1705,35 @@ class Player:
         raise AssertionError({"the miss was never read": self._drawn(), "phase": self.phase()})
 
     def say_story(self, words: str, *, parts: int = 2, pause_s: float = STORY_PAUSE_S,
-                  timeout_s: float = 30) -> dict:
+                  timeout_s: float = 30, answer_for=None) -> dict:
         """Spec 172 FR-2 (keel-web 274 FR-1, FR-2): a long answer told -- the story in `parts` (two: a pause of `pause_s`,
         under eight seconds, between them; a follow-up in one), the done word after the last, then Keel's
         acknowledgement read (`ai-story-got-it`). What it drew: the parts said, whether the window stayed open across the
         pause (`open_across`), the ask seen in it (`asked`), the acknowledgement's words and kind (`ack`, `ack_kind`),
-        and whether the short answers' hold (`HELD`) stood instead (`held`)."""
-        said = story_parts(words, parts)
-        out: dict = {"parts": said, "open_across": None, "asked": False, "ack": None, "ack_kind": None, "held": False}
-        self.say(said[0])
+        and whether the short answers' hold (`HELD`) stood instead (`held`).
+
+        Spec 174 FR-2 (keel-web 283 FR-2, FR-3): on a player that draws the record control (`ai-stop`) the parts carry no
+        done word and the stop is pressed once the words are in (`by` "stop", `stopped`); then every follow-up the
+        story's window served is answered on its own window and stopped (`story_follow_ups`, answered by `answer_for(
+        question, n)`, else `interviewer_fake.follow_up_answer`), and the acknowledgement read after the last
+        (`follow_ups`). A player before 283 is walked as before (`by` "done word")."""
+        stop = self.stop_drawn()
+        said = story_parts(words, parts, done_word=not stop)
+        out: dict = {"parts": said, "open_across": None, "asked": False, "ack": None, "ack_kind": None, "held": False,
+                     "by": "stop" if stop else "done word"}
+        self.say(said[0], stop=False)
         if len(said) > 1:
             self.page.wait_for_timeout(int(pause_s * 1000))
             out["asked"] = self.page.get_by_test_id(LONG_ASK_ID).count() > 0
             out["open_across"] = self.page.get_by_test_id(LONG_GOT_IT_ID).count() == 0 and HELD not in self.status()
             self.wait_listening(timeout_s=timeout_s)
-            self.say(said[1])
+            self.say(said[1], stop=False)
+        if stop:
+            out["stopped"] = self.press_stop(said=" ".join(said))
+            after = self.story_follow_ups(answer_for, timeout_s=timeout_s)
+            out.update(follow_ups=after["asked"], ack=after["ack"], ack_kind=after["ack_kind"], held=after["held"],
+                       went_on=after["went_on"])
+            return out
         deadline = timeout_s * 1000 * self.patience
         waited = 0.0
         while waited <= deadline:
@@ -1570,6 +1746,46 @@ class Player:
                 out["held"] = True
             self.page.wait_for_timeout(100)
             waited += 100
+        return out
+
+    def story_follow_ups(self, answer_for=None, *, timeout_s: float = 30) -> dict:
+        """Spec 174 FR-2 (keel-web 283 FR-3): after a long window's stop -- the story's follow-ups asked one by one
+        (`data-ask="storyFollowUp"`, each its own question and window), each answered with `answer_for(question, n)`
+        (else `interviewer_fake.follow_up_answer`) and stopped; until Keel's acknowledgement (`ai-story-got-it`) or the
+        page moves on. At most `MAX_STORY_FOLLOW_UPS` + 1 are answered (one past the cap is the page's fault, named by
+        the checks). What it drew: `asked` ([{n, question, said, stopped}]), the acknowledgement, whether the short
+        answers' hold stood instead, and whether the page went on."""
+        from harness import interviewer_fake as fake    # noqa: PLC0415
+        answer = answer_for or (lambda q, n: fake.follow_up_answer(q, None, n))
+        first = self.question()
+        asked: list[dict] = []
+        out: dict = {"asked": asked, "ack": None, "ack_kind": None, "held": False, "went_on": False}
+        last_q = None
+        deadline = time.monotonic() + timeout_s * self.patience
+        while time.monotonic() < deadline:
+            ack = self.page.get_by_test_id(LONG_GOT_IT_ID)
+            if ack.count():
+                out["ack"] = _words(ack.first)
+                out["ack_kind"] = ack.first.get_attribute("data-ack")
+                break
+            if HELD in self.status():
+                out["held"] = True
+            q, ask = self.question(), self.ask()
+            if ask == ASK_STORY_FOLLOW_UP:
+                if q and q != last_q and self.phase() == "listening" and self.recorder()["live"] \
+                        and len(asked) <= MAX_STORY_FOLLOW_UPS:
+                    n = len(asked)
+                    said = answer(q, n)
+                    row = {"n": n, "question": q, "said": said, "control": self.record_control()}
+                    self.say(said, look=False, stop=False)
+                    row["stopped"] = self.press_stop(said=said)
+                    asked.append(row)
+                    last_q = q
+                    deadline = time.monotonic() + timeout_s * self.patience
+            elif q != first and ask not in (ASK_STORY, ASK_STORY_FOLLOW_UP):
+                out["went_on"] = True
+                break
+            self.page.wait_for_timeout(100)
         return out
 
     def long_close(self, *, timeout_s: float = 20) -> dict:

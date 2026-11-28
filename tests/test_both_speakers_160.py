@@ -135,8 +135,9 @@ def test_the_words_the_walk_holds():
                                                 "to be on.")
     for gone in ("ai_intro_spoken", "ai_intro_asks", "ai_intro_chips", "ORB_NOT_A_PERSON"):
         assert not hasattr(ivs, gone), gone
-    assert ivs.face_mark("Robin") == "Robin · AI interviewer"
-    assert ivs.face_mark("Robin", try_run=True) == "Robin · AI interviewer · try run"
+    # spec 174 FR-6 (keel-web 283 FR-4): *{name} · AI research assistant*
+    assert ivs.face_mark("Robin") == "Robin · AI research assistant"
+    assert ivs.face_mark("Robin", try_run=True) == "Robin · AI research assistant · try run"
     assert ivs.ai_done_title("Robin") == "Done. Your answers have gone to Robin."
 
 
@@ -249,8 +250,8 @@ _INTRO_266 = """<main data-testid="ai-intro" data-intro="AI_INTERVIEWER" data-sp
       <p class="iv-note" data-testid="ai-intro-line">Keel asks them aloud and listens, about four minutes, so your mic
         has to be on.</p></div></div>
   <section data-testid="ai-mic" data-state="fallback"><div data-testid="ai-mic-block">
-    <p class="aiv-mic__block-line">This interview needs your microphone. Allow it for this page in your browser, then try
-      again.</p>
+    <p class="aiv-mic__block-line">This conversation needs your microphone. Allow it for this page in your browser, then
+      try again.</p>
   </div></section>
   <div class="aiv-intro__go"><button data-testid="ai-mic-test">Test your mic</button></div>
   <details data-testid="ai-intro-answers"><summary>What happens to your answers</summary>
@@ -323,10 +324,11 @@ def test_keel_webs_intro_words_are_the_walks():
         assert re.search(rf'export const {name} = "{re.escape(words)}";', translate), name
     assert f'"{ivs.MIC_BLOCK}"' in translate and f'"{ivs.AI_INTRO_MIC_LINE}"' in translate
     assert '`Done. Your answers have gone to ${founder}.`' in translate
-    assert '`${name} · AI interviewer`' in translate
-    for key, words in (("pause", ivs.FILM_PAUSE_LABEL), ("resume", ivs.FILM_RESUME_LABEL),
-                       ("begin", ivs.FILM_BEGIN_WORDS)):
+    # spec 174 FR-6 (keel-web 283 FR-1, FR-4): her chip in the served mark's words; the film's *Begin* is gone
+    assert '`${name} · AI research assistant`' in translate
+    for key, words in (("pause", ivs.FILM_PAUSE_LABEL), ("resume", ivs.FILM_RESUME_LABEL)):
         assert f'{key}: "{words}"' in translate, key
+    assert f'begin: "{ivs.FILM_BEGIN_WORDS}"' not in translate
     assert 'export const INTERVIEW_WHAT_IS_KEEL = "What is Keel? →";' in translate
     assert 'AI_SAY_IT_AGAIN' not in translate and 'AI_MIC_FALLBACK' not in translate
 
@@ -356,8 +358,11 @@ def test_the_web_side_walks_the_same_states():
     258 FR-2b moved the opening before the film; spec 164 mirror 1)."""
     test = _web("tests/unit/the-player-pared-down-256.test.tsx")
     block = test[test.find("expect(orb.states).toEqual(["):]
-    want = ['"speaking:Opening:large"', '"film"', '"film+begin"', '"speaking:Question 1 of 7:large"',
+    # spec 174 FR-3 (keel-web 283 FR-1): the film's end draws no Begin -- `film` twice (playing, ended), then on
+    want = ['"speaking:Opening:large"', '"film"', '"film"', '"speaking:Question 1 of 7:large"',
             '"listening:Question 1 of 7:small"']
+    if '"film+begin"' in test:
+        want[2] = '"film+begin"'                                   # a keel-web before 283
     at = [block.find(w) for w in want]
     assert all(i >= 0 for i in at) and at == sorted(at), dict(zip(want, at))
     assert "expect(face.states).toEqual(orb.states);" in test and "expect(face.words).toEqual(orb.words);" in test

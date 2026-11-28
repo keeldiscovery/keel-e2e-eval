@@ -408,7 +408,7 @@ def test_a_good_record_meets_every_mark():
     card = marks.scorecard(good())
     # spec 154: 27 measured (IM10, IM11, IM30 retired, never measured)
     assert (card["measured"], card["met"], card["unmeasured"]) == (27, 27, ["IM10", "IM11", "IM30"])
-    assert card["version"] == marks.INTERVIEWER_MARKS_VERSION == 20      # 086: IM27; 089: IM20; 091 / 094: IM2; 099: IM17 / IM19; 154: v18; 170: IM17 (v19); 172: IM22 (v20)
+    assert card["version"] == marks.INTERVIEWER_MARKS_VERSION == 21     # 086: IM27; 089: IM20; 091 / 094: IM2; 099: IM17 / IM19; 154: v18; 170: IM17 (v19); 172: IM22 (v20)
     assert [m for m, _, _ in marks.MARKS] == [f"IM{i}" for i in range(1, 31)]
 
 
