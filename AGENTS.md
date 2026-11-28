@@ -855,6 +855,13 @@ held stop no longer used by `mic_test`; IM17 v19 reads that; 256's words on a sc
 Spec 172 (keel-web 274, 2026-11-26): the story and a follow-up are long windows -- a pause never closes them; the walk's
 strangers say the story in two parts across a pause under 8 s and end on *That's it.* (`Player.say_story`), the close
 read as *Got it. Thank you.* (`ai-story-got-it`, `Player.long_close`), never the short answers' hold; IM22 v20 reads that.
+Spec 174 (keel-cloud 287, keel-web 283, 2026-11-28): the stranger's conversation -- the one opening on every route
+(`interviewer_fake.opening`, `spoken_opening`), the mark *Keel · AI research assistant*, the story prompt's *Tell me how
+you did it, what got in your way, and what it cost you.*; on a player that draws the record control every free answer
+is closed by the stop after `ai-record[data-sound]` (`Player.press_stop`, pressed by `Player.say` after a final), the
+story's follow-ups (`Transcript.storyFollowUps`, `Player.transcripts`) answered one window each (`story_follow_ups`) and
+held to 287's plan (`interviewer_fake.story_follow_up_faults`); the film has no *Begin* and goes on by itself
+(`watch_film`); the dry run serves none; IM22 v21 reads the stop. A player with no `ai-stop` walks as before.
 
 **The context walker turns two pages** (spec `097-the-context-walker-turns-two-pages`, 2026-10-30; keel-web 141,
 keel-web `1d83a28`). Where a gate is served step 1 is two screens on one route: `Corridor.context` types the four fields

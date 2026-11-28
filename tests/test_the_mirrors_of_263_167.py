@@ -518,9 +518,9 @@ def test_the_face_chip_on_the_plate_is_read_as_the_chip(browser):
 
 
 def test_the_faces_chip_checks_take_the_plate():
-    rows = [{"onStage": True, "film": None, "chip": "Ada · AI interviewer", "size": "large", "chipIn": "caption",
+    rows = [{"onStage": True, "film": None, "chip": "Ada · AI research assistant", "size": "large", "chipIn": "caption",
              "phase": "ask"},
-            {"onStage": True, "film": None, "chip": "Ada · AI interviewer", "size": "large", "chipIn": "chip",
+            {"onStage": True, "film": None, "chip": "Ada · AI research assistant", "size": "large", "chipIn": "chip",
              "phase": "plate"}]
     checked = []
 
