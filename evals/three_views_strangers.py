@@ -457,9 +457,14 @@ def link_walk(run, page, url: str, interview: dict, *, no_on: str | None = None,
             nothing = page.get_by_test_id("ai-sheet").locator(".iv-chips .chip", has_text="Nothing else")
             save = page.get_by_test_id("ai-save")
             if nothing.count() and nothing.first.is_visible() and q not in seconds:
-                # Importance's second ask (*And one more?*): one pick is a whole answer
+                # Importance's second ask (*And one more?*): one pick is a whole answer -- or, spec 176 (a plan with
+                # `two_picks`), a second row said (`pick2`, computed on the first ask)
                 seconds.add(q)
-                nothing.first.click()
+                if rows and rows[-1].get("pick2"):
+                    rows[-1]["said2"] = rows[-1]["pick2"]
+                    p.say(str(rows[-1]["pick2"]))
+                else:
+                    nothing.first.click()
             elif str((rows[-1] if rows else {}).get("said") or "").startswith("tap:") and save.count() \
                     and save.first.is_visible() and save.first.is_enabled():
                 save.first.click()                               # a tapped multi-pick finishes on Save and next
@@ -560,15 +565,25 @@ def link_walk(run, page, url: str, interview: dict, *, no_on: str | None = None,
                 row["said"] = ts.FREQUENCY_LABELS[ts.FREQUENCY_CODES.index(plan["frequency"])]
                 p.say(row["said"])
             elif plan is not None and item.get("control") == "pick_one_then_one":
-                # spec 161 FR-7: the own row first, or a row that is not the own row; then *Nothing else*
+                # spec 161 FR-7: the own row first, or a row that is not the own row; then *Nothing else*. Spec 176
+                # FR-3: `none_of_these` -- the escape said in its own words (the No-sayer); `two_picks` -- a second row
+                # that is neither the own row nor the first, said on the second ask
                 from harness import three_surfaces as ts    # noqa: PLC0415
                 mine = ts.own_option(item, other_tasks=plan.get("other_tasks") or (),
                                      own_label=plan.get("own_label"))
                 labels = [o.get("label") for o in item.get("options") or []]
-                pick = plan.get("pick") or ((mine or {}).get("label") if plan.get("own") else next(
-                    (x for x in labels if not mine or x != mine.get("label")), labels[0] if labels else None))
-                row["said"] = pick
-                p.say(str(pick))
+                others = [x for x in labels if not mine or x != mine.get("label")]
+                if plan.get("none_of_these"):
+                    escape = next((c for c in row["chips"] if "none of these" in str(c).lower()), None)
+                    row["said"] = escape or ts.NONE_OF_THESE
+                    p.say(str(row["said"]))
+                else:
+                    pick = plan.get("pick") or ((mine or {}).get("label") if plan.get("own") else
+                                                (others[0] if others else (labels[0] if labels else None)))
+                    row["said"] = pick
+                    if plan.get("two_picks"):
+                        row["pick2"] = next((x for x in others if x != pick), None)
+                    p.say(str(pick))
             elif len(options) >= 2 and way_for(ways, item.get("control")):
                 # the letter and the tap on one-pick items, the words on any item with rows (`way_for`)
                 how = way_for(ways, item.get("control"))

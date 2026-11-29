@@ -437,3 +437,70 @@ def write_report(path: Path, legs, meta: dict, scan: dict, beats: list[dict] | N
     path.write_text(report_markdown(legs, meta, scan, beats, fits, turns, orbs, speakers, surfaces, founder, solution),
                     encoding="utf-8")
     return path
+
+
+# ------------------------------------------------------------------------------------------------ spec 176 (FR-3)
+
+def no_sayer_markdown(walks: list[dict] | None, cap: int | None = None) -> list[str]:
+    """Spec 176 FR-3: *The No-sayer walked* -- per walk: the windows said on the wire, the cloud's log items, the
+    follow-ups asked, the timeline's parts, the answers block's rows, the audio tab's chips, the answers tab's rows and
+    the mark pressed; the cap named (`MAX_FOLLOW_UPS`) for the founder's decision."""
+    if not walks:
+        return []
+    out = ["## The No-sayer walked (spec 176; keel-cloud 292, keel-web 291)", ""]
+    if cap is not None:
+        out += [f"- **MAX_FOLLOW_UPS = {cap}** (keel-cloud `InterviewService.MAX_FOLLOW_UPS`, 270 FR-2): at most two whys "
+                "an interview -- the founder's decision whether a third is ever asked.", ""]
+    for n, w in enumerate(walks, 1):
+        popup = w.get("popup") or {}
+        out += [f"### Walk {n}: {w.get('who')}", "",
+                f"- link `{w.get('url')}` · invitation `{w.get('invitation')}`",
+                f"- owed {w.get('owed')} · asked {w.get('asked')} · past the cap {w.get('past_the_cap') or 'none'}",
+                f"- windows said on the wire: `{w.get('windows_said')}`"
+                + (f" -- faults: {w.get('window_faults')}" if w.get("window_faults") else ""),
+                f"- the cloud's log items: `{w.get('log_items')}`",
+                f"- the timeline's parts: " + ", ".join(f"`{p.get('kind')}`" + (f" ({p.get('dimension')})"
+                                                                                if p.get('kind') == 'follow_up' else "")
+                                                        for p in w.get("parts") or []),
+                f"- the answers block (`interview.followUps`): " + "; ".join(
+                    f"{r.get('dimension')}: *{_cell(r.get('question'), 90)}* -> *{_cell(r.get('text'), 90)}* "
+                    f"(apart {r.get('apart')})" for r in w.get("follow_ups") or []),
+                f"- `interview.items`: {w.get('items')} · kept: {w.get('kept')} · audio/story/1: {w.get('audio_story_1')}",
+                f"- the audio tab opened on `{popup.get('opened_on')}`; the chips: {popup.get('chips')}; "
+                f"the kept answers fetched: {sorted(set(popup.get('audio_asked') or []))}",
+                f"- the answers tab: " + "; ".join(f"`{r.get('dimension')}` n={r.get('n')} mark={r.get('mark')}: "
+                                                   f"*{_cell(r.get('text'), 140)}*" for r in popup.get("rows") or [])
+                + f" · after the gate row: `{popup.get('after_gate')}` · in the Importance block: "
+                  f"{popup.get('importance_rows')} · story row drawn: {popup.get('story_row')} · marks: {popup.get('marks')}",
+                f"- the first mark pressed: {popup.get('pressed')}", ""]
+    return out
+
+
+def no_sayer_report_markdown(legs, meta: dict, scan: dict, walks: list[dict] | None, cap: int | None) -> str:
+    out = ["# Spec 176 -- the No-sayer walked (keel-cloud 292 / keel-web 291, contract 103), one run", "",
+           f"- contract read: `x-keel-contract` {meta.get('contract', '-')}",
+           f"- keel-cloud `{meta.get('cloud')}` · keel-web `{meta.get('web')}` · keel-e2e-eval `{meta.get('eval')}`",
+           f"- profile `{meta.get('profile')}` · started {meta.get('started')} · {meta.get('seconds', 0):g} s",
+           f"- bundle `{meta.get('bundle')}`", f"- {scan_line(scan)}", "",
+           "| Leg | What | Result | Time |", "|---|---|---|---|"]
+    out += [leg_line(leg) for leg in legs]
+    out += [""]
+    for leg in legs:
+        out += [f"## {leg.id} -- {leg.title}", "", f"Result: **{leg.status}**" + (f" -- {leg.why}" if leg.why else ""), ""]
+        for note in leg.notes:
+            out.append(f"- note: {note}")
+        for c in leg.checks:
+            mark = "ok" if c.ok else "FAILED"
+            line = f"- [{mark}] {c.name} (screen: {c.screen}; view: {c.view})"
+            if not c.ok:
+                line += f"\n  - got: `{json.dumps(c.detail, default=str)[:900]}`"
+            out.append(line)
+        out.append("")
+    out += no_sayer_markdown(walks, cap)
+    return "\n".join(out).rstrip() + "\n"
+
+
+def write_no_sayer_report(path: Path, legs, meta: dict, scan: dict, walks: list[dict] | None, cap: int | None) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(no_sayer_report_markdown(legs, meta, scan, walks, cap), encoding="utf-8")
+    return path

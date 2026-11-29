@@ -125,6 +125,8 @@ MAX_FOLLOW_UPS = 2
 #: The three PROBLEM rungs (keel-cloud 269 FR-5: Current solution gone).
 PREVALENCE, FREQUENCY, IMPORTANCE = "problem.prevalence", "problem.frequency", "problem.importance"
 CURRENT_SOLUTION = "problem.current_solution_satisfaction"
+#: keel-cloud 269 FR-4: Importance's escape on the first ask, in its own words (the orb's chip, said or tapped).
+NONE_OF_THESE = "None of these"
 #: keel-cloud 270 FR-5: the No-sayers' quotes carry the option *No*.
 NO_OPTION = "No"
 
