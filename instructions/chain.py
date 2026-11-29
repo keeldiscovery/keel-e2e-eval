@@ -33,9 +33,12 @@ CHAIN_COST_MODES = ("MONEY", "HOURS", "RATE", "AMOUNT")
 CHAIN_MODES = ("MONEY", "HOURS", "RATE")
 PRICE_SHAPES = ("AMOUNT_PERIOD", "SHARE", "UPFRONT_THEN", "FREE")
 SHARE_BASES = ("COST_BASE", "RECOVERED")
+#: `CommercialChain.MONEY_POINTS`: 1-2-5 from a cent to a hundred million -- spec 179 FR-2 re-read: the six points
+#: above a million (keel-cloud 122 FR-4) were missing here; no founder low under 250,000 moves a rung.
 MONEY_POINTS = tuple(D(x) for x in (
     "0.01", "0.02", "0.05", "0.1", "0.2", "0.5", "1", "2", "5", "10", "20", "50", "100", "250", "500", "1000", "2500",
-    "5000", "10000", "25000", "50000", "100000", "250000", "500000", "1000000"))
+    "5000", "10000", "25000", "50000", "100000", "250000", "500000", "1000000", "2500000", "5000000", "10000000",
+    "25000000", "50000000", "100000000"))
 PERCENT_POINTS = tuple(D(x) for x in ("0.01", "0.02", "0.05", "0.1", "0.25", "0.5", "1", "2", "5", "10", "25", "50",
                                       "100"))
 UPFRONT = "upfront."
@@ -666,20 +669,24 @@ def at_or_above(code, low) -> bool:
     return floor is not None and low is not None and floor >= dec(low) and not str(code).endswith(WOULD_NOT_PAY)
 
 
-def reached(price: dict, pick) -> bool:
-    """keel-cloud 181 FR-1 (`Compare.reach` is REACHED): a person's Price pick at or above the founder's price on each
-    step -- on up front then a plan, the one-off's against its own low and the plan's against the price's; any other
-    answer (a lower band, *would not pay*, the escape, none) is not reached, and the interview never asks them Ability
-    to pay (`askedAfter`)."""
+def reached(price: dict, pick, cost=None) -> bool:
+    """keel-cloud 181 FR-1 (`Compare.reach` is REACHED): a person's Price pick at or above the founder's price -- spec
+    179 FR-2 (keel-cloud 296 FR-2b): read against the one amortized fee's floor (`fee_floor`); a two-pick answer (a
+    study locked before 296) as spec 128 read it -- the one-off's against its own low and the plan's against the
+    price's; any other answer (a lower band, *would not pay*, the escape, none) is not reached, and the interview
+    never asks them Ability to pay (`askedAfter`)."""
     if not isinstance(price, dict) or pick is None or isinstance(pick, dict):
         return False
-    if two_steps(price):
-        return isinstance(pick, list) and len(pick) == 2 and at_or_above(pick[0], price.get("upfrontLow")) \
-            and at_or_above(pick[1], price.get("low"))
+    if isinstance(pick, list) and len(pick) == 2 and two_steps(price):
+        return at_or_above(pick[0], price.get("upfrontLow")) and at_or_above(pick[1], price.get("low"))
     if isinstance(pick, list):
         pick = pick[0] if len(pick) == 1 else None
-    low = price.get("upfrontLow") if price.get("shape") == "UPFRONT_THEN" else price.get("low")
-    return isinstance(pick, str) and at_or_above(pick, low)
+    if not isinstance(pick, str):
+        return False
+    if pick.startswith(UPFRONT) or pick.endswith(WOULD_NOT_PAY):
+        # the closed up-front of a lock before 296 (spec 128 FR-21), or a refusal: never reached
+        return False
+    return fee_at_or_above(amortized(price, cost), pick)
 
 
 def _with_founder(low, percent: bool) -> list:
@@ -710,9 +717,11 @@ def bands(low, percent: bool, prefix: str = "") -> list:
     return out
 
 
-def codes(price: dict) -> list:
-    """The ladder codes a chain price is served with: one ladder, or on UPFRONT_THEN the thing's six then the plan's
-    six; FREE asks no price item (none)."""
+def recorded_codes(price: dict) -> list:
+    """The ladder codes a chain price was served with until keel-cloud 296 -- one ladder, or on UPFRONT_THEN the
+    thing's six (`upfront.`) then the plan's six; FREE none. The corpus (revision 25) still records an up-front-then
+    person's pick as `[<one-off code>, <plan code>]` of these two ladders (spec 179 judgement call), and a study
+    locked before 296 serves them."""
     shape = price.get("shape")
     if shape == "FREE":
         return []
@@ -720,6 +729,16 @@ def codes(price: dict) -> list:
         thing = [c for c, _, _ in bands(price["upfrontLow"], False, UPFRONT)]
         return thing if once(price) else thing + [c for c, _, _ in bands(price["low"], False)]
     return [c for c, _, _ in bands(price["low"], shape == "SHARE")]
+
+
+def codes(price: dict, cost=None) -> list:
+    """The ladder codes a chain price is served with -- spec 179 FR-2 (keel-cloud 296 FR-2): ONE ladder on every
+    shape, the one amortized fee's (`fee_bands`: the ladder's own points around a spread figure, the founder's low an
+    edge elsewhere); FREE asks no price item (none). `cost` gives an up-front-then price its plan's period; without
+    it a plan is read over a month. The two ladders of a lock before 296 are `recorded_codes`."""
+    if price.get("shape") == "FREE":
+        return []
+    return [c for c, _, _ in fee_bands(amortized(price, cost))]
 
 
 def floor_of(code):
@@ -792,3 +811,486 @@ def equation_per_drawn_173(cost: dict, occasion=None) -> str:
     if percent_of_base(cost, base_of(cost, occasion)):
         return "· " + period
     return equation_per_drawn(cost, occasion)
+
+
+# -------------------------------------------- spec 179 FR-2: keel-cloud 296, one fee if it fixed this issue
+
+#: `CommercialChain.PERSON_UNITS` (keel-cloud 295 FR-2): a unit that is the person answering, never said to them --
+#: on the price stem's own link (296: `stemUnit`) and the sacrifice question on both.
+PERSON_UNITS = frozenset(("person", "people", "user", "users", "individual", "individuals", "employee", "employees",
+                          "respondent", "respondents", "you", "yourself", "member", "members"))
+#: `CommercialChain.BUYER_UNITS` (keel-cloud 185 FR-3): the units that name the buyer alone, so a stem says none.
+BUYER_UNITS = frozenset(("company", "business", "organisation", "organization", "firm", "enterprise", "buyer"))
+#: `CommercialChain.FEE_PERIODS` (keel-cloud 198 FR-2): a fee's period as the stem's opening says it.
+FEE_PERIODS = {"day": "daily", "week": "weekly", "month": "monthly", "quarter": "quarterly", "year": "yearly"}
+#: `AmortizedPrice.PERIODS_A_YEAR` (keel-cloud 296 FR-2): how many of a period a year holds, the divisor a one-off
+#: is spread by.
+PERIODS_A_YEAR = {"day": 365, "week": 52, "month": 12, "quarter": 4, "year": 1}
+#: `CommercialChain.LEANING_WORDS` (keel-cloud 198 FR-2, FR-11): no price stem says one (the lock guard's S14).
+LEANING_WORDS = ("small", "only", "just", "tiny", "cheap")
+#: `PriceLadder.WOULD_NOT_PAY_LABEL`, and keel-cloud 129 FR-5's on a fee (a share's ladder).
+WOULD_NOT_PAY_LABEL = "I wouldn't pay for this"
+WOULD_NOT_PAY_FEE_LABEL = "I wouldn't pay a fee"
+#: `AmortizedPrice.Kind`.
+FIXED, SHARE, SPREAD_PLAN, SPREAD_ONCE, ONE_OFF, FREE = "FIXED", "SHARE", "SPREAD_PLAN", "SPREAD_ONCE", "ONE_OFF", "FREE"
+#: `CommercialChain.Step`: the step a brief line or a suffix is said for (UPFRONT and PLAN on a lock before 296).
+STEP_ONE, STEP_UPFRONT, STEP_PLAN = "ONE", "UPFRONT", "PLAN"
+STEM_MAX_WORDS = 20
+
+
+def person_unit(unit) -> bool:
+    """`CommercialChain.personUnit` (keel-cloud 295 FR-2): whether a unit names the person answering."""
+    for word in re.split(r"[^a-z'-]+", str(unit or "").lower()):
+        if re.sub(r"'s$", "", word) in PERSON_UNITS:
+            return True
+    return False
+
+
+def leaning_word(stem) -> str | None:
+    """`CommercialChain.leaningWord` (keel-cloud 198 FR-2): the first word of `LEANING_WORDS` a stem says, or None."""
+    for word in re.split(r"[^a-z']+", str(stem or "").lower()):
+        if word in LEANING_WORDS:
+            return word
+    return None
+
+
+def served_unit(unit) -> str | None:
+    """`CommercialChain.servedUnit` (keel-cloud 185 FR-3): the unit a stem names, or None where it is only the buyer."""
+    if not unit or not str(unit).strip():
+        return None
+    return None if str(unit).strip().lower() in BUYER_UNITS else str(unit).strip()
+
+
+def stem_unit(cost, role_word, team: bool) -> str | None:
+    """`CommercialChain.stemUnit` (keel-cloud 296 FR-1): the unit a price stem names -- the founder's unit as entered
+    (`unit_of`), on both links, dropped where it names the buyer itself (`served_unit`) or, on the person's own link
+    (`team` False), the person answering (`person_unit`)."""
+    unit = served_unit(unit_of(cost, role_word))
+    if unit is not None and not team and person_unit(unit):
+        return None
+    return unit
+
+
+def _spread(amount, divisor: int):
+    return D(0) if amount is None else (dec(amount) / D(divisor)).quantize(D("0.01"), ROUND_HALF_UP)
+
+
+def _plain_dec(value):
+    """A figure with no exponent and no more than two decimals (`AmortizedPrice.plain`)."""
+    if value is None:
+        return None
+    s = D(value).normalize()
+    return s.quantize(D(1)) if s == s.to_integral_value() else s
+
+
+def amortized(price: dict | None, cost: dict | None = None) -> dict | None:
+    """`AmortizedPrice.of(price, cost)` (keel-cloud 296 FR-2, FR-3): every shape the founder can price, read as ONE
+    fee over ONE period -- `{kind, period, low, high, asked, price, cost}`; None with no price. On the founder's lows:
+    FIXED (an amount a period, and a price stated before the chain) the low as entered, its period (the price's, else
+    the cost's); SHARE one fee already, as entered; SPREAD_PLAN the up-front low over a year (the plan's periods in a
+    year) plus the plan's low, over the plan's period ($1,000 then $100 a month is $183.33 a month; two decimals
+    HALF_UP); SPREAD_ONCE the one-off over 12 as a monthly fee ($599 once is $49.92 a month); ONE_OFF (a fee each time
+    cannot be spread over a year: the one price asked once, the plan not asked -- 296's judgement call 2); FREE nothing
+    asked. `asked` is the price the stem and the ladder are built from."""
+    if not isinstance(price, dict):
+        return None
+    period = price.get("period") if price.get("period") else (cost or {}).get("period")
+    shape = price.get("shape")
+    out = {"price": price, "cost": cost}
+    if shape == "FREE":
+        return {**out, "kind": FREE, "period": None, "low": None, "high": None, "asked": None}
+    if shape == "SHARE":
+        return {**out, "kind": SHARE, "period": period, "low": dec(price.get("low")), "high": dec(price.get("high")),
+                "asked": price}
+    if shape != "UPFRONT_THEN":
+        return {**out, "kind": FIXED, "period": period, "low": dec(price.get("low")), "high": dec(price.get("high")),
+                "asked": price}
+    up_low, up_high = price.get("upfrontLow"), price.get("upfrontHigh")
+    if once(price):
+        low = _spread(up_low, 12)
+        high = _spread(up_low if up_high is None else up_high, 12)
+        return {**out, "kind": SPREAD_ONCE, "period": "month", "low": low, "high": high,
+                "asked": {"shape": "AMOUNT_PERIOD", "low": low, "high": high, "period": "month",
+                          "currency": price.get("currency")}}
+    plan_period = period or "month"
+    divisor = PERIODS_A_YEAR.get(plan_period)
+    if divisor is None:
+        # a fee each time: no count of times in a year to spread the one price over -- the one price, once
+        asked = {"shape": "UPFRONT_THEN", "upfrontLow": up_low, "upfrontHigh": up_high, "thenNothing": True,
+                 "period": plan_period, "currency": price.get("currency")}
+        return {**out, "kind": ONE_OFF, "period": plan_period, "low": dec(up_low), "high": dec(up_high), "asked": asked}
+    low = _plain_dec(_spread(up_low, divisor) + dec(price.get("low")))
+    high = _plain_dec(_spread(up_low if up_high is None else up_high, divisor)
+                      + dec(price.get("low") if price.get("high") is None else price.get("high")))
+    return {**out, "kind": SPREAD_PLAN, "period": plan_period, "low": low, "high": high,
+            "asked": {"shape": "AMOUNT_PERIOD", "low": low, "high": high, "period": plan_period,
+                      "currency": price.get("currency")}}
+
+
+def fee_spread(fee: dict) -> bool:
+    """`AmortizedPrice.spread`: whether the figure is code's (spread over a year), never a rung edge."""
+    return fee["kind"] in (SPREAD_PLAN, SPREAD_ONCE)
+
+
+def fee_top(fee: dict):
+    """`AmortizedPrice.top`: the founder's top as one fee; the figure where one number filled both."""
+    return fee["low"] if fee["high"] is None else fee["high"]
+
+
+def ladder_index(figure) -> int:
+    f = 0
+    for i in range(len(MONEY_POINTS) - 1):
+        if figure is not None and dec(figure) >= MONEY_POINTS[i]:
+            f = i
+    return f
+
+
+def ladder_floor(figure):
+    """`CommercialChain.ladderFloor` (keel-cloud 296 FR-2): the money ladder's point at or below a figure -- the
+    floor of the band that holds it."""
+    return MONEY_POINTS[ladder_index(figure)]
+
+
+def ladder_bands(figure, prefix: str = "") -> list:
+    """`CommercialChain.ladderBands` (keel-cloud 296 FR-2): the six rungs around a figure that is code's, never shown
+    -- the money ladder's own points, no point giving way to the figure; the band holding it the middle one, its
+    floor `ladder_floor`; a figure under the first point sits in the lowest band, one past the last in the highest."""
+    points = list(MONEY_POINTS)
+    f = ladder_index(figure)
+    k = max(0, min(f - 1, len(points) - 4))
+    out = [(f"{prefix}under_{plain(points[k])}", None, points[k])]
+    for i in range(k, k + 3):
+        out.append((f"{prefix}band_{plain(points[i])}_{plain(points[i + 1])}", points[i], points[i + 1]))
+    out.append((f"{prefix}over_{plain(points[k + 3])}", points[k + 3], None))
+    out.append((f"{prefix}{WOULD_NOT_PAY}", None, None))
+    return out
+
+
+def before_the_chain(price) -> bool:
+    """A price stated before the chain (spec 073's shape: no `shape`, its own period): spec 073's ladder and floor."""
+    return isinstance(price, dict) and price.get("shape") is None
+
+
+def fee_floor(fee: dict | None):
+    """`AmortizedPrice.floor` (keel-cloud 296 FR-2b): the rung edge every answer is read against -- the ladder point
+    at or below a spread figure (its band's floor), the founder's low itself on every other chain shape; on a price
+    before the chain the founder's band's floor on spec 073's ladder (`PriceLadder.inside`, as today); None on free."""
+    if fee is None or fee["low"] is None:
+        return None
+    if before_the_chain(fee["price"]):
+        from . import corpus as corpus_mod                               # noqa: PLC0415
+        return dec(corpus_mod.price_floor(float(fee["low"])))
+    return ladder_floor(fee["low"]) if fee_spread(fee) else fee["low"]
+
+
+def fee_bands(fee: dict | None, prefix: str = "") -> list:
+    """`AmortizedPrice.bands` (keel-cloud 296 FR-2): the six rungs around the figure -- a spread figure's the
+    ladder's own points (`ladder_bands`), every other chain shape spec 115's (`bands`: the low an edge); a price before
+    the chain spec 073's ladder as today (`corpus.price_ladder_codes`)."""
+    if fee is None or fee["kind"] == FREE:
+        return []
+    if before_the_chain(fee["price"]):
+        from . import corpus as corpus_mod                               # noqa: PLC0415
+        out = []
+        for code in corpus_mod.price_ladder_codes(float(fee["low"])):
+            parts = code.split("_")
+            if parts[0] == "under":
+                out.append((prefix + code, None, dec(parts[1])))
+            elif parts[0] == "band":
+                out.append((prefix + code, dec(parts[1]), dec(parts[2])))
+            elif parts[0] == "over":
+                out.append((prefix + code, dec(parts[1]), None))
+            else:
+                out.append((prefix + code, None, None))
+        return out
+    if fee_spread(fee):
+        return ladder_bands(fee["low"], prefix)
+    return bands(fee["low"], fee["kind"] == SHARE, prefix)
+
+
+def fee_at_or_above(fee: dict | None, code) -> bool:
+    """`AmortizedPrice.atOrAbove` (FR-2b): a pick at the figure or more -- its lower edge at `fee_floor` or above."""
+    edge, at = floor_of(code), fee_floor(fee)
+    return edge is not None and at is not None and edge >= at and not str(code).endswith(WOULD_NOT_PAY)
+
+
+def fee_beyond(fee: dict | None, code) -> bool:
+    """`AmortizedPrice.beyond`: a pick above the founder's top -- the supporting side beyond the range."""
+    edge = floor_of(code)
+    return fee is not None and edge is not None and fee_top(fee) is not None and edge > fee_top(fee)
+
+
+def served_as_before(fee: dict | None, served_codes) -> bool:
+    """`AmortizedPrice.servedAsBefore`: whether the rungs served (a stored item's) are not this fee's -- a study locked
+    before 296 on an up-front-then price (two ladders, or one around the one-off): read as served, never re-read."""
+    if fee is None or fee["price"].get("shape") != "UPFRONT_THEN" or not served_codes:
+        return False
+    return set(served_codes) != {c for c, _, _ in fee_bands(fee)}
+
+
+def band_label(band: tuple, currency) -> str:
+    """`PriceLadder.label`: *Under $50*, *$50 to under $100*, *$500 or more*, *I wouldn't pay for this*; a percent
+    ladder's as *0.1% to under 0.25%*."""
+    code, low, high = band
+    if code.endswith(WOULD_NOT_PAY):
+        return WOULD_NOT_PAY_LABEL
+    return _band_words(code, low, high, currency)
+
+
+def _band_words(code: str, low, high, currency) -> str:
+    def one(v):
+        return cmoney(v, currency)
+    if low is None:
+        return "Under " + one(high)
+    if high is None:
+        return one(low) + " or more"
+    return one(low) + " to under " + one(high)
+
+
+def fee_labels(fee: dict | None, currency) -> list[str]:
+    """The six rungs' labels around the figure, as the wire serves them (a share's in percent)."""
+    out = []
+    for code, low, high in fee_bands(fee):
+        if code.endswith(WOULD_NOT_PAY):
+            # keel-cloud 129 FR-5: the would-not-pay rung on a fee (a share) reads *I wouldn't pay a fee*
+            out.append(WOULD_NOT_PAY_FEE_LABEL if fee["kind"] == SHARE else WOULD_NOT_PAY_LABEL)
+        elif fee["kind"] == SHARE:
+            out.append("Under " + cnumber(high) + "%" if low is None else cnumber(low) + "% or more" if high is None
+                       else cnumber(low) + "% to under " + cnumber(high) + "%")
+        else:
+            out.append(_band_words(code, low, high, currency))
+    return out
+
+
+# ----------------------------------------------------------------------------------------------- the words
+
+def rounded(value):
+    """`AmortizedPrice.rounded`: the figure rounded for the founder's eye -- whole money from 10 up, two decimals
+    under."""
+    if value is None:
+        return None
+    v = dec(value)
+    return v.quantize(D(1), ROUND_HALF_UP) if v >= 10 else v.quantize(D("0.01"), ROUND_HALF_UP).normalize()
+
+
+def _tail(fee: dict, b2b: bool) -> str:
+    """`AmortizedPrice.tail`: the stem's tail on the link that exists: * a month, per site*, * per pole*, * each time*."""
+    unit = stem_unit(fee["cost"], None, b2b)
+    if fee["kind"] == ONE_OFF:
+        return " once" + ("" if unit is None else ", per " + unit)
+    if fee["period"] == "each":
+        return " each time" if unit is None else " per " + unit
+    when = CHAIN_PERIOD_WORDS.get(fee["period"] or "", "")
+    return ("" if not when else " " + when) + ("" if unit is None else ", per " + unit)
+
+
+def _stated(fee: dict, lo, hi) -> str:
+    return price_figure(fee["price"], dec(lo), dec(lo if hi is None else hi))
+
+
+def figure_said(fee: dict | None, b2b: bool, occasion=None) -> str | None:
+    """`AmortizedPrice.figureSaid` (FR-3b): the one figure in words -- *about $183 a month, per site*, *$100 a
+    week*, *6.5% of the practice's collections a month*, *$3,000 once*; None on free."""
+    if fee is None or fee["kind"] == FREE:
+        return None
+    price, cost = fee["price"], fee["cost"]
+    currency = price.get("currency")
+    if fee["kind"] == SHARE:
+        of = " of what it gets back" if recovered(price) else "" if base_of(cost, occasion) is None \
+            else " of " + base_of(cost, occasion)
+        when = CHAIN_PERIOD_WORDS.get(fee["period"] or "", "")
+        return cnumber(fee["low"]) + "%" + of + ("" if not when else " " + when)
+    if fee["kind"] in (FIXED, ONE_OFF):
+        return cmoney(fee["low"], currency) + _tail(fee, b2b)
+    r = rounded(fee["low"])
+    return ("" if r == fee["low"] else "about ") + cmoney(r, currency) + _tail(fee, b2b)
+
+
+def _your_clause(fee: dict) -> str:
+    price = fee["price"]
+    kind = fee["kind"]
+    if kind in (FREE, SHARE):
+        return ""
+    if kind == FIXED:
+        return " (your " + _stated(fee, price.get("low"), price.get("high")) + ")"
+    if kind == SPREAD_PLAN:
+        return (" (your " + _stated(fee, price.get("upfrontLow"), price.get("upfrontLow")) + " up front over a year, plus "
+                + _stated(fee, price.get("low"), price.get("low")) + " " + CHAIN_PERIOD_WORDS.get(fee["period"], "") + ")")
+    if kind == SPREAD_ONCE:
+        return " (your " + _stated(fee, price.get("upfrontLow"), price.get("upfrontLow")) + " once, over a year)"
+    return (" (your " + _stated(fee, price.get("upfrontLow"), price.get("upfrontLow"))
+            + " once; a fee each time cannot be spread over a year)")
+
+
+def tile(fee: dict | None, b2b: bool, occasion=None) -> str | None:
+    """`AmortizedPrice.tile` (FR-3b, `PriceMedian.askedAs`): the figure, then how it was worked out in brackets."""
+    said = figure_said(fee, b2b, occasion)
+    return None if said is None else said + _your_clause(fee)
+
+
+def beside(fee: dict | None, b2b: bool, occasion=None) -> str | None:
+    """`AmortizedPrice.beside` (FR-3; `askedAsLine`, `BeliefRow.askedAs`, `DimensionStanding.askedAs`): *Asked as
+    about $183 a month, per site*."""
+    said = figure_said(fee, b2b, occasion)
+    return None if said is None else "Asked as " + said
+
+
+def founder_line(fee: dict | None, b2b: bool, occasion=None) -> str | None:
+    """`AmortizedPrice.founderLine` (FR-3, `CalibrationQuestion.price.askedAs`): the founder told, on the Price
+    screen, per shape; None on free."""
+    if fee is None or fee["kind"] == FREE:
+        return None
+    price, cost, kind = fee["price"], fee["cost"], fee["kind"]
+    currency = price.get("currency")
+    if kind == FIXED:
+        return ("Strangers are asked what they would pay" + _tail(fee, b2b) + "; your "
+                + _stated(fee, price.get("low"), price.get("high")) + " is where their bands sit.")
+    if kind == SHARE:
+        every = FEE_PERIODS.get(fee["period"] or "")
+        of = " on what it gets back" if recovered(price) else "" if base_of(cost, occasion) is None \
+            else " on " + base_of(cost, occasion)
+        return ("Strangers are asked what " + ("" if every is None else every + " ") + "fee" + of
+                + " would feel fair; your " + _stated(fee, price.get("low"), price.get("high"))
+                + " is where their bands sit.")
+    if kind == ONE_OFF:
+        return ("Strangers are asked your one price, once; a fee each time cannot be spread over a year, so the plan is "
+                "not asked. Your " + _stated(fee, price.get("upfrontLow"), price.get("upfrontHigh"))
+                + " is where their bands sit.")
+    r = rounded(fee["low"])
+    about = "" if r == fee["low"] else "about "
+    if kind == SPREAD_PLAN:
+        when = CHAIN_PERIOD_WORDS.get(fee["period"], "")
+        return ("Strangers are asked one " + FEE_PERIODS[fee["period"]] + " figure, not two. Your "
+                + _stated(fee, price.get("upfrontLow"), price.get("upfrontLow")) + " up front spread over a year, plus "
+                + _stated(fee, price.get("low"), price.get("low")) + " " + when + ", is " + about + cmoney(r, currency)
+                + " " + when + ". That is what their answers are read against.")
+    return ("Strangers are asked one monthly figure. Your " + _stated(fee, price.get("upfrontLow"), price.get("upfrontLow"))
+            + " once, spread over a year, is " + about + cmoney(r, currency)
+            + " a month. That is what their answers are read against.")
+
+
+def floor_said(fee: dict | None) -> str | None:
+    """`AmortizedPrice.floorSaid`: the floor as one figure -- *$100*, *0.25%*, *$599*."""
+    at = fee_floor(fee)
+    if at is None:
+        return None
+    return cnumber(at) + "%" if fee["kind"] == SHARE else cmoney(at, fee["price"].get("currency"))
+
+
+def suffix(price: dict, cost, step: str, occasion, role_word) -> str:
+    """`CommercialChain.suffix`: the words after a rung's figure -- *of the balance per company a year*, *per site a
+    month*, *per household, once*."""
+    unit = unit_of(cost, role_word)
+    period = price.get("period") if price.get("period") else (cost or {}).get("period")
+    if step == STEP_UPFRONT or once(price):
+        return "once" if unit is None else f"per {unit}, once"
+    if price.get("shape") == "SHARE":
+        of = _share_of(price, cost, occasion)
+        named = bool(of) and not recovered(price)
+        return (("" if not of else of + (", " if recovered(price) else " ")) + per(None if named else unit, period)).strip()
+    return per(unit, period)
+
+
+def founder_low_or_more(price: dict, cost, step: str, occasion, role_word) -> str:
+    """`CommercialChain.founderLowOrMore`: the founder's lowest price at a step and the words after it, as the brief
+    counted against it until 296 (and still on a lock before it): *$800 or more per site a month*, *$599 or more per
+    person, once*."""
+    low = price.get("upfrontLow") if step == STEP_UPFRONT or once(price) else price.get("low")
+    one = cnumber(low) + "%" if price.get("shape") == "SHARE" and step == STEP_ONE else cmoney(low, price.get("currency"))
+    return one + " or more " + suffix(price, cost, step, occasion, role_word)
+
+
+def low_or_more(fee: dict | None, occasion=None, role_word=None) -> str | None:
+    """`AmortizedPrice.lowOrMore` (FR-2b): the brief's edge and the words after it, as the status line counts at it --
+    *$800 or more per site a month*, *$100 or more per site a month* on a spread fee (the floor)."""
+    if fee is None or fee["asked"] is None:
+        return None
+    return floor_said(fee) + " or more " + suffix(fee["asked"], fee["cost"], STEP_ONE, occasion, role_word)
+
+
+def price_line(at: int, n: int, low_or_more_words: str) -> str:
+    """`CommercialChain.priceLine`: *6 of 8 at $100 or more per site a month*."""
+    return f"{at} of {n} at {low_or_more_words}"
+
+
+def founder_range(fee: dict | None, b2b: bool, occasion=None) -> str | None:
+    """`AmortizedPrice.founderRange` (`MoneyCards.priced`): the words under the founder's band on the chart -- on a
+    spread fee *asked as about $183 a month, per site: it sits here*; else the founder's range as before (not
+    mirrored: `CommercialChain.founderRange`)."""
+    if fee is None or fee["asked"] is None:
+        return None
+    return "asked as " + figure_said(fee, b2b, occasion) + ": it sits here" if fee_spread(fee) else None
+
+
+def stranger_price_question(name, price: dict, cost, role_word, occasion, team: bool) -> str:
+    """`CommercialChain.priceQuestion(name, price, cost, roleWord, occasion, team)` (keel-cloud 296 FR-1; the founder,
+    2026-11-29: *"Can we say simply how much are we willing to pay the product if it fixes the issue?"*): ONE stem on
+    every link, whatever the founder's shape -- *If {name} fixed this issue, how much would you pay for it {a month}{,
+    per site}?* (*it* where the study holds no name; on EACH *per {pole}*, or *each time* with no unit); a share asks
+    the fee -- *If {name} fixed this issue, what {yearly} fee on {the long-term reserve}{, per site} would feel fair
+    to you?* (*on what it gets back* for RECOVERED; the base in the second person on the own link; held under the
+    spoken cap: the base dropped first, then the unit). An up-front-then price asks the one amortized fee over the
+    plan's period (`amortized`: then-nothing a month) -- one item, no plan item; a fee each time asks the one price
+    once. The unit as entered on BOTH links (`stem_unit`). Until 296: *What would Fresco be worth to you a month, per
+    site?*, a share *Palus takes a yearly fee on the balance. What fee a year would feel fair to you?*."""
+    from harness import loss_line as ll                                  # noqa: PLC0415
+    subject = "it" if not name or not str(name).strip() else str(name).strip()
+    fee = amortized(price, cost)
+    asked = price if fee is None or fee["asked"] is None else fee["asked"]
+    unit = stem_unit(cost, role_word, team)
+    per_unit = "" if unit is None else ", per " + unit
+    opening = f"If {subject} fixed this issue, "
+    period = price.get("period") if fee is None else fee["period"]
+    ladder = []
+    if asked.get("shape") == "SHARE":
+        every = FEE_PERIODS.get(period or "")
+        what = "what " + ("" if every is None else every + " ") + "fee"
+        on = ""
+        if recovered(asked):
+            on = " on what it gets back"
+        else:
+            base = base_of(cost, occasion)
+            if base is not None:
+                on = " on " + (base if team else ll.second_person(base, False))
+        ladder += [opening + what + on + per_unit + " would feel fair to you?",
+                   opening + what + per_unit + " would feel fair to you?",
+                   opening + what + " would feel fair to you?"]
+    else:
+        if asked.get("shape") == "UPFRONT_THEN":
+            when = " once" if once(asked) else " up front"
+        elif period == "each":
+            when = None
+        else:
+            words = CHAIN_PERIOD_WORDS.get(period or "", "")
+            when = "" if not words else " " + words
+        tail = (" each time" if unit is None else " per " + unit) if when is None else when + per_unit
+        ladder += [opening + "how much would you pay for it" + tail + "?",
+                   opening + "how much would you pay for it" + ("" if when is None else when) + "?"]
+    return next((line for line in ladder if ll.words(line) <= STEM_MAX_WORDS), ladder[-1])
+
+
+def one_fee_pick(price: dict, cost, codes: list) -> str | None:
+    """Spec 179 FR-2 (the eval's reading of keel-cloud 296 judgement call 10, the chain fixtures' mocks re-read): a
+    pick recorded on the two ladders of an up-front-then price -- `[upfront.<one-off code>, <plan code>]` -- read as
+    the one fee it implies on a lock from 296: the one-off band's floor over the plan's periods in a year plus the
+    plan band's floor, placed on the one fee's ladder; *I wouldn't pay for this* on either step is would-not-pay. None
+    where the pick is not of that shape."""
+    if not isinstance(price, dict) or price.get("shape") != "UPFRONT_THEN" or not isinstance(codes, list) \
+            or len(codes) != 2:
+        return None
+    fee = amortized(price, cost)
+    if fee is None or fee["kind"] not in (SPREAD_PLAN, SPREAD_ONCE):
+        return None
+    served = [c for c, _, _ in fee_bands(fee)]
+    if any(str(c).endswith(WOULD_NOT_PAY) for c in codes):
+        return served[-1]
+    up, plan = floor_of(codes[0]), floor_of(codes[1])
+    if up is None or plan is None:
+        return None
+    implied = _spread(up, PERIODS_A_YEAR.get(fee["period"], 12)) + plan
+    for code, low, high in fee_bands(fee):
+        if code.endswith(WOULD_NOT_PAY):
+            continue
+        if (low is None or implied >= low) and (high is None or implied < high):
+            return code
+    return served[-2]

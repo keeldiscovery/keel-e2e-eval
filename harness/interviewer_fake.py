@@ -1394,6 +1394,11 @@ _FIGURE = r"((?:[^\d\s]{1,4} ?)?)(\d[\d,]*(?:\.\d+)?)(%?)"
 _BAND = re.compile(r"(?i)^(under |over )?" + _FIGURE + r"(?:( to under | to )" + _FIGURE + r")?( or more)?(.*)$", re.S)
 _WORTH = re.compile(r"(?i)\bworth to you(?:\s+(.+?))?\?\s*$")
 _FEE = re.compile(r"(?i)\bwhat fee(?:\s+(.+?))?\s+would feel fair to you\?\s*$")
+#: Spec 179 FR-2 (keel-cloud 296 FR-4, `BandSaid.PAY` / `ONE_FEE`): *... how much would you pay for it a month, per
+#: site?* and *... what monthly fee on the balance, per site would feel fair to you?*.
+_PAY = re.compile(r"(?i)\bwould you pay for it(?:\s+(.+?))?\?\s*$")
+_ONE_FEE = re.compile(r"(?i)\bwhat (daily|weekly|monthly|quarterly|yearly)?\s*fee(?: on .+?)?(?:,\s*(per [^,?]+?))?"
+                      r"\s+would feel fair to you\?\s*$")
 
 
 def band_round(value):
@@ -1461,8 +1466,19 @@ def unit_of(question: str | None) -> str | None:
     if question is None or not question.strip():
         return None
     text = question.strip()
-    worth, fee = _WORTH.search(text), _FEE.search(text)
-    return tail_said(worth.group(1) if worth else fee.group(1) if fee else None)
+    worth, fee, pay = _WORTH.search(text), _FEE.search(text), _PAY.search(text)
+    if worth or fee or pay:
+        return tail_said(worth.group(1) if worth else fee.group(1) if fee else pay.group(1))
+    one_fee = _ONE_FEE.search(text)
+    if one_fee:
+        # keel-cloud 296: the period is the fee's adjective ("monthly fee"), said after the unit as a period is
+        from instructions import chain as chain_mod                        # noqa: PLC0415
+        every = one_fee.group(1)
+        when = None if every is None else next((chain_mod.CHAIN_PERIOD_WORDS[k] for k, v in chain_mod.FEE_PERIODS.items()
+                                                if v.lower() == every.lower()), None)
+        per = one_fee.group(2)
+        return tail_said((when or "") + ("" if per is None else ("" if when is None else ", ") + per))
+    return None
 
 
 def band_written(label: str | None, unit: str | None) -> str | None:

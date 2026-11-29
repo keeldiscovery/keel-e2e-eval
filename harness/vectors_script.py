@@ -2348,8 +2348,7 @@ def framed_per(cost: dict, team: bool) -> str:
 
 #: Spec 179 FR-1 (keel-cloud 295 FR-2, `CommercialChain.PERSON_UNITS`): a unit that is the person answering, never
 #: said to them.
-PERSON_UNITS = frozenset(("person", "people", "user", "users", "individual", "individuals", "employee", "employees",
-                          "respondent", "respondents", "you", "yourself", "member", "members"))
+PERSON_UNITS = chain_mod.PERSON_UNITS
 #: keel-cloud 295 (`CommercialChain.YOUR_PEOPLE`): who spent the hours where the context names no persona, or the
 #: persona runs past the cap.
 YOUR_PEOPLE = "people"
@@ -2386,11 +2385,8 @@ def founder_cost_question(actor_plural) -> str:
 
 
 def person_unit(unit) -> bool:
-    """`CommercialChain.personUnit` (keel-cloud 295 FR-2): whether a unit names the person answering."""
-    for word in re.split(r"[^a-z'-]+", str(unit or "").lower()):
-        if re.sub(r"'s$", "", word) in PERSON_UNITS:
-            return True
-    return False
+    """`CommercialChain.personUnit` (keel-cloud 295 FR-2): whether a unit names the person answering (`chain`'s)."""
+    return chain_mod.person_unit(unit)
 
 
 def persona_core(actor_plural) -> str:
@@ -3787,6 +3783,35 @@ def served_friction_picks(entry, person: "PersonInputs", items: dict) -> tuple["
     return (dataclasses.replace(person, picks=picks), notes) if notes else (person, [])
 
 
+#: Spec 179 FR-2: the note a person's two-step price pick gets when the lock serves the one fee.
+PRICE_READ_AS_ONE_FEE = ("{person}: the price is one item on a lock from keel-cloud 296 (no plan step), so the recorded "
+                         "two-step pick {was} is answered as the one fee it implies, {code}")
+
+
+def served_price_pick(entry, person: "PersonInputs", items: dict) -> tuple["PersonInputs", list[str]]:
+    """Spec 179 FR-2 (keel-cloud 296 FR-2; its judgement call 10 read the eval's way): where the served Price item is
+    the one fee's (no `plan` step) and the person's recorded pick is a two-step `[upfront.<one-off>, <plan>]` (the
+    corpus's revision-25 shape on 13-aircaps and 21-codyco), the pick is answered as the one fee it implies
+    (`chain.one_fee_pick`: the one-off band's floor over the plan's periods in a year plus the plan band's floor, on
+    the one ladder; a refusal on either step would-not-pay), each re-expression named. With a plan step served (a
+    lock before 296), or a one-code pick, the person is unchanged."""
+    import dataclasses                                                 # noqa: PLC0415
+    served = items.get("commercial.price") or {}
+    if not served or served.get("plan"):
+        return person, []
+    price = entry.price() if callable(getattr(entry, "price", None)) else None
+    cost = entry.cost() if callable(getattr(entry, "cost", None)) else None
+    picks, notes = [], []
+    for pick in person.picks:
+        if pick.dimension == "commercial.price" and pick.codes and len(pick.codes) == 2:
+            code = chain_mod.one_fee_pick(price, cost, list(pick.codes))
+            if code is not None:
+                notes.append(PRICE_READ_AS_ONE_FEE.format(person=person.person, was=list(pick.codes), code=code))
+                pick = dataclasses.replace(pick, codes=[code])
+        picks.append(pick)
+    return (dataclasses.replace(person, picks=picks), notes) if notes else (person, [])
+
+
 #: keel-web's Answer box on a list dimension: *Up to 25 words* (the founder's words Keel drafts the list from).
 ANSWER_MAX_WORDS = 25
 
@@ -5079,9 +5104,11 @@ def founder_side(entry, *, line: int | None = None):
     low = float(price["low"]) if isinstance(price, dict) and price.get("low") is not None else None
     chain = entry.chain()
     if chain:
-        # keel-cloud 115 `Ladder.Founder.of`: held to its own rung edge -- the one-off on up front then nothing; free none
-        low = None if price.get("shape") == "FREE" else float(
-            price["upfrontLow"] if chain_mod.once(price) else price["low"])
+        # keel-cloud 115 `Ladder.Founder.of`: held to its own rung edge; spec 179 FR-2 (keel-cloud 296 FR-2b): the
+        # edge is the one fee's floor -- an up-front-then price amortized to one amount (its band's floor), every
+        # other shape its own low as before; free none
+        low = None if price.get("shape") == "FREE" else float(chain_mod.fee_floor(chain_mod.amortized(price,
+                                                                                                      entry.cost())))
     buyer = entry.founder_list("commercial.buyer_payer_alignment")
     supports = None
     if buyer and buyer["items"]:

@@ -539,7 +539,55 @@ def price_median_for(entry) -> dict | None:
         return None
     bands = [code for code, count in _option_counts_all(standing).items() for _ in range(count)]
     currency, period = _money_of(entry)
+    if chain_mod.price_in_chain(price):
+        return chain_price_median_for(entry, bands)
     return price_median(price_table(price.get("low"), bands, currency=currency, period=period), len(bands))
+
+
+def chain_price_median_for(entry, bands: list) -> dict | None:
+    """keel-cloud 126 FR-3, spec 179 FR-2 (keel-cloud 296 FR-2b, FR-3b; `BriefFacts.chainPriceMedian`): a chain price's
+    median off the one fee's rungs (`chain.fee_bands`: an up-front-then price amortized to one amount, its edges the
+    ladder's around it, said over the fee's period) -- the highest lower edge half or more chose at or above, in the
+    rung's own words (`chain.suffix`: *$800 per site a month*), else the lowest rung, `below`; `askedAs` the tile's
+    clause (`chain.tile`: *about $183 a month, per site (your $1,000 up front over a year, plus $100 a month)*). The
+    plan's code of a recorded two-step pick counts (the cloud's `chainPriceCodes`); None with no answer."""
+    price, cost = entry.price() or {}, entry.cost()
+    codes = [c for c in bands if not str(c).startswith(chain_mod.UPFRONT)]
+    if not codes:
+        return None
+    currency, _ = _money_of(entry)
+    in_currency = {**price, "currency": price.get("currency") or currency}
+    fee = chain_mod.amortized(in_currency, cost)
+    if fee is None or fee["asked"] is None:
+        return None
+    said = fee["asked"]
+    occasion = entry.occasion() if callable(getattr(entry, "occasion", None)) else None
+    role_word = entry.decision_maker_role() if entry.b2b() else None
+    b2b = entry.b2b()
+    edges = [low for _, low, _ in chain_mod.fee_bands(fee) if low is not None]
+    n = len(codes)
+    floors = [chain_mod.floor_of(c) for c in codes]
+    median = None
+    for edge in edges:
+        chose = sum(1 for f in floors if f is not None and f >= edge)
+        if chose * 2 >= n:
+            median = {"edgeSaid": _rung_said(said, cost, edge, occasion, role_word), "chose": chose, "n": n}
+    if median is None:
+        lowest = edges[0]
+        rung = sum(1 for f in floors if f is not None and f == 0)
+        under = sum(1 for f in floors if f is None or f < lowest)
+        median = {"edgeSaid": "under " + _rung_said(said, cost, lowest, occasion, role_word),
+                  "chose": rung if rung * 2 >= n else under, "n": n, "below": True}
+    asked_as = chain_mod.tile(fee, b2b, occasion)
+    return {**median, "askedAs": asked_as} if asked_as else median
+
+
+def _rung_said(price: dict, cost, value, occasion, role_word) -> str:
+    """`CommercialChain.rungSaid`: a rung's figure and the words after it -- *$800 per site a month*, *0.25% of the
+    balance per company a year*."""
+    one = chain_mod.cnumber(value) + "%" if price.get("shape") == "SHARE" \
+        else chain_mod.cmoney(value, price.get("currency"))
+    return one + " " + chain_mod.suffix(price, cost, chain_mod.STEP_ONE, occasion, role_word)
 
 
 def _option_counts_all(standing: dict) -> dict:

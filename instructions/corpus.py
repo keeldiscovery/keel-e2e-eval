@@ -265,15 +265,17 @@ def price_floor(low):
     return next(p for p in reversed(LADDER_POINTS[:-1]) if low >= p) if low >= 1 else LADDER_POINTS[0]
 
 
-def price_ladder_codes(low, price: dict | None = None) -> list:
+def price_ladder_codes(low, price: dict | None = None, cost: dict | None = None) -> list:
     """`PriceLadder.bands`' codes: five consecutive bands with the founder's in the middle three
     (clamped at the ladder's ends), then `would_not_pay` -- what a Price plan row must hold.
 
     Spec 064 FR-1: chosen by the price's shape -- a price in the commercial chain (`price` with a `shape`) is served the
-    chain ladder (`chain.codes`: 1-2-5 points, the founder's low one rung edge, keel-cloud 115 judgement call 6; on
-    UPFRONT_THEN the one-off's six then the plan's six; FREE none); a price with no shape keeps spec 073's ladder."""
+    chain ladder (`chain.codes`: 1-2-5 points, the founder's low one rung edge, keel-cloud 115 judgement call 6; spec
+    179 FR-2, keel-cloud 296: ONE ladder on every shape, an up-front-then price's the one amortized fee's -- the two
+    ladders a lock before 296 served are `chain.recorded_codes`; FREE none); a price with no shape keeps spec 073's
+    ladder."""
     if chain_mod.price_in_chain(price):
-        return chain_mod.codes(price)
+        return chain_mod.codes(price, cost)
     if not price_placeable(low):
         raise ValueError(f"a founder's low of {low!r} is off the ladder (1 to under 10,000)")
     f = LADDER_POINTS.index(price_floor(low))
@@ -1578,7 +1580,12 @@ def _check_chain(raw: dict, entry_id, path: Path) -> bool:
     consumer_budget = not b2b and read == "budget"
     rows = {SACRIFICE_KEY: {"part": 3, "control": chain_mod.VALUE_BOX_CONTROL, "escape": chain_mod.VALUE_BOX_ESCAPE}}
     if shape != "FREE":
-        rows[PRICE_KEY] = {"part": 3, "control": "price_ladder", "codes": chain_mod.codes(price), "escape": "cant_say"}
+        # spec 179 FR-2 (keel-cloud 296 FR-2): the record (revision 25, which 296 did not move) still states the two
+        # ladders an up-front-then price served until 296, and its people's two-step picks are of them
+        # (`recorded_codes`); the one fee's ladder a lock from 296 serves is `chain.codes(price, cost)` -- the walk
+        # reads it off the wire and re-reads a two-step pick as the fee it implies (`vectors_script.served_price_pick`)
+        rows[PRICE_KEY] = {"part": 3, "control": "price_ladder", "codes": chain_mod.recorded_codes(price),
+                           "escape": "cant_say"}
     if consumer_budget:
         rows[ABILITY_KEY] = {"part": 3, "control": "single_choice", "codes": list(chain_mod.CONSUMER_BUDGET),
                              "escape": chain_mod.CONSUMER_BUDGET_ESCAPE}
@@ -1633,12 +1640,13 @@ def _check_chain(raw: dict, entry_id, path: Path) -> bool:
                     if value.get("period") != period:
                         raise fault(f"C {who}: {key} period {value.get('period')!r} is not the founder's {period!r}")
             elif key == PRICE_KEY:
+                recorded = chain_mod.recorded_codes(price)
                 if chain_mod.two_steps(price):
-                    if not (isinstance(value, list) and len(value) == 2 and value[0] in ladder[:6]
-                            and value[1] in ladder[6:]):
+                    if not (isinstance(value, list) and len(value) == 2 and value[0] in recorded[:6]
+                            and value[1] in recorded[6:]):
                         raise fault(f"C {who}: {key} {value!r} is not [<one-off code>, <plan code>] of the two "
                                     "ladders")
-                elif not isinstance(value, str) or value not in ladder:
+                elif not isinstance(value, str) or value not in recorded:
                     raise fault(f"C {who}: {key} pick {value!r} is not one code of the chain ladder")
             elif not isinstance(value, str) or value not in chain_mod.CONSUMER_BUDGET:
                 raise fault(f"C {who}: {key} pick {value!r} is not one of {list(chain_mod.CONSUMER_BUDGET)}")
@@ -1829,8 +1837,9 @@ def _check_pick(entry: Entry, registry, person: dict, key: str, pick) -> None:
     name = person.get("person")
     if _chain_row(entry, key):
         return                                   # rule C held it (`_check_chain`)
+    # spec 179 FR-2 (keel-cloud 296 FR-2b): reached against the one fee's floor (the cost gives the plan's period)
     if key == ABILITY_KEY and chain_mod.asks_back(entry.price()) and not chain_mod.reached(
-            entry.price(), (person.get("picks") or {}).get(PRICE_KEY)):
+            entry.price(), (person.get("picks") or {}).get(PRICE_KEY), entry.cost()):
         # spec 118 FR-2 (keel-cloud 181 FR-1, revision 20): the interview asks Ability to pay only of a Price answer at
         # or above the founder's price (`askedAfter`); revision 20 deleted every other person's pick
         raise _refuse(entry.id, f"{name} picks {key} and their Price answer "
