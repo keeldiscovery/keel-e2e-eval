@@ -534,7 +534,7 @@ def test_the_cards_digest_is_the_one_spec_162_moved():
     assert hashlib.sha256(ours).hexdigest() == cards.CARDS_SHA256
     theirs = CLOUD / "src/main/resources/keel/dimension-cards.md"
     if theirs.exists():
-        assert set(cards.differing_cards(theirs.read_text(encoding="utf-8"))) <= set(cards.CARDS_MOVED_162)
+        assert set(cards.differing_cards(theirs.read_text(encoding="utf-8"))) <= set(cards.CARDS_MOVED)
     for key in ("solution.compatibility", "solution.relative_advantage", "solution.adoption_friction"):
         body = cards.card(key)
         assert "stranger `yes_no`" in cards.registry_line(body) and "compare `share_yes`" in cards.registry_line(body)

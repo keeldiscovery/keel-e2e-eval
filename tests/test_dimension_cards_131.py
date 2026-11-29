@@ -76,10 +76,11 @@ def _body(key: str) -> str:
 # ------------------------------------------------------------------------------------------------ the cards
 
 def test_twelve_cards_in_the_registrys_order(registry):
-    """Spec 162 (keel-cloud 269 retired Current solution; 272 at `DimensionRegistry.VERSION` 7): twelve cards, 3 / 3 / 6."""
+    """Spec 162 (keel-cloud 269 retired Current solution; 272 at `DimensionRegistry.VERSION` 7): twelve cards, 3 / 3 / 6.
+    Spec 175 FR-1 (keel-cloud 288 retired Commitment, registry 9): eleven, 3 / 3 / 5."""
     assert KEYS == [d["key"] for d in sorted(registry["dimensions"], key=lambda d: (
         ("PROBLEM", "SOLUTION", "COMMERCIAL").index(d["vector"]), d["order"]))]
-    assert len(KEYS) == 12 == len(set(KEYS))
+    assert len(KEYS) == 11 == len(set(KEYS)) and "commercial.commitment" not in KEYS
     for key in KEYS:                                      # each card once, its two markers in order
         assert TEXT.count(f"<!-- card:{key}:begin -->") == 1 == TEXT.count(f"<!-- card:{key}:end -->")
 
@@ -502,17 +503,6 @@ EXAMPLES = {
                 "options": ["Under 1 week", "1 to under 2 weeks", "2 weeks to 1 month", "1 to 3 months",
                             "Over 3 months", "It wouldn't be needed"], "founder_time": "2 weeks",
                 "founder_time_typed": False, "escape": "I can't tell"}},
-    "commercial.commitment": {
-        "good": {"stem": "If it were ready today, would you start a paid pilot on one site, or not?",
-                 # spec 133 FR-4 (keel-cloud 211 FR-6): the priced step's example carries its free smaller step
-                 "options": ["Yes, I'd start a paid pilot on one site", "Probably, after a look at how it works first",
-                             "Probably not", "No"],
-                 "codes": ["yes_start", "yes_after_trying", "probably_not", "no"],
-                 "step": "start a paid pilot on one site", "escape": None},
-        "bad": {"stem": "If it were ready today, would you order a pair with free returns, or not?",
-                "options": ["Yes, I'd start one", "Yes, after trying it first", "Probably not", "No"],
-                "codes": ["yes_start", "yes_after_trying", "probably_not", "no"],
-                "step": "order a pair with free returns", "escape": None}},
 }
 
 
@@ -559,7 +549,8 @@ def test_the_angel_group_scale_is_r7_0_for_want_of_a_working_rung():
 
 def test_a_scale_where_every_option_counts_one_way_is_r7_0():
     """FR-1c: a scale where every option counts one way is a 0 -- Frequency's range from 1 (every button for), a
-    Compatibility item served the two yeses alone, Commitment served an escape it must not have."""
+    Compatibility item served the two yeses alone, Relative advantage served an escape it must not have (spec 175:
+    Commitment's own case retired with its card, keel-cloud 288)."""
     # spec 162 (keel-cloud 269 / 272): Frequency's two for alone; Compatibility served *Yes* alone; an escape on a
     # yes-or-no item the card says has none
     frequency = {**EXAMPLES["problem.frequency"]["good"], "options": ["Every time", "Most times"],
@@ -569,8 +560,6 @@ def test_a_scale_where_every_option_counts_one_way_is_r7_0():
     yeses = {**EXAMPLES["solution.compatibility"]["good"], "options": ["Yes"], "codes": ["yes"]}
     assert scripted_r7(_body("solution.compatibility"), yeses) == (
         0, "nothing can count against the belief: it can never be refuted")
-    escaped = {**EXAMPLES["commercial.commitment"]["good"], "escape": "I can't tell"}
-    assert scripted_r7(_body("commercial.commitment"), escaped)[0] == 0
     tell = {**EXAMPLES["solution.relative_advantage"]["good"], "escape": "I can't tell"}
     assert scripted_r7(_body("solution.relative_advantage"), tell) == (
         0, 'an escape ("I can\'t tell") on an item the card says has none')
@@ -585,8 +574,8 @@ REGISTRY_YAML_REL = "canon/designs/vectors/dimension-registry.yaml"
 SETTLED_205 = {"problem.prevalence": ("Registry vs spec 184 FR-1.",),
                "solution.adoption_friction": ("Registry row's notes vs its own rule and spec 198.",),
                "commercial.ability_to_pay": ("Registry vs spec 181 FR-2 and code.",),
-               "commercial.purchase_friction": ("Spec 182 FR-6 vs registry.",),
-               "commercial.commitment": ("Registry notes vs specs 180 and 198.", "Registry vs spec 199 FR-5.")}
+               "commercial.purchase_friction": ("Spec 182 FR-6 vs registry.",)}
+#: Spec 175 FR-1: Commitment's settled points went with its card (keel-cloud 288 retired it; its row and note gone).
 SETTLED_LABEL = "**Settled by keel-cloud 205 (the registry's note):**"
 
 
@@ -635,9 +624,9 @@ def test_no_card_but_the_six_carries_a_205_note_and_the_others_are_unmoved(yaml_
     assert "(served `cant_say`: see the escape)" in cards.registry_line(_body("commercial.ability_to_pay"))
 
 
-def test_commitments_drift_template_is_the_registrys_without_now(rows):
-    """Spec 132 FR-4 / FR-5 (keel-cloud 205 FR-4): Commitment's `drift_template` loses *now*; the card says it word for
-    word, and no *now* is left in it."""
-    drift = rows["commercial.commitment"]["answers"]["drift_template"]
-    assert drift == "you said most would {founder} · {observed} of {n} would"
-    assert f"**The drift template:** *{drift}*" in _flat(cards.section(_body("commercial.commitment"), 3))
+def test_commitments_card_is_retired_with_its_row(rows):
+    """Spec 175 FR-1 (keel-cloud 288 judgement call 12): Commitment's row is gone from registry 9, and its card with it
+    (spec 132 FR-4's drift-template check retired); no card names it but the intro's history."""
+    assert "commercial.commitment" not in rows
+    assert "commercial.commitment" not in KEYS and "<!-- card:commercial.commitment" not in TEXT
+    assert "9 words" in cards.registry_line(_body("commercial.buyer_payer_alignment"))

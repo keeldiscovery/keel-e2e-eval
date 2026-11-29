@@ -135,7 +135,7 @@ def test_the_scripted_writer_cuts_a_corpus_rung_over_the_cap():
                                               *[{"label": i["label"]} for i in SHORTFALLS[2:]]])
     draft = vs.drafted_list(entry, CS)
     assert draft["items"][1]["label"] == "Half the time the screening call slips a week"
-    assert all(len(i["label"].split()) <= vs.ROW_CAP[CS] for i in draft["items"])
+    assert all(len(i["label"].split()) <= vs.ROW_CAP_RETIRED[CS] for i in draft["items"])
 
 
 def _dimension(key: str, control: str, saves: dict):

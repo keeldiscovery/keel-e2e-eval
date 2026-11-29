@@ -11,8 +11,9 @@ criteria for that dimension, including the option?"*; and at 08:50 ET: *"spend a
 dimension would look like, and how the options should look like, how much of them should be for and how much should be
 against, and ensure that that's foolproof."*
 
-**What a card is.** One card per dimension of keel-cloud's registry, twelve, in the registry's order (three of the
-problem since keel-cloud 269 retired Current solution, three of the solution, six of the money). Each card says, in plain words and for the founder's screens and the
+**What a card is.** One card per dimension of keel-cloud's registry, eleven, in the registry's order (three of the
+problem since keel-cloud 269 retired Current solution, three of the solution, five of the money since keel-cloud 288
+retired Commitment). Each card says, in plain words and for the founder's screens and the
 stranger's item of that dimension alike, in this order: what the dimension measures; the shape its options must have;
 which answers count for the belief the screen tests, which against, and which count for nobody; the escape; a good and a
 bad example; the pitfalls the readers have already seen. Where the registry and a spec disagree, or the sources leave a
@@ -54,7 +55,8 @@ moves, the card moves in the same commit.
 - *The floor*: 5 counted people (Prevalence: 5 gate answers). Fewer is *Too few to call*.
 - *The bar*: at least 2 in 3 of the counted for is *Holding up*; 1 in 3 or fewer *Not holding up*; between, *People
   disagree* -- said *Did not hold* on the five lines whose bar the founder saw as a limit (*no more than 1 in 3 say
-  ...*): Compatibility, Relative advantage, Adoption friction, Purchase friction, Commitment. Prevalence alone reads a
+  ...*): Compatibility, Relative advantage, Adoption friction, Purchase friction (and Commitment, until keel-cloud 288
+  retired it). Prevalence alone reads a
   share of Yes against the founder's band.
 - *Healthy*: at least one option can count for the belief and at least one against it -- else the belief can never be
   supported, or never refuted, and the screen tests nothing.
@@ -854,7 +856,7 @@ there, one. The founder's side: no *I'm not sure* of its own -- left out when th
 <!-- card:commercial.buyer_payer_alignment:begin -->
 ### Buyer and payer · `commercial.buyer_payer_alignment`
 
-**Registry:** COMMERCIAL, order 4 · founder `role_list` (saves 1 to 3, 4 words, picked, `nobody_else` fixed first; *I'm
+**Registry:** COMMERCIAL, order 4 · founder `role_list` (saves 1 to 3, 9 words, picked, `nobody_else` fixed first; *I'm
 not sure* allowed) · stranger `fixed_four` (part 3) · compare `first_supports` · supports `had_to_agree`,
 `decided_alone` · escape `cant_recall_one` (*I can't say*) · floor 5.
 **Screens:** the founder's Answer, Check and Choose · the stranger's item · the card after the answers.
@@ -866,7 +868,8 @@ Whether the person who uses it, the person who decides and the person who pays a
 #### 2. The options' shape
 
 - **The founder's list:** *Nobody else* first (`nobody_else`, fixed), then the roles the founder named as having to
-  agree -- **at most two, one row each, in their words and order, each at most 4 words; Keel adds none, drops none**.
+  agree -- **at most two, one row each, in their words and order, each at most 9 words (4 until keel-cloud 288, so the
+  founder's words are whole); Keel adds none, drops none**.
   Every row carries one plain tag (has the problem · decides to buy · has to agree · does not have to agree); the person
   with the problem and the decider are one row where they are the same person. The belief carries every role tagged
   *has to agree*, joined with *and*: *{decider} decides, and {value} must agree first.* -- *nobody else* only where the
@@ -1013,82 +1016,3 @@ it. *It wouldn't be needed* is an answer, and counts for. The founder's side: *I
 - *How long would it take before it went through* -- a trial, a check or a waiver does not go through (cycle 8, 30); the
   card counting the band that starts at the founder's own time against without saying so (cycle 7, 20; cycle 8, 22).
 <!-- card:commercial.purchase_friction:end -->
-
----
-
-<!-- card:commercial.commitment:begin -->
-### Commitment · `commercial.commitment`
-
-**Registry:** COMMERCIAL, order 6 · founder `one_step` (saves 1 to 2, 9 words; *I'm not sure* allowed) · stranger
-`fixed_four` (part 3) · compare `fixed_last_two_against` · supports `yes_start`, `yes_after_trying` · conditional
-`yes_after_trying` · escape none · floor 5.
-**Screens:** the founder's Answer and Check · the stranger's item · the card after the answers.
-
-#### 1. What it measures
-
-What they would actually do before paying: give their time, install it, share their data, introduce someone, put down a deposit or join a trial.
-
-#### 2. The options' shape
-
-- **The founder's step** (code `step`): the first real step, in base form so it follows *would*, at most 9 words, in
-  the people's words, keeping every term that changes what the person agrees to (free, no commitment, a small part,
-  returnable, money back, the product's name, who does the work), naming what it acts on and where the money goes;
-  where the founder's side does the work, the person lets them do it; no timing, urgency or condition the founder did
-  not write; no number they did not write. Then, **only when the step costs the person money, data or a signature**, a
-  smaller step that costs nothing (code `smaller_step`, a noun phrase of at most 9 words), drafted on the Check for the
-  founder to keep or change: installing or running anything of the founder's on their systems, letting it read or
-  measure them, or handing over their records counts as data, free or not; only a step that takes none of the three
-  goes without. Belief: *Most {actor_plural} would {value}.*; where someone else decides, *In most cases {decider} would
-  {value}.*
-- **The stranger's item:** *If it were ready today, would you {step}, or not?* **Fixed answers, in order:** `yes_start`
-  *Yes, I'd {step}* (the step's own verb and the step whole, eleven words with its frame -- §10's one exception; never
-  *Yes, I'd start one*) · `yes_after_trying` the soft yes -- *Probably, after {smaller step} first* where the founder's
-  list carries one (one opening on its act said in its *-ing* form, *Probably, after trying a pair first*), *Probably
-  yes* where it does not -- on every list · `probably_not` *Probably not* · `no` *No*. No escape. Spoken: *Yes, you'd
-  {step}; probably yes; probably not; or no.*
-  **One measure:** would they take this step.
-
-#### 3. For, against, neither
-
-- **For:** `yes_start` (the step as asked) and `yes_after_trying` (the soft yes, drawn lighter, split in the count line).
-- **Against:** `probably_not`, `no`.
-- **Neither:** a guess; a No at the gate on the people's link. The item has no escape.
-- **The bar:** holds if no more than 1 in 3 say probably not or no; past it *Did not hold*. Floor 5.
-- **Balance:** 2 for, 2 against -- a firm and a soft answer on each side.
-- **Healthy:** the first option says yes to the founder's own step, and the soft yes is a yes to it too. A first option
-  that names no step, or a second that is the step again, cannot answer the belief: R7 0. An escape on this item is a
-  broken rule: *No* is the floor.
-
-- **Settled by keel-cloud 205 (the registry's note):** 2026-11-03, spec 205 (FR-4; the dimension card's Open points):
-  the _decided line's second yes 'counted neither for nor against' is history -- spec 180 (FR-1) counts the soft yes for
-  (drawn lighter, split in the count line) and spec 198 (FR-1) serves one on every list: 'Probably, after {smaller step}
-  first' where the list carries a smaller step, 'Probably yes' where it does not. The drift template loses 'now', as
-  spec 199 (FR-5) took it out of both belief templates.
-- **The drift template:** *you said most would {founder} · {observed} of {n} would* (the registry's `drift_template`,
-  without *now*).
-
-#### 4. The escape
-
-**Escape:** none -- *No* is the floor (the registry's `escape: null`). An escape here would let a hesitant person count
-for nobody instead of saying *Probably not*. The founder's side: *I'm not sure* leaves the dimension out.
-
-#### 5. A good example and a bad example
-
-- **Good (R7 2)** -- Fresco: step *start a paid pilot on one site*, which costs money, so the list carries the free
-  smaller step *a look at how it works*; belief *In most cases the general contractor would start a paid pilot on one
-  site.* Decision-maker's link: *If it were ready today, would you start a paid pilot on one site, or not?* *Yes, I'd
-  start a paid pilot on one site · Probably, after a look at how it works first · Probably not · No.* For: the first
-  two; against: the last two.
-- **Bad (R7 0)** -- AirCaps as cycle 4 served it: *If it were ready today, would you order a pair with free returns, or
-  not?* *Yes, I'd start one · Yes, after trying it first · Probably not · No.* **What breaks it:** *Yes, I'd start one*
-  names no step, so a yes to it is not a yes to ordering a pair; *Yes, after trying it first* is the step again (free
-  returns is trying it first) -- neither yes answers the belief.
-
-#### 6. Pitfalls the readers have seen
-
-- Both belief templates adding a *now* no founder wrote; the step cut to nine words by dropping the terms that define it
-  (*free*, *no commitment*, the euro sign, *glasses*) (cycle 7, proposal 13; cycle 8, 13 and 14).
-- *Probably not* with no *Probably yes*, so a hesitant yes had to overstate; only three options served where the
-  founder's list had no smaller step (cycle 7, 25; cycle 8, 27).
-- The step worded as if the person did the founder's work, or *the trial* said as if strangers knew of it (cycle 8, 14).
-<!-- card:commercial.commitment:end -->

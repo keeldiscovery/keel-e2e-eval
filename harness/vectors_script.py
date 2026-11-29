@@ -2656,7 +2656,7 @@ def drafted_list(entry, key: str) -> dict:
     stub's answer (`asked_result`)."""
     saved = founder_list(entry, key)
     items = []
-    cap = ROW_CAP.get(key)
+    cap = ROW_CAP.get(key) or ROW_CAP_RETIRED.get(key)
     # spec 132 FR-2 (keel-cloud 205 FR-1): the scripted writer leaves a Purchase friction row naming the founder's own
     # offer out, as the cloud's applier asks (`L32`: drafted, one repair turn; typed and left out, a note, never `L23`)
     for _, item in kept_items(entry, key):
@@ -2761,11 +2761,16 @@ def adoption_condition(item: dict) -> str:
     return condition if not _EVERY_STEP.search(condition) else f"it {_CONDITION_TAIL}"
 
 
-#: keel-cloud 204 (FR-1): each founder list's row cap, the registry's `founder.saves.max_words` (9; Compatibility's
-#: conditions 16; Buyer and payer's roles 4) -- held to the registry by test.
-ROW_CAP = {"problem.importance": 9, "problem.current_solution_satisfaction": 9, "solution.compatibility": 16,
-           "solution.relative_advantage": 9, "solution.adoption_friction": 9, "commercial.buyer_payer_alignment": 4,
-           "commercial.purchase_friction": 9, "commercial.commitment": 9}
+#: keel-cloud 204 (FR-1): each founder list's row cap, the registry's `founder.saves.max_words` -- held to the registry
+#: by test. Spec 175 FR-1 (keel-cloud 288 judgement call 11, registry 9): Buyer and payer's roles 9 words (4 before), so
+#: the founder's words are whole; the lists the registry no longer carries (Current solution, retired by 269; the
+#: solution's three, `yes_no` since 272; Commitment, retired by 288) keep their caps in `ROW_CAP_RETIRED`, read only for
+#: a corpus row recorded on a registry before them.
+ROW_CAP = {"problem.importance": 9, "commercial.buyer_payer_alignment": 9, "commercial.purchase_friction": 9}
+ROW_CAP_RETIRED = {"problem.current_solution_satisfaction": 9, "solution.compatibility": 16,
+                   "solution.relative_advantage": 9, "solution.adoption_friction": 9, "commercial.commitment": 9}
+#: Buyer and payer's roles before keel-cloud 288 (registry 8 and before).
+BUYER_ROW_CAP_BEFORE_288 = 4
 
 
 def keels_working_first(entry) -> bool:

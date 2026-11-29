@@ -53,6 +53,15 @@ REGISTRY_269 = 5
 PER_VECTOR_269 = {"PROBLEM": 3, "SOLUTION": 3, "COMMERCIAL": 6}
 PER_PART_269 = {1: 3, 2: 3, 3: 6}
 RETIRED_KEYS_269 = ("problem.current_solution_satisfaction",)
+#: Spec 175 FR-1 (keel-cloud 288 judgement call 12, `DimensionRegistry.VERSION` 9): Commitment retired from the money
+#: study as 269 retired Current solution -- eleven keys, 3 / 3 / 5, part 3 five (Existing sacrifice, Price, Ability to
+#: pay, Buyer and payer, Purchase friction); the person's Part 3 three (Ability to pay is the decision-maker's, Purchase
+#: friction B2B). The "none on the gate or Commitment" of invariant 2 holds for the gate alone where Commitment is
+#: absent. A registry before 9 is read as before.
+REGISTRY_288 = 9
+PER_VECTOR_288 = {"PROBLEM": 3, "SOLUTION": 3, "COMMERCIAL": 5}
+PER_PART_288 = {1: 3, 2: 3, 3: 5}
+RETIRED_KEYS_288 = ("commercial.commitment",)
 #: keel-cloud 269 FR-3: Frequency's control and compare rule.
 FIXED_FIVE_CONTROL = "fixed_five"
 SHARE_RULE = "share_most_or_every"
@@ -620,6 +629,19 @@ def is_269(registry) -> bool:
         and frequency.respondent_control == FIXED_FIVE_CONTROL
 
 
+def is_288(registry) -> bool:
+    """Spec 175 FR-1: a registry at keel-cloud 288's version (9) -- or one past 269 with Commitment gone -- read by
+    288's invariant 1 and 3 counts (eleven keys, 3 / 3 / 5)."""
+    version = getattr(registry, "version", None)
+    try:
+        if version is not None and int(version) >= REGISTRY_288:
+            return True
+    except (TypeError, ValueError):
+        pass
+    keys = {d.key for d in getattr(registry, "dimensions", [])}
+    return bool(keys) and is_269(registry) and COMMITMENT_KEY not in keys
+
+
 def check_invariants(registry: Registry) -> list[str]:
     """Every invariant the registry fails, one sentence each naming the invariant and the key."""
     faults = []
@@ -629,6 +651,9 @@ def check_invariants(registry: Registry) -> list[str]:
     at_269 = is_269(registry)
     per_vector = PER_VECTOR_269 if at_269 else PER_VECTOR
     per_part = PER_PART_269 if at_269 else PER_PART
+    # spec 175 FR-1: registry 9 (keel-cloud 288) -- Commitment retired, the money study five
+    if is_288(registry):
+        per_vector, per_part = PER_VECTOR_288, PER_PART_288
 
     total = sum(per_vector.values())
     split = " / ".join(str(n) for n in per_vector.values())

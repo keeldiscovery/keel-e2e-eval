@@ -54,7 +54,8 @@ SEVEN_DAYS = RecallWindow(7, "DAYS")
 #: Spec 162: the one constant the earlier pins read, moved in place to the cards spec 162 re-cut (`quality.cards.CARDS_SHA256`;
 #: 141's was 4dc14231...). Spec 170 FR-2b: moved again with Prevalence's gate sentence re-cut to keel-cloud 277's card
 #: (162's was dbcb2196...).
-CARDS_SHA256_141 = "aec2abb958764456e0c159830fd4ef0542a9ab4c73e65192cfb887e41ba950b1"
+#: Spec 175 FR-1: moved again with Commitment's card retired (keel-cloud 288; 170's was aec2abb9...).
+CARDS_SHA256_141 = "c8438957a2ff25551443f779533a0300e24098376dcbc2b78e97b99e62194aed"
 #: keel-cloud `VectorFixtures` (Lullaby).
 EVENT_PAST = "had to work out why their baby was crying"
 WENT_WRONG = "did not know why the baby cried"
@@ -649,7 +650,7 @@ def test_the_reader_digest_is_the_clouds_vendored_cards():
         # spec 162: keel-cloud vendors the re-cut cards (its `CARDS_SHA256`); until it does, its copy differs from this
         # one only in the cards spec 162 moved
         assert hashlib.sha256(theirs).hexdigest() == sha
-        assert set(cards.differing_cards(theirs.decode("utf-8"))) <= set(cards.CARDS_MOVED_162)
+        assert set(cards.differing_cards(theirs.decode("utf-8"))) <= set(cards.CARDS_MOVED)
     else:
         assert theirs == ours
     text = " ".join(ours.decode("utf-8").split())

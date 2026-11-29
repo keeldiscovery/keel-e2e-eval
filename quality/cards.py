@@ -1,6 +1,6 @@
 """The dimension cards (spec 131 FR-1, FR-1a, FR-1b): `quality/readers/dimensions.md`, read.
 
-One card per dimension of keel-cloud's registry, thirteen, each between its two markers
+One card per dimension of keel-cloud's registry (eleven since keel-cloud 288), each between its two markers
 (`<!-- card:<key>:begin -->` ... `<!-- card:<key>:end -->`). This module is how the rest of the repository reads them:
 
 - `card(key)` -- the whole card between its markers, as the readers are sent it (FR-2: after the persona, before the
@@ -27,12 +27,18 @@ CARDS_PATH = Path(__file__).resolve().parent / "readers" / "dimensions.md"
 #: *What breaks it:*, the card keel-cloud 269 re-cut) -- keel-cloud's own copy (`dimension-cards.md`, `CARDS_SHA256`)
 #: is the cloud's to vendor from here. Spec 170 FR-2b: re-pinned after Prevalence's gate sentence was re-cut to keel-cloud
 #: 277's vendored card (*In {window}, have you encountered this issue?*, the clause noted, never refused); spec 162's
-#: digest was dbcb2196...
-CARDS_SHA256 = "aec2abb958764456e0c159830fd4ef0542a9ab4c73e65192cfb887e41ba950b1"
+#: digest was dbcb2196... Spec 175 FR-1 (keel-cloud 288 judgement call 12: "its card stays in the vendored
+#: dimension-cards.md; keel-e2e-eval owes its removal"): re-pinned after Commitment's card was retired (eleven cards,
+#: five of the money) and Buyer and payer's rows said at 9 words; spec 170's digest was aec2abb9...
+CARDS_SHA256 = "c8438957a2ff25551443f779533a0300e24098376dcbc2b78e97b99e62194aed"
 #: The cards spec 162 moved; until keel-cloud vendors them its copy differs from this one in these alone. Spec 170 FR-2b:
 #: unchanged -- Prevalence (which keel-cloud 277 re-cut) now reads as the cloud's, so it never joins them.
 CARDS_MOVED_162 = ("problem.frequency", "solution.compatibility", "solution.relative_advantage",
                    "solution.adoption_friction")
+#: Spec 175 FR-1: the cards this spec moved (Commitment's retired, Buyer and payer's 9 words) and the intro's count
+#: (outside the cards) -- until keel-cloud vendors them its copy differs from this one in these too.
+CARDS_MOVED_175 = ("commercial.buyer_payer_alignment", "commercial.commitment", "(outside the cards)")
+CARDS_MOVED = CARDS_MOVED_162 + CARDS_MOVED_175
 
 _BEGIN = re.compile(r"<!-- card:([a-z_.]+):begin -->")
 _CODE = re.compile(r"`([a-z][a-z0-9_]*)`")

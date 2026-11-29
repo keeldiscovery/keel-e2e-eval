@@ -463,7 +463,9 @@ def test_registry_five_is_read():
     registry = registry_mod.load(path)
     if not registry_mod.is_269(registry):
         pytest.skip("keel-cloud before 269")
-    assert len(registry.dimensions) == 12 and "problem.current_solution_satisfaction" not in registry.keys()
+    # spec 175 FR-1 (keel-cloud 288, registry 9): Commitment retired too -- eleven
+    assert len(registry.dimensions) == (11 if registry_mod.is_288(registry) else 12) \
+        and "problem.current_solution_satisfaction" not in registry.keys()
     assert registry.by_key("problem.frequency").respondent_control == registry_mod.FIXED_FIVE_CONTROL
     assert registry.by_key("problem.frequency").compare_rule == registry_mod.SHARE_RULE
 
