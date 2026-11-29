@@ -34,7 +34,7 @@ CARDS_PATH = Path(__file__).resolve().parent / "readers" / "dimensions.md"
 #: forms, its fallback) was put on the nine rungs' cards, byte for byte as the cloud's `dimension-cards.md` carries it
 #: (sha256 a679faf0...); the cloud's copy is still the pre-162 / pre-175 vendoring with section 7 on it, so it differs
 #: from this one in `CARDS_MOVED` alone and owes the re-vendor (DRIFT #170); spec 175's digest was c8438957...
-CARDS_SHA256 = "479c10ae84654492639d4b780c19ac965323555d41fa3997428da023f27f0efb"
+CARDS_SHA256 = "d9ed9aa17501a0834790d26d13c4977fa53142330f20a18f3ed3c9af231d2640"  # spec 178: Existing sacrifice's stranger item re-cut for keel-cloud 295 (the five frames)
 #: The cards spec 162 moved; until keel-cloud vendors them its copy differs from this one in these alone. Spec 170 FR-2b:
 #: unchanged -- Prevalence (which keel-cloud 277 re-cut) now reads as the cloud's, so it never joins them.
 CARDS_MOVED_162 = ("problem.frequency", "solution.compatibility", "solution.relative_advantage",

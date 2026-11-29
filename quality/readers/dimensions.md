@@ -640,20 +640,27 @@ What the problem already costs them: money they spend, time it takes, or a share
   unit is the founder's as typed, its *per {unit}* kept wherever the equation shows it (*of the reserved GPU hours per
   cluster a month*), said once where the base already names it; with none typed, no *per* at all, never a word from
   the base or the loss line. The time path keeps the people who spend the hours.
-- **The stranger's item -- one value box, code's**, in the founder's own unit and period: the question takes its verb,
-  its thing and its base from the founder's loss line, by code where code reads it, else written from the line by the
-  writer under the same rule (keel-cloud 222, 239: the clause in *Last {period}, about what percent of {base} ...?* or
-  *... about how many {measure} ...?*, a word of the line kept, every word one {actor_plural} use for the founder's
-  meaning, no idea, number or money, the thing said once, within 20 words; asked whenever the item would otherwise
-  carry a neutral verb, on a money-only study by its part-3 job; two repair turns), in the person's own words and the
-  past -- the thing they see go. Never *lose*, *lost*, *miss*, *go without* or *fell through*: past the writer's second
-  failure, the plain not-done by code where the line has a verb it can say so (*unanswered*: *did not get answered*;
-  *lost track of*: *did you not keep track of*), else the founder's own line said to the person, and the Check says
-  Keel could not name what they see go. The base is the one the line names where it names one (*interest on operating
-  cash*: the operating cash; the Check says so), else the founder's; the typed *per {unit}* kept in the question and
-  the label on the decision-maker's link, said once; the label after the box one plain phrase (*hours per site last
-  month*); answered *between ... and ...* (one number fills both). *None* is the number 0 while it is served. Then the
-  one escape; spoken *Or say you can't recall.* **One measure:** the founder's own unit, base and period.
+- **The stranger's item -- one value box, code's** (keel-cloud 295; the founder, 2026-11-29: *"too convoluted ... use
+  what people normally speak in the US"*), one plain frame per measure, the issue the film just showed as its object,
+  *you* on every link, the founder's unit as entered on a business link:
+  - hours: *{Opener}, about how many hours{ per unit} did you spend dealing with this issue?*
+  - hours whose base is time they go without: *{Opener}, about how many hours of {the thing} did you miss because of
+    this issue?*
+  - money: *{Opener}, about how much money{ per unit} did this issue cost you?*
+  - a count: *{Opener}, about how many {measure}{ per unit} did this issue cost you?*
+  - a share: *{Opener}, about what percent of {base}{ per unit} went to this issue?*; with no base, *about what percent
+    went to this issue?*
+  *{Opener}* by the period (*Yesterday · Last week · Last month · In the last three months · Last year · The last
+  time*), on *each time* with an occasion *On your last {occasion}*; no period reads as a month. The unit: the founder's
+  as typed, up to three words, on the decision-maker's link only, kept where it is the payer's own; never on a consumer
+  link (the one person is the unit). Within 20 words by the give-way order: the unit, then the thing (the base, the
+  measure's thing), then the plain line. *About*, never *approximately*; never *lose*, *lost*, *miss* (but the hours
+  they went without), *go without* or *fell through*; no circumstance, base or job pasted in (the film said the issue).
+  The founder's loss line is no longer read into the question (keel-cloud 222 and 239's ladders and the writer's clause
+  retire from it; the clause stays read for the brief). The label after the box one plain phrase (*hours per company
+  last week*), the currency before the boxes on money; answered *between ... and ...* (one number fills both). *None*
+  is the number 0 while it is served. Then the one escape; spoken *Or say you can't recall.* **One measure:** the
+  founder's own unit, base and period.
 
 #### 3. For, against, neither
 
@@ -679,8 +686,9 @@ out, and Ability to pay with it.
 
 - **Good (R7 2)** -- Fresco: the founder's time, *30 to 60 hours per site a month on the daily log*; belief
   *Construction superintendents on commercial jobs already spend 30 to 60 hours per site a month on the daily log.*
-  Decision-maker's link: *Last month, about how many hours per site did your team spend on the daily log?* [ box ]
-  *hours per site last month* · *None* · *I can't recall*. For: 30 or more; against: under 30, *None* included.
+  Decision-maker's link (keel-cloud 295): *Last month, about how many hours per site did you spend dealing with this
+  issue?* [ box ] *hours per site last month* · *None* · *I can't recall*. For: 30 or more; against: under 30, *None*
+  included. Before 295 the line was *... did your team spend on the daily log?*
 - **Bad (R7 0)** -- Palus: the founder's *about 2% of the balance per company a year: interest on cash that sits in the
   operating account*. Stranger: *Last year, about how many days did cash sit in your operating account?* [ box ] *days*.
   **What breaks it:** *how many days* against *2% of the balance* -- the box counts days, the belief is a share of
@@ -703,6 +711,9 @@ out, and Ability to pay with it.
   operating cash); the typed *per cluster* dropped; a word of the trade's that means something else to the people
   (cycle 18; keel-cloud 239).
 - Two ways to say nothing: a *None* chip and a spoken *none is 0*, or a second escape (cycle 7, 26; spec 198 FR-3).
+- The line rebuilt piece by piece from the founder's cost line -- the period, the measure, the unit, *your team*, the
+  base -- until it read *Last week, about how many hours per company did your team spend on the payroll run?* (the
+  founder, 2026-11-29: *too convoluted*); keel-cloud 295's five frames replace the ladders.
 
 #### Open
 
