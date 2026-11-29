@@ -326,6 +326,19 @@ added to this line rather than quietly written — which is exactly how the thir
   money rules as the bench: both keys from the shell into the request headers alone, refused in one line (exit 2)
   without them, cents a turn, on the founder's word, never in `make eval` / `make unit`, the matrix or a schedule; its
   tests run the server on `FakeClients` with no key and no call (`tests/test_copilot_prototype.py`).
+- **The follow-ups judge** (`make follow-ups-judge`, spec 177 FR-3; keel-cloud 293 FR-6) -- argued here as the rule asks,
+  on the founder's standing word for this check (2026-11-29: *"ensure that we put a check to ensure that the follow-up
+  question makes sense"*). The walk is unpaid (the local stack, the fakes, nine people on the wire across the three
+  stages over two entries); then ONE call through the film reader's door (`quality.film_reader.FilmDoor`, the Messages
+  API, `KEEL_ANTHROPIC_API_KEY` from the shell into the header alone) at `quality/readers.toml` `[follow_ups_judge]` --
+  Sonnet 5.5 at medium, about $1 at most and cents in practice -- reads every follow-up a person heard against the
+  answer just given on the founder's four rules (one question; says the answer back; every sentence under 20 words;
+  makes sense as the next thing a person would ask) and marks each pass / fail with its reason
+  (`quality/readers/follow-ups-judge.md`, one JSON array back). The sheet is the founder's
+  (`runs/<stamp>-follow-ups-judge/follow-ups-judge.md`, a copy committed at
+  `specs/177-the-follow-ups-judged/judge-sheet.md`); **a fail is a defect of keel-cloud 293**, named, never scored around,
+  and the target goes red on it. Never in `make eval` / `make unit`, the matrix or a schedule; `DRY=1` walks and writes
+  the sheet with nothing judged; its tests run on a canned sheet with no model (`tests/test_the_follow_ups_judged_177.py`).
 
 **The canon comes first**: keel-cloud `canon/CANON.md` holds the governing documents,
 their precedence, and the ledger this repo's `tests/test_journey_coverage.py` enforces. This
@@ -877,6 +890,17 @@ founder's popup read on keel-web 291's selectors (`three_views.founder_popup`), 
 (`three_surfaces.rung_of_why`; keel-cloud 293 fills the line), `make e2e-176` (the payroll problem on the wire, the two
 walks of 292, `runs/176/<cloud>-<web>/report.md` naming `MAX_FOLLOW_UPS` = 2); `three_views.CONTRACT` 103. DRIFT
 #162-#166.
+Spec 177 (keel-cloud 293, registry 10, contract 104, 2026-11-29): the follow-ups say the answer back -- the ladder of record
+`interviewer_fake.LADDER_293` with its `FALLBACKS`, `FORMS`, `ALSO_293` and `compose` / `sense` (keel-cloud 293's
+`FollowUpComposer`; the pre-293 `LADDER` kept as the back-test walk's table, #167), `spoken.follow_up_lines`, the
+solution whys by phrase (`solution_surfaces.why_matches`, #168), section 7 on the nine cards (`CARDS_SHA256` 479c10ae;
+the cloud's copy owes the 162 / 175 re-vendor, #170 a), and **the judge of every follow-up heard** -- `make
+follow-ups-judge` (`evals/e2e_177_follow_ups.py`, `harness/follow_ups.py`): the three stages told on the wire over
+the payroll entry and 03-lullaby, nine people against on every rung, one paid call (Sonnet 5.5 at medium,
+`quality/readers.toml` `[follow_ups_judge]`, about $1 -- **named among the LLM places above, argued as the rule
+asks**) marking each line on the founder's four rules; the sheet
+`runs/<stamp>-follow-ups-judge/follow-ups-judge.md` and `specs/177-the-follow-ups-judged/judge-sheet.md`; a fail is
+a defect of keel-cloud 293 (#169); the run of record (28 heard, 18 pass, 10 fail, $0.0351) is #171. DRIFT #167-#171.
 
 **The context walker turns two pages** (spec `097-the-context-walker-turns-two-pages`, 2026-10-30; keel-web 141,
 keel-web `1d83a28`). Where a gate is served step 1 is two screens on one route: `Corridor.context` types the four fields

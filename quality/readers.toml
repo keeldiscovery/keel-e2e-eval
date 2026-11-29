@@ -33,3 +33,21 @@ timeout_s = 600
 usd_per_mtok_in = 4.0
 usd_per_mtok_out = 20.0
 usd_per_mtok_cache_read = 0.2
+
+# Spec 177 FR-3 (keel-cloud 293 FR-6): THE FOLLOW-UPS JUDGE -- one call per run through the Anthropic API (the film
+# reader's door, `quality.film_reader.FilmDoor`; the key is the shell's KEEL_ANTHROPIC_API_KEY, read into the request
+# header alone, never logged, echoed or written). The founder's standing word for this check: Sonnet 5.5 at medium,
+# about $1 a run. It reads every follow-up a person heard on the local stack against the answer just given, on the four
+# rules; the prompt is quality/readers/follow-ups-judge.md; the sheet runs/<stamp>-follow-ups-judge/follow-ups-judge.md.
+# `make follow-ups-judge` runs it; a fail on the sheet is a defect of keel-cloud 293.
+[follow_ups_judge]
+model = "claude-sonnet-5-5"
+effort = "medium"
+vendor = "anthropic"
+door = "anthropic api"
+max_tokens = 8000
+timeout_s = 300
+# The API's list price for the pinned model, per million tokens (input, output, cache read) -- the sheet's dollars.
+usd_per_mtok_in = 2.0
+usd_per_mtok_out = 10.0
+usd_per_mtok_cache_read = 0.2

@@ -5,7 +5,7 @@ PLAYWRIGHT := $(VENV)/bin/playwright
 
 .PHONY: up down eval eval-live eval-all report venv unit instruction-eval instruction-screen acceptance oidc-image \
         matrix-check keels-ai sample backtest gallery noise-check copilot-bench copilot-prototype read-screens read-table \
-        quality-walk quality-advise quality-accept quality-due remote e2e-157 \
+        quality-walk quality-advise quality-accept quality-due remote e2e-157 e2e-176 follow-ups-judge \
         film-walk film-leg read-films read-film-table film-advise
 
 # Idempotent: safe to depend on from every other target. Re-run costs a few seconds once the
@@ -58,6 +58,22 @@ e2e-157: venv
 # report.md (MAX_FOLLOW_UPS named) and the bundle beside it. `make up` first (or it boots one).
 e2e-176: venv
 	KEEL_EVAL_PROFILE=$(if $(PROFILE),$(PROFILE),eval) $(PY) -m pytest evals/e2e_176_no_sayer.py -q -s -p no:cacheprovider
+
+# make follow-ups-judge (spec 177 FR-3; keel-cloud 293 FR-6): the judge of every follow-up heard. A scripted walk on the
+# local stack (the fake interviewer, the fake voice; Keel's door stood in around each lock) puts a person against on
+# every rung of the three stages -- the problem (No at the gate; About half the time, Now and then, Never; one pick, two,
+# None of these), the solution (No on each of the three) and the money (a band below, I wouldn't pay, someone else had
+# to agree, a long time) -- over the payroll entry and 03-lullaby, on the wire; then ONE PAID CALL (Sonnet 5.5 at
+# medium, about $1; quality/readers.toml [follow_ups_judge]; KEEL_ANTHROPIC_API_KEY in the shell, never echoed) reads
+# every FollowUpQuestion.text against the answer just given on the founder's four rules. The sheet:
+# runs/<stamp>-follow-ups-judge/follow-ups-judge.md, a copy at specs/177-the-follow-ups-judged/judge-sheet.md. A fail
+# is a DEFECT of keel-cloud 293: the target goes red naming it. DRY=1 walks and writes the sheet with nothing judged
+# (nothing paid). `make up` first (or it boots one).
+#
+#   KEEL_ANTHROPIC_API_KEY=... make follow-ups-judge          the key from the keychain, inline, never echoed
+#   make follow-ups-judge DRY=1                                the walk and the sheet, nothing judged
+follow-ups-judge: venv
+	KEEL_EVAL_PROFILE=$(if $(PROFILE),$(PROFILE),eval) $(if $(DRY),KEEL_FOLLOW_UPS_DRY=1 ,)$(PY) -m pytest evals/e2e_177_follow_ups.py -q -s -p no:cacheprovider
 
 # make sample (spec 060; keel-cloud `canon/designs/landing-page-design.md` §18.11) runs S-006 on the local stack with
 # the export on: the finished 05-paidly project at its twenty answers -- overview, plan, standings, roles, people,

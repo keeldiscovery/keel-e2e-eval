@@ -111,13 +111,26 @@ def screener_faults(interview: dict | None) -> list[dict]:
     q = ((iv.get("gate") or {}).get("condition") or iv.get("condition") or {}).get("question")
     n = len(_words(q).split()) if q else 0
     return [{"screener": f"{n} words, past {SCREENER_MAX_WORDS}", "question": q}] if n > SCREENER_MAX_WORDS else []
-#: keel-cloud 270 FR-1 (the registry's three blocks): each why's words and its heading.
+#: keel-cloud 270 FR-1 (the registry's three blocks): each why's words and its heading -- keel-cloud 293 (spec 177 FR-1)
+#: reworded the three (`PREVALENCE_LINE`, `DIFFERENCE_LINE`, `NEVER_LINE` below, filled per person); a stack before 293
+#: still serves 270's, so the walks read a why by its rung's phrase (`RUNG_PHRASES`), never by the whole line.
 PREVALENCE_WHY = "How do you go about it, and what keeps this from happening to you?"
 PREVALENCE_HEADING = "What keeps it from happening to them"
 DIFFERENCE_WHY = "What makes the difference between the times it happens and the times it does not?"
 DIFFERENCE_HEADING = "What makes the difference"
 NEVER_WHY = "You said it happened to you. Tell me about that time."
 NEVER_HEADING = "A yes, then never"
+#: Spec 177 FR-1 (keel-cloud 293, registry 10): the three PROBLEM rungs' lines as `FollowUpQuestion.text` says them,
+#: filled per person (`interviewer_fake.LADDER`), and the pre-made clip's fallback (`Interview.followUps[].spoken`).
+PREVALENCE_LINE = "How do you {job}, and why doesn't this issue happen to you?"
+DIFFERENCE_LINE = "You said {their_answer}. What's different on the times it doesn't happen?"
+DIFFERENCE_FALLBACK = "What's different on the times it doesn't happen?"
+NEVER_LINE = "You said never. But it happened to you that time. What was different?"
+NEVER_FALLBACK = "It happened to you that time. What was different?"
+IMPORTANCE_LINE = "Why does {their_pick} matter more to you than {own_short}?"
+IMPORTANCE_SEVERAL = "Why do {their_pick} and {their_next} matter more to you than {own_short}?"
+IMPORTANCE_NONE = "You said none of these. What would you most like made easier instead?"
+IMPORTANCE_FALLBACK = "Why did the ones you picked matter more to you?"
 #: keel-cloud 270 FR-1: Frequency's rung is against on these two; its second stem on `never` after a yes.
 FREQUENCY_AGAINST = ("about_half", "now_and_then")
 #: keel-cloud 270 FR-2: at most two whys an interview (`MAX_FOLLOW_UPS`).
@@ -134,6 +147,8 @@ RUNG_PHRASES = {PREVALENCE: ("why doesn't this issue happen to you", "keeps this
                             "tell me about that time")}
 #: keel-cloud 269 FR-4: Importance's escape on the first ask, in its own words (the orb's chip, said or tapped).
 NONE_OF_THESE = "None of these"
+#: Spec 177: the phrases that tell Frequency's second stem (293's line and its fallback) from its first, bare.
+NEVER_PHRASES = ("that time what was different", "tell me about that time")
 #: keel-cloud 270 FR-5: the No-sayers' quotes carry the option *No*.
 NO_OPTION = "No"
 
@@ -751,8 +766,10 @@ def response_for(person: dict, interview: dict, *, fmt: str, whys: list[dict], o
 
 
 def why_said(why: dict) -> str:
-    """What a person says to one why: the second stem's words where the stem asked is Never's, else the rung's."""
-    if _bare(why.get("text") or why.get("spoken")) == _bare(NEVER_WHY):
+    """What a person says to one why: the second stem's words where the stem asked is Never's (270's line, or 293's by
+    its phrase), else the rung's."""
+    asked = _bare(why.get("text") or why.get("spoken"))
+    if asked == _bare(NEVER_WHY) or any(p in asked for p in NEVER_PHRASES):
         return NEVER_SAID
     return WHY_SAID.get(str(why.get("dimension")), "Because it does.")
 

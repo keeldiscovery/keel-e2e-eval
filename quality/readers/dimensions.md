@@ -172,6 +172,13 @@ is never offered).
   answers re-banding or stretching the founder's band (*6 to 7 in 10* where they typed another; *nearly all*) (cycle 7,
   40; cycle 8, 43).
 
+#### 7. The follow-up (keel-cloud 293)
+
+- **On the gate's No** (the stranger did not have it in the window): *How do you {job}, and why doesn't this issue happen
+  to you?* -- `{job}` the story's job in its base form, the second person (*How do you run an approved payroll without
+  errors, and why doesn't this issue happen to you?*). The pre-made clip says the same line (no answer in it). Spoken
+  form: one question, under 20 words with the job.
+
 #### Open
 
 - **Not settled.** A founder who picks *Fewer than 2 in 10* holds a belief no answer can refute (code: the share is
@@ -232,6 +239,14 @@ How often someone who has the problem runs into it, when they do the task.
 
 - The window's unit said twice, or dropped past the spoken cap; a lasting state counted by day or month (cycles 4 and
   8) -- gone with the count (keel-cloud 269).
+
+#### 7. The follow-up (keel-cloud 293)
+
+- **On About half the time / Now and then**: *You said {their_answer}. What's different on the times it doesn't
+  happen?* -- the picked label as it reads mid-sentence (*You said about half the time. ...*). The pre-made clip's
+  fallback: *What's different on the times it doesn't happen?*
+- **On Never after a Yes at the gate** (the second stem): *You said never. But it happened to you that time. What was
+  different?*; its fallback *It happened to you that time. What was different?*
 
 #### Open
 
@@ -355,6 +370,15 @@ the first ask and must not be at the second. The founder's side: *I'm not sure* 
   *cash earning little*), a cause or cost as a row (*too few linemen*), or one option swallowing another (cycle 7, 44;
   cycle 8, 48).
 - The own item missing from the list (09-karsa, 20-lemma) (cycle 8, 41 and 48).
+#### 7. The follow-up (keel-cloud 293)
+
+- **One other row picked**: *Why does {their_pick} matter more to you than {own_short}?*; **two**: *Why do {their_pick}
+  and {their_next} matter more to you than {own_short}?*; **None of these**: *You said none of these. What would you most
+  like made easier instead?* -- each pick by its short name (else the row cut to five words, never pasted whole), the own
+  row by its short name, else the story's job as a task cut the same way (*Why does chasing late timesheets matter more
+  to you than running an approved payroll without errors?*). A two-pick line past 20 words falls to the one-pick form.
+  The pre-made clip's fallback: *Why did the ones you picked matter more to you?*
+
 <!-- card:problem.importance:end -->
 
 ---
@@ -424,6 +448,13 @@ the study.
   taking the item (cycles 4 to 8) -- gone with the four rows; the workflow beat's steps are the condition now.
 - *doing {task}* filled with the job's base form (*doing check the payroll*); the brand's name dropped from the
   question so the person cannot tell which way of working is meant (keel-cloud 271 judgement call 6).
+#### 7. The follow-up (keel-cloud 293)
+
+- **On No**: *You said no. What would get in the way of {task_ing} with {name}?* -- the job as the person does it, in
+  the -ing form, and the brand's name (*You said no. What would get in the way of running an approved payroll without
+  errors with Runcheck?*). The pre-made clip's fallback: *What would get in the way of {task_ing} with {name}?* A line
+  past 20 words (a long job with a long name) is the fallback.
+
 <!-- card:solution.compatibility:end -->
 
 ---
@@ -488,6 +519,12 @@ the study.
   keel-cloud 272: the occasion any last one, an ordinary day in place of the moment it went wrong (cycles 7 to 17) --
   gone with the scale; the film carries the claim, the question names the job.
 - The limitations restated inside the question, so the person answers the founder's claim and not their own way.
+#### 7. The follow-up (keel-cloud 293)
+
+- **On No**: *You said no. What would {name} have to do better than the way you do it today?* (*... What would Runcheck
+  have to do better than the way you do it today?*). The pre-made clip's fallback: *What would {name} have to do better
+  than the way you do it today?*
+
 <!-- card:solution.relative_advantage:end -->
 
 ---
@@ -561,6 +598,13 @@ the study.
   the four rows; the setup is said in the question now, so the catch is on the screen.
 - A setup cut mid-row to fit the cap (*... 12 months of*: keel-cloud 272 judgement call 21), or a row that opens on an
   act said without *to*.
+#### 7. The follow-up (keel-cloud 293)
+
+- **On No**: *You said no. What makes {the_setup} a trouble to start?* -- the setup rows as the question says them, a
+  row opening on *to* said in its -ing form (*You said no. What makes connecting the two hour systems a trouble to
+  start?*); where the setup takes the sentence past 20 words, or no setup row is named: *You said no. What makes
+  starting with {name} a trouble?* The pre-made clip's fallback: *What makes starting with {name} a trouble?*
+
 <!-- card:solution.adoption_friction:end -->
 
 ---
@@ -751,6 +795,13 @@ it.
 - The founder's question and belief not naming an idea the study has named: *What price do you have in mind for
   something for the end-of-day documents?* and *... would think it worth $800 to $1,000 per site a month.* on a study
   whose idea is Fresco (cycle 14; keel-cloud 220).
+#### 7. The follow-up (keel-cloud 293)
+
+- **On a band below the founder's**: *You said {band}. What would make {name} worth more to you than that?* -- the band
+  as a person says it (keel-cloud 208: *about $2 to $5 a month*, a percent in words). **On I wouldn't pay for this**:
+  *You said you wouldn't pay for {name}. What would change your mind?* The pre-made clips' fallbacks: *What would make
+  {name} worth more to you?* and, for the would-not-pay answer, *What would change your mind?*
+
 <!-- card:commercial.price:end -->
 
 ---
@@ -924,6 +975,13 @@ must be there, and only it. The founder's side: *I'm not sure* leaves the dimens
 - On the item: a Yes buried behind a No, Yes and No in front of an either-or question, three *someone else* answers
   that blur by ear; the spoken *Or say you can't say* (cycle 7, 24; cycle 8, 26).
 
+#### 7. The follow-up (keel-cloud 293)
+
+- **On an answer against** (someone else had to agree, several people, someone else's call; the decision-maker's
+  *would have to agree*): *You said {their_answer}. Who, and what did they need to see?* -- the picked label as it reads
+  mid-sentence. *I decided on my own* closes the line (keel-cloud 128). The pre-made clip's fallback: *Who had to
+  agree, and what did they need to see?*
+
 #### Open
 
 - **Belief vs item (registry `_why_199`, spec 199 FR-1).** With two roles named, the belief names both (*the CFO and the
@@ -1015,4 +1073,10 @@ it. *It wouldn't be needed* is an answer, and counts for. The founder's side: *I
   works council) is missing; overlapping rows (cycle 8, 21).
 - *How long would it take before it went through* -- a trial, a check or a waiver does not go through (cycle 8, 30); the
   card counting the band that starts at the founder's own time against without saying so (cycle 7, 20; cycle 8, 22).
+#### 7. The follow-up (keel-cloud 293)
+
+- **On a band above the founder's time**: *You said {their_answer}. What would take that time when buying {name}?* --
+  the duration band as a person says it (*You said 3 to 6 months. ...*, never *to under*). The pre-made clip's
+  fallback: *What would take the time when buying {name}?*
+
 <!-- card:commercial.purchase_friction:end -->
