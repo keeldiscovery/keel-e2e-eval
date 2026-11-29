@@ -459,7 +459,7 @@ EXAMPLES = {
                         "start without much trouble?", "options": ["Yes", "No"], "codes": ["yes", "no"],
                 "escape": None, "facts": {"someone_elses_step": True}}},
     "commercial.existing_sacrifice": {
-        "good": {"stem": "Last month, about how many hours per site did your team spend on the daily log?",
+        "good": {"stem": "Last month, about how many hours per site did you spend dealing with this issue?",
                  "options": [], "box_unit": "hours per site last month", "founder_unit": "hours per site a month",
                  "escape": "I can't recall"},
         "bad": {"stem": "Last year, about how many days did cash sit in your operating account?", "options": [],
