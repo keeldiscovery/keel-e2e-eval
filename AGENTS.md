@@ -862,6 +862,13 @@ is closed by the stop after `ai-record[data-sound]` (`Player.press_stop`, presse
 story's follow-ups (`Transcript.storyFollowUps`, `Player.transcripts`) answered one window each (`story_follow_ups`) and
 held to 287's plan (`interviewer_fake.story_follow_up_faults`); the film has no *Begin* and goes on by itself
 (`watch_film`); the dry run serves none; IM22 v21 reads the stop. A player with no `ai-stop` walks as before.
+Spec 175 (keel-cloud 288, contract 99, 2026-11-28): registry 9 -- Commitment retired (`registry.is_288`, 3 / 3 / 5;
+its card gone from `quality/readers/dimensions.md`, Buyer and payer at 9 words), the corpus read through it on a
+registry at 9 (`corpus.through_288_on`, `SPEC_288_COMMERCIAL`; a registry before 9 as before); the six beats (the
+moment asked on beat 2, `story_screens.moment_answer`, the other tasks beat 6); the links' *has been talking to* lines
+and the money link's own opening, plate and count (`solution_surfaces.money_link_faults`); the title alone where the page
+draws one box (`vectors_script.role_from_title`), the Commitment step not walked, `purchase-steps` read
+(`corpus_scenario._read_purchase_steps`). DRIFT #156-#161.
 
 **The context walker turns two pages** (spec `097-the-context-walker-turns-two-pages`, 2026-10-30; keel-web 141,
 keel-web `1d83a28`). Where a gate is served step 1 is two screens on one route: `Corridor.context` types the four fields

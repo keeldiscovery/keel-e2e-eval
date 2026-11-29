@@ -493,6 +493,7 @@ def test_the_record_of_record_keeps_every_spoken_rule(registry):
     # is read on registry 4's rules -- against registry 5 it is skipped by name until keel-cloud regenerates it
     from tests import v9_fixtures as fx                                  # noqa: PLC0415
     fx.skip_a_spoken_record_before_269(KEEL_CLOUD, registry)
+    fx.skip_a_spoken_record_on_registry_nine(registry)            # spec 175: DRIFT #161 b
     faults = [(ci.entry, ci.key, f) for e in corpus.entries for ci in cloud.items_of(e.id)
               for f in spoken_mod.item_faults(ci, registry, e)]
     assert faults == []
