@@ -127,8 +127,10 @@ def test_the_dry_runs_story_faults_are_named(over, fault):
 def test_the_wire_check_asks_the_route_as_the_link_is_asked():
     source = inspect.getsource(leg._dry_run_transcribe)
     assert 'j.project("/interviewer/transcribe")' in source
-    for want in ('"ITEM_NOT_ON_FORM"', '"SHAPE_MISMATCH"', "post(follow_id, line, 120)", "post(gate_id, story, 90)",
-                 "post(link_gate, story)", "before == after"):
+    # spec 176 FR-1 (keel-cloud 292): the story and the follow-up name their window; the plain cases do not
+    for want in ('"ITEM_NOT_ON_FORM"', '"SHAPE_MISMATCH"', "post(follow_id, line, 120, window=fake.WINDOW_FOLLOW_UP)",
+                 "post(gate_id, story, 90, window=fake.WINDOW_STORY)", "post(link_gate, story)", "before == after",
+                 "post(follow_id, line, 120)", 'window="mic_test"'):
         assert want in source, want
     assert "_dry_run_transcribe(j, wire, record, interview)" in inspect.getsource(leg._ai_link)
     # the recording the route hears: the words' UTF-8, zero-padded to 20 KiB (the seam's own shape)

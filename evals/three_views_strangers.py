@@ -608,7 +608,9 @@ def link_walk(run, page, url: str, interview: dict, *, no_on: str | None = None,
             "responses": responses, "log": ss.iv_log(page), "plays": ss.iv_plays(page), "replay": replayed,
             # spec 174 FR-2: every window written down, and the story's follow-ups as its window served them
             "transcripts": transcripts, "stops": list(p.stops),
-            "served_follow_ups": p.served_follow_ups((interview.get("gate") or {}).get("itemId"))}
+            "served_follow_ups": p.served_follow_ups((interview.get("gate") or {}).get("itemId")),
+            # spec 176 FR-1 (keel-cloud 292, keel-web 291): the windows said on the wire, one per transcribe
+            "windows_said": fake.windows_said(transcripts)}
 
 
 # ------------------------------------------------------------------------------------------------ spec 160 machinery
@@ -1220,6 +1222,41 @@ def conversation_verdict(walked: dict | None, interview: dict | None, *, board: 
     return {"ok": all(owed) and bool(owed), "parts": parts, "detail": detail}
 
 
+def window_verdict(walked: dict | None, interview: dict | None) -> dict:
+    """Spec 176 FR-1 (keel-cloud 292 FR-1, keel-web 291 FR-1), read off one link's walk (no stack): every `transcribe`
+    the page sent names its window -- `story` on the gate's item, `story_follow_up` on a served `StoryFollowUp.itemId`,
+    `follow_up` on the served `FollowUp.itemId` -- with the cap of 120, and nothing else does (the mic test first and
+    plain, the pilot ask plain); on a walk with no story step (the No-sayer) no story window at all. `windows_said`:
+    the words in the wire's order; `faults` by name (`fake.window_faults`)."""
+    iv = interview or {}
+    w = walked or {}
+    rows = w.get("rows") or []
+    story_rows = [r for r in rows if r.get("story")]
+    told = bool(story_row(w))
+    story_told = True if told else (None if story_rows else False)
+    follow_ids = {f.get("itemId") for f in iv.get("followUps") or [] if isinstance(f, dict) and f.get("itemId")}
+    faults = fake.window_faults(w.get("transcripts") or [], gate_item=(iv.get("gate") or {}).get("itemId"),
+                                follow_up_item=next(iter(follow_ids)) if len(follow_ids) == 1 else None,
+                                story_follow_up_items=[f.get("itemId") for f in w.get("served_follow_ups") or []],
+                                story_told=story_told)
+    said = fake.windows_said(w.get("transcripts") or [])
+    return {"ok": not faults and bool(w.get("transcripts")), "faults": faults, "windows_said": said,
+            "story_told": story_told, "transcribes": [{k: t.get(k) for k in ("itemId", "maxSeconds", "window",
+                                                                              "status")}
+                                                      for t in w.get("transcripts") or []]}
+
+
+def window_checks(run, leg, walked: dict, interview: dict, *, view: str) -> dict:
+    """Spec 176 FR-1 on a link's walk: `window_verdict` as one check (`windowsSaid` kept on the leg's detail)."""
+    v = window_verdict(walked, interview)
+    leg.check(run, "the window said on the wire (keel-cloud 292 FR-1, keel-web 291 FR-1): `window: story` on the gate's "
+                   "item, `story_follow_up` on the story's follow-ups, `follow_up` on the served FollowUp.itemId, each "
+                   "with maxSeconds 120; the mic test and the pilot ask plain; a page that forgets the window loses the "
+                   f"story -- windowsSaid {v['windows_said']}", v["ok"], screen="POST interview/transcribe",
+              view=f"{view} (wire)", detail=v, stop=False)
+    return v
+
+
 def fake_done(part: str | None) -> bool:
     """A part the walk said with a done word at its end (keel-web 274's close, not 283's)."""
     return ss.without_done_word(" ".join(str(part or "").split())) != " ".join(str(part or "").split())
@@ -1230,6 +1267,7 @@ def conversation_checks(run, leg, walked: dict, interview: dict, *, view: str) -
     reading's words held where the stack is local); the opening's words as keel-cloud 287 composes them, read off the
     stack's `speech_clip` row on the orb (local only); the told card's follow-up verdicts noted as skip."""
     from harness import film_told    # noqa: PLC0415
+    window_checks(run, leg, walked, interview, view=view)              # spec 176 FR-1: the window said
     board = film_told.board_of(interview.get("story"))
     v = conversation_verdict(walked, interview, board=board, fake_reading=not run.remote)
     leg.check(run, "the stranger's conversation (keel-cloud 287, keel-web 283): the opening heard once, the story "

@@ -4623,6 +4623,7 @@ class Interview:
             got = _json_body(response)
             out.append({"itemId": body.get("itemId"), "maxSeconds": body.get("maxSeconds"),
                         "mimeType": body.get("mimeType"), "language": body.get("language"),
+                        "window": body.get("window"),                      # spec 176 FR-1 (keel-cloud 292)
                         "status": response.status, "text": got.get("text")})
         return out
 

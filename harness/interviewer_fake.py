@@ -575,6 +575,138 @@ def story_follow_up_faults(served, asked=None, board: dict | None = None, *, sto
             faults.append(f"the page asked {said} where the story's window served {want}")
     return faults
 
+# --------------------------------------------------------- spec 176 FR-1 (keel-cloud 292 FR-1, keel-web 291 FR-1): the window said
+
+#: keel-cloud 292 FR-1 (contract 103, `TranscribeRequest.window`): the three free windows a recording names itself from
+#: -- the story told after the gate's Yes (`itemId` the gate's), one of the story's follow-ups (`itemId` the served
+#: `StoryFollowUp.itemId`, spec 287) and a rung's why (`itemId` the served `FollowUp.itemId`, the same id on every rung
+#: of a token). NOTHING else sends one: the intro's mic test, the pilot ask, the screener and the check are plain
+#: recordings, written down against `itemId` with the mic test's hint and never kept -- so a page that forgets the
+#: window on the story loses the story (the cloud writes it down as the gate's mic test). A word that is none of the
+#: three is 422 SHAPE_MISMATCH before the transcriber.
+WINDOW_STORY = "story"
+WINDOW_STORY_FOLLOW_UP = "story_follow_up"
+WINDOW_FOLLOW_UP = "follow_up"
+WINDOWS = (WINDOW_STORY, WINDOW_STORY_FOLLOW_UP, WINDOW_FOLLOW_UP)
+#: keel-web 291 FR-1: every windowed recording carries `maxSeconds: 120` (spec 274's two minutes, kept beside the
+#: word -- 291 judgement call 1); a plain one carries no cap.
+WINDOW_SECONDS = 120
+#: keel-cloud 292 FR-1: the item word on the transcriber's log line (`transcribe item=... heard=... ms=...`) per window
+#: -- the story's and the story follow-up's `story`, the follow-up's `follow_up`; a plain recording's the item's
+#: dimension (the mic test on the gate's id reads `item=problem.prevalence`).
+TRANSCRIBE_LOG = "transcribe item="
+LOG_ITEM_OF_WINDOW = {WINDOW_STORY: "story", WINDOW_STORY_FOLLOW_UP: "story", WINDOW_FOLLOW_UP: "follow_up"}
+LOG_ITEM_STORY = "story"
+#: The one fault a page that forgets the window earns, by name (spec 176 FR-1: *a page that forgets the window loses
+#: the story -- a check names it*).
+STORY_LOST = ("the story's recording carried no window: the cloud writes it down as the gate's mic test, keeps nothing "
+              "and the story is lost (keel-cloud 292 FR-1)")
+
+
+def windows_said(transcripts) -> list[str | None]:
+    """The windows the page said, one per `transcribe` it sent, in order (`Player.transcripts`): None on a plain one."""
+    return [(t or {}).get("window") for t in transcripts or []]
+
+
+def window_faults(transcripts, *, gate_item: str | None = None, follow_up_item: str | None = None,
+                  story_follow_up_items=(), story_told: bool | None = None) -> list[str]:
+    """Spec 176 FR-1 (keel-cloud 292 FR-1, keel-web 291 FR-1): every `transcribe` the page sent (`Player.transcripts`,
+    the request's `window`, `itemId` and `maxSeconds`) held to the rule -- a windowed recording names one of the three
+    and carries the cap of 120 (`story` on the gate's item, `follow_up` on the served `FollowUp.itemId`,
+    `story_follow_up` on a served `StoryFollowUp.itemId`, where those ids are known); a plain one (the mic test, the
+    pilot ask, the screener, the check) carries no window and no cap; the first recording is the mic test, plain; a
+    two-minute recording with no word on the gate's item is the story lost (`STORY_LOST`). `story_told`: a story was
+    told (at least one `story` window owed, its follow-ups allowed) or not (the No-sayer: no `story`, no
+    `story_follow_up`). The faults, by name; none is right."""
+    rows = [t for t in (transcripts or []) if isinstance(t, dict)]
+    faults: list[str] = []
+    known_story_ids = {i for i in (story_follow_up_items or ()) if i}
+    for n, t in enumerate(rows):
+        window, item, cap = t.get("window"), t.get("itemId"), t.get("maxSeconds")
+        where = f"transcribe {n + 1} (item {item!r}, maxSeconds {cap!r})"
+        if window is None:
+            if n == 0 and cap is not None:
+                faults.append(f"the mic test carries a cap: {where}")
+            if cap == WINDOW_SECONDS:
+                if gate_item and item == gate_item:
+                    faults.append(f"{STORY_LOST}: {where}")
+                else:
+                    faults.append(f"a two-minute window with no word (the cloud writes it down as the mic test and keeps "
+                                  f"nothing): {where}")
+            continue
+        if window not in WINDOWS:
+            faults.append(f"a window that is none of {WINDOWS}: {window!r} on {where} (422 SHAPE_MISMATCH)")
+            continue
+        if cap != WINDOW_SECONDS:
+            faults.append(f"the {window} window without maxSeconds {WINDOW_SECONDS}: {where}")
+        if n == 0:
+            faults.append(f"the first recording (the mic test) names a window: {window!r} on {where}")
+        if window == WINDOW_STORY and gate_item and item != gate_item:
+            faults.append(f"the story's window on an item that is not the gate's ({gate_item!r}): {where}")
+        if window == WINDOW_FOLLOW_UP and follow_up_item and item != follow_up_item:
+            faults.append(f"a follow-up's window on an item that is not the served FollowUp.itemId "
+                          f"({follow_up_item!r}): {where}")
+        if window == WINDOW_STORY_FOLLOW_UP and known_story_ids and item not in known_story_ids:
+            faults.append(f"a story follow-up's window on an item the story's window did not serve "
+                          f"({sorted(known_story_ids)}): {where}")
+    said = [w for w in windows_said(rows) if w]
+    if story_told is True and WINDOW_STORY not in said:
+        faults.append("a story was told and no recording said `window: story`" + (f" ({STORY_LOST})" if rows else ""))
+    if story_told is False:
+        stray = [w for w in said if w in (WINDOW_STORY, WINDOW_STORY_FOLLOW_UP)]
+        if stray:
+            faults.append(f"no story was told and the page said {stray}")
+    return faults
+
+
+def transcribe_log_faults(lines, *, story_told: bool, mic_item: str | None = None) -> list[str]:
+    """Spec 176 FR-3 (keel-cloud 292 FR-1): the cloud's `transcribe item=...` lines of one walk (the stack's log from
+    the walk's offset; `stack.cloud_log`) -- the mic test written down against the gate's item (`item=problem.prevalence`,
+    `mic_item`), the story's windows `item=story` only where a story was told, never on the No-sayer's walk; a
+    follow-up's `item=follow_up`. The faults, by name."""
+    items = [str((l or {}).get("item") or "") for l in lines or []]
+    faults: list[str] = []
+    if not items:
+        faults.append("no `transcribe item=` line of this walk on the cloud's log")
+        return faults
+    if mic_item and mic_item not in items:
+        faults.append(f"no line `item={mic_item}` (the mic test written down against the gate's item): {items}")
+    if not story_told and LOG_ITEM_STORY in items:
+        faults.append(f"`item={LOG_ITEM_STORY}` on a walk that told no story: {items}")
+    if story_told and LOG_ITEM_STORY not in items:
+        faults.append(f"no `item={LOG_ITEM_STORY}` line on a walk that told the story: {items}")
+    return faults
+
+
+#: keel-cloud 293 FR-7 (and 292 FR-6; spec 176 FR-3): the three respondent instruction files keel-cloud's respondent
+#: questions, review and read-back run on -- byte for byte (sha256) what master `0736daea` holds; neither 292 nor 293
+#: moved a respondent instruction (the founder's rule of 2026-10-23).
+RESPONDENT_INSTRUCTIONS = "src/main/resources/keel/inference-instructions"
+RESPONDENT_INSTRUCTION_SHA256 = {
+    "respondent-questions.md": "44f2840f650187bfb62b8f50cee07d5fd9b7268ad4698aabdf75abc443c5bf9b",
+    "respondent-review-readback.md": "0de7f89fdd0ba73a5d7d13594a33088b65f7fba131da64a3bc4fd19d6ff2a65b",
+    "respondent-review.md": "1f212419782a4c516034c0d7eb699541504c3d768131e9ee04845054e6603c2c",
+}
+
+
+def respondent_instruction_digests(keel_cloud: Path) -> dict[str, str | None]:
+    """The sha256 of each respondent instruction file in the keel-cloud checkout handed (None where the file is gone)."""
+    import hashlib                                                            # noqa: PLC0415
+    out: dict[str, str | None] = {}
+    for name in RESPONDENT_INSTRUCTION_SHA256:
+        path = Path(keel_cloud) / RESPONDENT_INSTRUCTIONS / name
+        out[name] = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+    return out
+
+
+def respondent_instruction_faults(keel_cloud: Path) -> list[str]:
+    """Spec 176 FR-3: the respondent instruction files' sha256 unchanged -- each file named with its digest where it moved
+    or is gone."""
+    return [f"{name}: {got or 'missing'} (pinned {want[:12]}...)"
+            for name, want in RESPONDENT_INSTRUCTION_SHA256.items()
+            for got in [respondent_instruction_digests(keel_cloud).get(name)] if got != want]
+
+
 #: Spec 172 FR-6 (keel-cloud 285 FR-1, keel-cloud-docs `496ded8b`: `ItemFrames.FILM_FREQUENCY` / `FILM_IMPORTANCE`,
 #: `SolutionQuestions.FILM_*`): the questions after the film in code's own short frames, restated as the fake door
 #: serves them -- the stack's keel-cloud composes them itself (no model writes them), so a stub walk's expected words are
