@@ -1929,11 +1929,13 @@ def _person(raw: dict) -> Person:
                   in_segment=inside, condition=condition, follow_up_dimension=dimension)
 
 
-#: Spec 067 FR-3: the rungs a follow-up is asked on (keel-cloud 118's ladder, `interviewer_fake.RUNGS`), so the rung a
-#: person's line names is one of them.
-FOLLOW_UP_RUNGS = ("problem.importance", "problem.current_solution_satisfaction", "solution.compatibility",
+#: Spec 067 FR-3: the rungs a follow-up is asked on (`interviewer_fake.RUNGS`), so the rung a person's line names is
+#: one of them. Spec 177 FR-1 (keel-cloud 293, registry 10): the nine -- 270's gate and Frequency rungs among them;
+#: Current solution (269) and Commitment (288) are `FOLLOW_UP_RUNGS_RETIRED`, admitted on an entry written before.
+FOLLOW_UP_RUNGS = ("problem.prevalence", "problem.frequency", "problem.importance", "solution.compatibility",
                    "solution.relative_advantage", "solution.adoption_friction", "commercial.price",
-                   "commercial.buyer_payer_alignment", "commercial.purchase_friction", "commercial.commitment")
+                   "commercial.buyer_payer_alignment", "commercial.purchase_friction")
+FOLLOW_UP_RUNGS_RETIRED = ("problem.current_solution_satisfaction", "commercial.commitment")
 
 
 def _check_follow_up(raw: dict, path: Path) -> None:
@@ -1947,7 +1949,7 @@ def _check_follow_up(raw: dict, path: Path) -> None:
         who = person.get("person")
         if not isinstance(value, dict) or set(value) != {"dimension", "text"}:
             raise _refuse(entry_id, f"{who}'s follow_up is {value!r}; it is {{dimension, text}} (spec 067 FR-3)", path)
-        if value["dimension"] not in FOLLOW_UP_RUNGS:
+        if value["dimension"] not in FOLLOW_UP_RUNGS + FOLLOW_UP_RUNGS_RETIRED:
             raise _refuse(entry_id, f"{who}'s follow_up names {value['dimension']!r}, which is asked no follow-up "
                                     f"(the ladder's rungs: {', '.join(FOLLOW_UP_RUNGS)}; spec 067 FR-3)", path)
         if not isinstance(value["text"], str) or not value["text"].strip():

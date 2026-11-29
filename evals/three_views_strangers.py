@@ -360,9 +360,11 @@ def _why_of(question: str | None) -> dict:
     from harness import solution_surfaces as sol    # noqa: PLC0415
     from harness import three_surfaces as ts    # noqa: PLC0415
     q = ts._bare(question)
-    for dimension, (words, _) in sol.WHYS.items():
-        if q == ts._bare(words):
-            return {"dimension": dimension, "text": words}
+    # spec 177 (keel-cloud 293): the solution's three whys say the answer back and name the job, the brand or the
+    # setup -- told by their rung's phrase (272's bare line still read on a stack before 293)
+    for dimension in sol.SOLUTION_DIMENSIONS:
+        if q and sol.why_matches(dimension, question):
+            return {"dimension": dimension, "text": question}
     for dimension, words in ((ts.PREVALENCE, ts.PREVALENCE_WHY), (ts.FREQUENCY, ts.DIFFERENCE_WHY),
                              (ts.FREQUENCY, ts.NEVER_WHY)):
         if q == ts._bare(words):
@@ -2923,11 +2925,12 @@ def solution_roster_on_the_wire(run, leg, project_id: str, *, view: str = "orb (
         body = sol.response_for(person, interview, fmt="TEXT", whys=whys)
         status, answer = stranger_call(run, "POST", f"/v2/i/{token}/interview/response", body)
         got = [w["dimension"] for w in whys]
-        words_ok = all(sol.ts._bare(w.get("text") or w.get("spoken")) == sol.ts._bare(sol.WHYS[w["dimension"]][0])
+        words_ok = all(sol.why_matches(w["dimension"], w.get("text") or w.get("spoken"))
                        for w in whys if w.get("dimension") in sol.WHYS)
         leg.check(run, f"{person['who']}: owed {', '.join(person['owed']) or 'nothing'} -- the whys served in that order "
                        f"({', '.join(got) or 'none'}), each on the spot after its No, the words the registry's "
-                       + (f"(*{sol.WHYS[person['owed'][0]][0]}* ...)" if person["owed"] else "")
+                       + (f"(*{sol.WHYS[person['owed'][0]][0]}*, filled per person, or its fallback ...)"
+                          if person["owed"] else "")
                        + (f"; {', '.join(person['capped'])} capped" if person["capped"] else "")
                        + "; the response taken (201)",
                   got == person["owed"] and words_ok and status == 201

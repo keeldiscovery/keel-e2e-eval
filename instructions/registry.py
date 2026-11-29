@@ -62,6 +62,10 @@ REGISTRY_288 = 9
 PER_VECTOR_288 = {"PROBLEM": 3, "SOLUTION": 3, "COMMERCIAL": 5}
 PER_PART_288 = {1: 3, 2: 3, 3: 5}
 RETIRED_KEYS_288 = ("commercial.commitment",)
+#: Spec 177 FR-1 (keel-cloud 293): registry VERSION 10 -- the nine `follow_up` blocks on the founder's wordings (`text` =
+#: `spoken`, with their placeholders), each with its `fallback`, Importance's `several` / `none`, Adoption friction's
+#: `shorter`; `named` gone (the loader refuses it). The keys and counts are 288's (`is_288`).
+REGISTRY_293 = 10
 #: keel-cloud 269 FR-3: Frequency's control and compare rule.
 FIXED_FIVE_CONTROL = "fixed_five"
 SHARE_RULE = "share_most_or_every"
@@ -640,6 +644,16 @@ def is_288(registry) -> bool:
         pass
     keys = {d.key for d in getattr(registry, "dimensions", [])}
     return bool(keys) and is_269(registry) and COMMITMENT_KEY not in keys
+
+
+def is_293(registry) -> bool:
+    """Spec 177 FR-1: a registry at keel-cloud 293's version (10) or past it -- the follow-ups' lines filled per person
+    with their fallbacks; read by the mirrors' tests (a registry before 10 reads as before)."""
+    version = getattr(registry, "version", None)
+    try:
+        return version is not None and int(version) >= REGISTRY_293
+    except (TypeError, ValueError):
+        return False
 
 
 def check_invariants(registry: Registry) -> list[str]:

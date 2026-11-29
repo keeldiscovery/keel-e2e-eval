@@ -48,10 +48,34 @@ ADOPTION_NONE_FILM = "Could you start using {name} without much trouble?"
 NO_NAME = "this idea"
 #: keel-cloud 285 FR-6 (its DRIFT: per sentence): every sentence of the film's frames at most seventeen words.
 FILM_MAX_WORDS = 17
-#: keel-cloud 272 FR-2 (the registry's three `follow_up` blocks): each why and its heading.
-WHYS = {COMPATIBILITY: ("What would get in the way?", "What would get in the way"),
-        RELATIVE_ADVANTAGE: ("What would it have to do better?", "What it would have to do better"),
-        ADOPTION_FRICTION: ("What makes it a trouble?", "What makes it a trouble")}
+#: keel-cloud 272 FR-2 (the registry's three `follow_up` blocks): each why and its heading -- since keel-cloud 293
+#: (spec 177 FR-1, registry 10) the line says the answer back and names the job, the brand or the setup (`WHYS`: the
+#: wording with its placeholders, the heading); 272's bare lines are `WHYS_BEFORE_293`, read where a stack still
+#: serves them. A served why is told by its rung's phrase (`why_matches`), never by the whole line.
+WHYS = {COMPATIBILITY: ("You said no. What would get in the way of {task_ing} with {name}?", "What would get in the way"),
+        RELATIVE_ADVANTAGE: ("You said no. What would {name} have to do better than the way you do it today?",
+                             "What it would have to do better"),
+        ADOPTION_FRICTION: ("You said no. What makes {the_setup} a trouble to start?", "What makes it a trouble")}
+#: keel-cloud 293 FR-3: each rung's fallback (the pre-made clip's line, `Interview.followUps[].spoken`) and Adoption
+#: friction's shorter form.
+WHY_FALLBACKS = {COMPATIBILITY: "What would get in the way of {task_ing} with {name}?",
+                 RELATIVE_ADVANTAGE: "What would {name} have to do better than the way you do it today?",
+                 ADOPTION_FRICTION: "What makes starting with {name} a trouble?"}
+ADOPTION_SHORTER = "You said no. What makes starting with {name} a trouble?"
+WHYS_BEFORE_293 = {COMPATIBILITY: ("What would get in the way?", "What would get in the way"),
+                   RELATIVE_ADVANTAGE: ("What would it have to do better?", "What it would have to do better"),
+                   ADOPTION_FRICTION: ("What makes it a trouble?", "What makes it a trouble")}
+#: Spec 177: the phrase each solution rung's wording, fallback and 272's line share, bare.
+WHY_PHRASES = {COMPATIBILITY: ("what would get in the way",),
+               RELATIVE_ADVANTAGE: ("have to do better",),
+               ADOPTION_FRICTION: ("a trouble",)}
+
+
+def why_matches(dimension: str, text) -> bool:
+    """Spec 177: whether a served why's words are the rung's -- 293's filled line or its fallback (by the phrase they
+    share), or 272's bare line on a stack before 293."""
+    bare = ts._bare(text)
+    return any(p in bare for p in WHY_PHRASES.get(dimension, ())) or bare == ts._bare(WHYS_BEFORE_293[dimension][0])
 #: Spec 175 FR-4 (keel-cloud 288 FR-10, `SolutionLink`, contract 99): the link's words around the films -- the opening
 #: *{founder} has been talking to {people} about {doing}.* (the job as an -ing phrase; split past the 20-word cap into
 #: *... talking to {people}. It comes up when they {task}.*), *First, one question.* never said (the constant stays in

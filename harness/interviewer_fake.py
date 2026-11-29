@@ -880,6 +880,257 @@ LOCK_RULE = "lock_rule"
 #: you have to do?* (*What steps did it take?*, its heading unchanged), and Importance's and Compatibility's named
 #: wordings (`NAMED`, `ALSO_NAMED`); Price's band and Purchase friction's duration band said back (`band_written`,
 #: `duration_said`), a percent in words on a whole text's spoken line (`percent_said`).
+#: Spec 177 FR-1 (keel-cloud 293, registry VERSION 10, keel-cloud-docs `4a0caa30`): **the ladder of record** -- every follow-up says the answer
+#: back -- one wording per rung, `text` = `spoken` (the caption is what the clip says), filled per person
+#: (`FollowUpComposer.compose`); each block's `fallback` is the pre-made clip's line, in a form with no answer in it;
+#: Importance's `several` / `none` and Adoption friction's `shorter` forms (`FORMS`); Frequency's second stem on Never
+#: after a Yes (`ALSO`); the named wordings of 200 / 208 retired (`NAMED_RETIRED_293`). The copy is held to the registry
+#: the stack runs by `tests/test_the_follow_ups_judged_177.py`.
+LADDER_SHA_293 = "4a0caa30"
+#: `(dimension, against, text, spoken)`, in registry order -- the nine rungs of registry 10 (keel-cloud 270's gate and
+#: Frequency rungs, 269's Current solution and 288's Commitment gone); `text` and `spoken` the same words since 293.
+LADDER_293: tuple[tuple[str, tuple[str, ...] | str, str, str], ...] = (
+    ("problem.prevalence", ("NO",),
+     "How do you {job}, and why doesn't this issue happen to you?",
+     "How do you {job}, and why doesn't this issue happen to you?"),
+    ("problem.frequency", ("about_half", "now_and_then"),
+     "You said {their_answer}. What's different on the times it doesn't happen?",
+     "You said {their_answer}. What's different on the times it doesn't happen?"),
+    ("problem.importance", ("none_of_these",),
+     "Why does {their_pick} matter more to you than {own_short}?",
+     "Why does {their_pick} matter more to you than {own_short}?"),
+    ("solution.compatibility", ("no",),
+     "You said no. What would get in the way of {task_ing} with {name}?",
+     "You said no. What would get in the way of {task_ing} with {name}?"),
+    ("solution.relative_advantage", ("no",),
+     "You said no. What would {name} have to do better than the way you do it today?",
+     "You said no. What would {name} have to do better than the way you do it today?"),
+    ("solution.adoption_friction", ("no",),
+     "You said no. What makes {the_setup} a trouble to start?",
+     "You said no. What makes {the_setup} a trouble to start?"),
+    ("commercial.price", LOCK_RULE,
+     "You said {band}. What would make {name} worth more to you than that?",
+     "You said {band}. What would make {name} worth more to you than that?"),
+    ("commercial.buyer_payer_alignment", LOCK_RULE,
+     "You said {their_answer}. Who, and what did they need to see?",
+     "You said {their_answer}. Who, and what did they need to see?"),
+    ("commercial.purchase_friction", LOCK_RULE,
+     "You said {their_answer}. What would take that time when buying {name}?",
+     "You said {their_answer}. What would take that time when buying {name}?"),
+)
+RUNGS_293 = tuple(r[0] for r in LADDER_293)
+#: keel-cloud 293 FR-3 (`FollowUpBlock.fallback`): the line the pre-made clip says, filled with the project's words at
+#: link set-up (`FollowUpComposer.clip`, `lockValues`) -- the same for everyone on the role's link, no answer in it;
+#: served as `Interview.followUps[].spoken` and as `FollowUpQuestion.text` where the filled line fails the sense check.
+FALLBACKS: dict[str, str] = {
+    "problem.prevalence": "How do you {job}, and why doesn't this issue happen to you?",
+    "problem.frequency": "What's different on the times it doesn't happen?",
+    "problem.importance": "Why did the ones you picked matter more to you?",
+    "solution.compatibility": "What would get in the way of {task_ing} with {name}?",
+    "solution.relative_advantage": "What would {name} have to do better than the way you do it today?",
+    "solution.adoption_friction": "What makes starting with {name} a trouble?",
+    "commercial.price": "What would make {name} worth more to you?",
+    "commercial.buyer_payer_alignment": "Who had to agree, and what did they need to see?",
+    "commercial.purchase_friction": "What would take the time when buying {name}?",
+}
+#: keel-cloud 293 FR-1 (`FollowUpBlock.Forms`): Importance's `several` (two picks) and `none` (*None of these*) forms,
+#: Adoption friction's `shorter` (where no setup row is named, or the line runs past the cap).
+FORMS: dict[str, dict[str, str]] = {
+    "problem.importance": {
+        "several": "Why do {their_pick} and {their_next} matter more to you than {own_short}?",
+        "none": "You said none of these. What would you most like made easier instead?"},
+    "solution.adoption_friction": {"shorter": "You said no. What makes starting with {name} a trouble?"},
+}
+#: Keel-cloud 118 FR-4 (`FollowUpBlock.Also`): a rung's second stem, asked on the answers it names --
+#: `{dimension: (on, text template, spoken wording, heading)}`. Since keel-cloud 293 the one second stem is Frequency's
+#: Never after a Yes at the gate (270 FR-1); Compatibility's and Commitment's second stems went with 272 / 288.
+ALSO_293: dict[str, tuple[tuple[str, ...], str, str, str]] = {
+    "problem.frequency": (("never",), "You said never. But it happened to you that time. What was different?",
+                          "You said never. But it happened to you that time. What was different?", "A yes, then never"),
+}
+#: keel-cloud 293 FR-3: the second stem's fallback (the pre-made `#also` clip's line).
+ALSO_FALLBACKS: dict[str, str] = {"problem.frequency": "It happened to you that time. What was different?"}
+#: keel-cloud 293 (`FollowUpComposer.WOULD_NOT_PAY_FALLBACK`): Price's would-not-pay line's own fallback clip
+#: (`commercial.price#would_not_pay`, the same words on every project).
+WOULD_NOT_PAY_FALLBACK = "What would change your mind?"
+#: Spec 177: the second stems of keel-cloud 118 / 183 / 208 before 293, kept for a record from before (Compatibility's
+#: *Yes, with some steps* and Commitment's *Yes, after trying*; 272 and 288 retired their rungs' forms).
+ALSO_RETIRED_293: dict[str, tuple[tuple[str, ...], str, str, str]] = {
+    "solution.compatibility": (("yes_with_steps",), "You said yes, with some steps. What did you have to do?",
+                               "You said yes, with some steps. What did you have to do?", "What steps did it take?"),
+    "solution.adoption_friction": (("yes_if_worth_it",), "What would make {solution_name} clearly worth it to you?",
+                                   "What would make {solution_name} clearly worth it to you?",
+                                   "What would make it clearly worth it?"),
+    "commercial.commitment": (("yes_after_trying",), "What would {smaller_step} have to show you?",
+                              "What would {smaller_step} have to show you?",
+                              "What would the first step have to show?"),
+}
+#: `FollowUpBlock.SAID_BACK` (keel-cloud 293 FR-4c): the placeholders that say the person's or the founder's row back --
+#: each must have words, none pasted whole past the short form's cap (`SAID_MAX_WORDS`).
+SAID_BACK = ("{their_pick}", "{their_next}", "{own_short}", "{their_answer}")
+#: `FollowUpBlock.PLACEHOLDERS` (keel-cloud 293): every placeholder a wording may hold.
+PLACEHOLDERS = ("{their_picks}", "{founder_item}", "{their_answer}", "{condition}", "{would}", "{benefit}",
+                "{occasion}", "{effort}", "{band}", "{smaller_step}", "{job}", "{solution_name}", "{step}", "{phrase}",
+                "{short_name}", "{smaller_name}", "{their_pick}", "{their_next}", "{name}", "{task_ing}",
+                "{own_short}", "{the_setup}")
+#: `FollowUpBlock.SPOKEN_PLACEHOLDERS` (keel-cloud 154 / 293): the project's words a fallback may hold -- never a
+#: person's answer.
+SPOKEN_PLACEHOLDERS = ("{job}", "{task_ing}", "{name}", "{solution_name}", "{occasion}", "{founder_item}",
+                       "{effort}", "{step}", "{smaller_step}", "{phrase}", "{short_name}", "{smaller_name}")
+#: keel-cloud 293's sense check (`FollowUpComposer.sense`), the reasons a filled line falls to its fallback -- logged as
+#: `follow-up fallback: rung=... apart=... reason=...`, never the words.
+SENSE_REASONS = ("unfilled", "over_the_cap", "pasted_whole", "grammar", "not_one_question")
+#: keel-cloud 293 FR-2 (`InterviewService.SPOKEN_BUDGET`): the seconds Keel's voice has to say the filled line on the
+#: spot; past it the fallback clip. The log lines the service writes per line said / fallen back.
+SPOKEN_BUDGET_S = 8
+SPOKEN_LOG = "follow-up spoken:"
+FALLBACK_LOG = "follow-up fallback:"
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+
+
+def sentences(text: str | None) -> list[str]:
+    """`IdeaLines.sentences`: a line's sentences, split after a full stop, a question or an exclamation mark."""
+    return [s for s in _SENTENCE_END.split(str(text or "").strip()) if s]
+
+
+def sense(line: str | None, placeholders, values: dict) -> str | None:
+    """keel-cloud 293 FR-4 (`FollowUpComposer.sense`): why a filled line falls to its fallback, or None. In order: a
+    said-back slot (`SAID_BACK`, `{the_setup}`) of the wording with no words is `unfilled` (and so is a line with a
+    placeholder left in it); a sentence past `STEM_MAX_WORDS` is `over_the_cap`; a said-back value past `SAID_MAX_WORDS`
+    is `pasted_whole`; `StrangerGrammar.grammar`'s hit is `grammar` (read off the cloud's log, never mirrored here --
+    spec 177 judgement call); other than exactly one question mark, at the end, is `not_one_question`."""
+    for placeholder in placeholders or ():
+        if (placeholder in SAID_BACK or placeholder == "{the_setup}") and not str(values.get(placeholder) or "").strip():
+            return "unfilled"
+    if not line or not line.strip() or "{" in line or "}" in line:
+        return "unfilled"
+    for sentence in sentences(line):
+        if words(sentence) > STEM_MAX_WORDS:
+            return "over_the_cap"
+    for placeholder in placeholders or ():
+        if placeholder in SAID_BACK and words(str(values.get(placeholder) or "")) > SAID_MAX_WORDS:
+            return "pasted_whole"
+    if not line.endswith("?") or line.index("?") != len(line) - 1:
+        return "not_one_question"
+    return None
+
+
+def wording_of(dimension: str, picks: int, values: dict, *, also: bool = False) -> str:
+    """`FollowUpComposer.wording` (keel-cloud 293 FR-1): the wording a stem reads for this answer -- Importance's `none`
+    form for *None of these* (no pick), its `several` form for two picks, else its `text`; a block whose said-back slot
+    has no words (Adoption friction with no setup row named) reads its `shorter` form at once; the second stem's text
+    where `also`."""
+    if also:
+        return ALSO_293[dimension][1]
+    forms = FORMS.get(dimension) or {}
+    if dimension == "problem.importance":
+        if picks == 0 and forms.get("none"):
+            return forms["none"]
+        if picks > 1 and forms.get("several"):
+            return forms["several"]
+    text = rung_293(dimension)[2]
+    shorter = forms.get("shorter")
+    if shorter and any(p not in placeholders_in(shorter) and not str(values.get(p) or "").strip()
+                       for p in placeholders_in(text)):
+        return shorter
+    return text
+
+
+def shorter_of(dimension: str, picks: int) -> str | None:
+    """`FollowUpComposer.shorter` (keel-cloud 293 FR-4b): the shorter form a line past the cap falls to -- Importance's
+    one-pick `text` where two were picked, else the block's `shorter`; None where the block has none."""
+    if dimension == "problem.importance" and picks > 1:
+        return rung_293(dimension)[2]
+    return (FORMS.get(dimension) or {}).get("shorter")
+
+
+def placeholders_in(text: str | None) -> list[str]:
+    """`FollowUpBlock.placeholdersIn`: the placeholders a wording holds, in order."""
+    return re.findall(r"\{[^{}]*\}", str(text or ""))
+
+
+def compose(dimension: str, values: dict, *, picks: int = 0, also: bool = False, would_not_pay: bool = False,
+            name: str | None = None) -> dict:
+    """`FollowUpComposer.compose` (keel-cloud 293 FR-1, FR-4): one stem's line for one person -- the wording by the
+    answer, filled, the sense check, the shorter form on a failing line and the check again, the fallback (the pre-made
+    clip's words, `fallback_filled`) where it still fails; `{text, spoken, fallback, reason}`, `text` = `spoken`. Price's
+    would-not-pay line (`would_not_pay_text`) with its own fallback (`WOULD_NOT_PAY_FALLBACK`)."""
+    fallback = WOULD_NOT_PAY_FALLBACK if would_not_pay else fallback_filled(dimension, values, also=also)
+    if would_not_pay:
+        line = would_not_pay_text(name if name is not None else values.get("{name}"))
+        reason = sense(line, [], values)
+    else:
+        wording = wording_of(dimension, picks, values, also=also)
+        line = fill_wording(wording, values)
+        reason = sense(line, placeholders_in(wording), values)
+        if reason is not None and not also:
+            shorter = shorter_of(dimension, picks)
+            if shorter is not None:
+                line = fill_wording(shorter, values)
+                reason = sense(line, placeholders_in(shorter), values)
+    said = percent_said(fallback if reason is not None else line)
+    return {"text": said, "spoken": said, "fallback": percent_said(fallback), "reason": reason}
+
+
+def fallback_filled(dimension: str, values: dict, *, also: bool = False) -> str:
+    """`FollowUpComposer.clip` (keel-cloud 293 FR-3): the stem's fallback with the project's words filled -- what the
+    pre-made clip says and `Interview.followUps[].spoken` carries."""
+    text = ALSO_FALLBACKS[dimension] if also else FALLBACKS[dimension]
+    return fill_wording(text, values)
+
+
+def the_setup(rows) -> str | None:
+    """`FollowUpComposer.theSetup` (keel-cloud 293 FR-1): the setup rows as Adoption friction's question says them --
+    each row that opens on *to* said in its -ing form after *What makes* (*connecting the two hour systems*), joined
+    with *and*; None where no row is named. The question's own room (how many rows fit) is the cloud's: here every row
+    given is said."""
+    from harness import vectors_script as vs_mod                       # noqa: PLC0415
+    said = []
+    for row in rows or []:
+        one = str(row or "").strip()
+        if not one:
+            continue
+        said.append(vs_mod.gerund(one[3:]) if one.startswith("to ") else one)
+    if not said:
+        return None
+    return said[0] if len(said) == 1 else ", ".join(said[:-1]) + " and " + said[-1]
+
+
+
+
+def rung_293(dimension: str) -> tuple | None:
+    """The rung of registry 10 (`LADDER_293`) for a dimension, or None (no follow-up: Existing sacrifice, Ability to pay)."""
+    return next((r for r in LADDER_293 if r[0] == dimension), None)
+
+
+def walks_293(link: str, b2b: bool) -> tuple[str, ...]:
+    """`Ladder.walks(link, b2b)` on registry 10: the decision-maker's link the three commercial rungs, a B2B study's
+    primary link the six of parts 1 and 2, a B2C study's primary link all nine."""
+    if link == "COMMERCIAL_B2B":
+        return tuple(r for r in RUNGS_293 if r.startswith("commercial."))
+    if b2b:
+        return tuple(r for r in RUNGS_293 if not r.startswith("commercial."))
+    return RUNGS_293
+
+
+#: The keel-cloud commit of `Ladder.java` the copy below follows (spec 064 FR-7: keel-cloud 118's ladder, the
+#: registry's `follow_up` blocks with their `also` stems; `tests/test_follow_up_ladder.py` holds it to the registry export
+#: the stack runs). Spec 086 FR-5: keel-cloud 154's rows (`9f78b765`), every rung naming the thing.
+#: Spec 089 FR-4: keel-cloud 159's Relative advantage rung (`1cf2ebc3`) -- against the scale's last two, *... wouldn't
+#: make much difference on your last {occasion}. What would make {job} better for you, if anything?*, a *worse* said as
+#: worse. Spec 093 FR-2: keel-cloud 161's Current solution rung (`b009fac8`) -- *You said {phrase} works for you. What
+#: keeps it working?*, `{phrase}` the locked phrase as the question says it.
+#: Spec 118 (keel-cloud 182 FR-5, 183 FR-1, 184 FR-7; keel-cloud-docs `f3f0d99e`): Purchase friction's one rung is the
+#: lock's (`duration_band`: a band above the founder's time, or on a list with no time *a long time*), *What would take
+#: the time in buying {solution_name}?*, its second stem gone; Compatibility gains the second stem *What steps did it
+#: take?* on *Yes, with some steps* (a permission or a fact; never the ability's *Yes, most of the time*); a person's
+#: questions go first to the failing line with the fewest whys so far (`fewest_first`).
+#: Spec 132 FR-15 (keel-cloud 208, keel-cloud-docs `7c96988d`): the follow-up says the pick back as a person says it --
+#: Importance's base stem *What mattered more to you than {founder_item}?* (a lock with no own item; it read *You did not
+#: pick {founder_item} as one to make easier. ...*), Compatibility's second stem *You said yes, with some steps. What did
+#: you have to do?* (*What steps did it take?*, its heading unchanged), and Importance's and Compatibility's named
+#: wordings (`NAMED`, `ALSO_NAMED`); Price's band and Purchase friction's duration band said back (`band_written`,
+#: `duration_said`), a percent in words on a whole text's spoken line (`percent_said`).
 LADDER_SHA = "7c96988d"
 #: Design §2, as the registry carries it since keel-cloud 118: `(dimension, against, text template, spoken wording)`, in
 #: registry order. Purchase friction is a rung now (its quick / not-needed answers are against the fear); Adoption
@@ -982,22 +1233,24 @@ WOULD_NOT_PAY = "would_not_pay"
 #: (spec 086 FR-5): `{job}` *doing this*, `{solution_name}` *it*, `{step}` *that step*; `{effort}` *doing that* (its slot
 #: is an -ing phrase now; it read *do that*).
 FILL_DEFAULTS = {"{their_picks}": "other difficulties", "{founder_item}": "this one",
-                 "{their_answer}": "today's way works", "{condition}": "do that", "{would}": "be hard",
+                 "{their_answer}": "that", "{condition}": "do that", "{would}": "be hard",
                  "{benefit}": "it", "{occasion}": "time", "{effort}": "doing that", "{band}": "less than we asked",
-                 "{smaller_step}": "that first step", "{job}": "doing this", "{solution_name}": "it",
+                 "{smaller_step}": "that first step", "{job}": "do this", "{solution_name}": "it",
                  "{step}": "that step", "{phrase}": "the way you do it",
                  # keel-cloud 200 (spec 129): never read -- a named wording is said only where its short name is present
                  "{short_name}": "that", "{smaller_name}": "that first step",
                  # keel-cloud 208 (spec 132 FR-15): the person's own picks, said back where they were made
-                 "{their_pick}": "the one you picked", "{their_next}": "the other one"}
-#: keel-cloud 200 FR-3 (spec 129; registry `follow_up.named`, `FollowUpBlock.Named`): the wordings a rung says where the
-#: row it refers back to carries its hidden short name -- `{short_name}` (Commitment's second stem `{smaller_name}`), two
-#: to five words in the persona's words, never shown to the founder. Importance counts the stranger's picks (`one` for
-#: one, `several` for two; `text` where none was picked) in its text alone: the clip (`spoken`) is recorded at the lock,
-#: before anyone picks, so it never counts. Today's wordings (`LADDER`, `ALSO`) are the fallback where a row has none.
-NAMED: dict[str, dict[str, str]] = {
-    # spec 132 FR-15 (keel-cloud 208 FR-2): the person's pick said back by its short form (`{their_pick}`,
-    # `{their_next}`), *None of these* its own question, the clip (recorded before anyone picks) count-free
+                 "{their_pick}": "the one you picked", "{their_next}": "the other one",
+                 # keel-cloud 293 (spec 177 FR-1): the brand's name, the job as the person does it, the own row's short
+                 # form, the setup -- read only where the sense check lets a project word stand in
+                 "{name}": "it", "{task_ing}": "doing it this way", "{own_short}": "the one we asked about",
+                 "{the_setup}": "the setup"}
+#: keel-cloud 200 FR-3 (spec 129; registry `follow_up.named`, `FollowUpBlock.Named`): the wordings a rung said where the
+#: row it refers back to carried its hidden short name. **Retired by keel-cloud 293 (spec 177 FR-1)**: one wording with
+#: its placeholders replaces `text` / `spoken` / `one` / `several`, and the loader refuses a `named` block; `NAMED` and
+#: `ALSO_NAMED` are empty, so `named_of` finds none and every line is composed (`compose`). The wordings of 200 / 208 are
+#: kept here for a record from before.
+NAMED_RETIRED_293: dict[str, dict[str, str]] = {
     "problem.importance": {
         "text": "You said none of these. What would you most like made easier instead?",
         "spoken": "What mattered more to you than {short_name}?",
@@ -1015,19 +1268,22 @@ NAMED: dict[str, dict[str, str]] = {
         "text": "What would you start with instead of {short_name}?",
         "spoken": "What would you start with instead of {short_name}?"},
 }
+#: keel-cloud 200's named wordings as the pre-293 walk reads them (`named_of`): the record from before.
+NAMED: dict[str, dict[str, str]] = dict(NAMED_RETIRED_293)
 #: Spec 161 (keel-cloud 269 FR-5): Current solution's named wording, retired with it -- kept for a record from before.
 NAMED_RETIRED_269 = {"problem.current_solution_satisfaction": {
     "text": "You said {short_name} works for you. What keeps it working?",
     "spoken": "You said {short_name} works for you. What keeps it working?"}}
-#: keel-cloud 200 FR-3: the second stems' named wordings (`also.named`) -- Compatibility's *What steps did it take?*
-#: filled, never a bare *it*; Commitment's smaller step by its own short name.
-ALSO_NAMED: dict[str, dict[str, str]] = {
+#: keel-cloud 200 FR-3: the second stems' named wordings (`also.named`), retired by 293 with the named forms (kept for
+#: a record from before, `ALSO_NAMED` the walk's table).
+ALSO_NAMED_RETIRED_293: dict[str, dict[str, str]] = {
     "solution.compatibility": {"text": "You said yes, with some steps. What went into {short_name} for that {occasion}?",
                                "spoken": "You said yes, with some steps. What went into {short_name} for that "
                                          "{occasion}?"},
     "commercial.commitment": {"text": "What would {smaller_name} have to show you?",
                               "spoken": "What would {smaller_name} have to show you?"},
 }
+ALSO_NAMED: dict[str, dict[str, str]] = dict(ALSO_NAMED_RETIRED_293)
 #: `FollowUpComposer.SHORT_NAMES`: the placeholders a named wording says a short name by.
 SHORT_NAMES = ("{short_name}", "{smaller_name}")
 #: `ItemFrames.NOTHING_ELSE`: Importance's *Nothing else*, never counted among the picks.
@@ -1314,7 +1570,9 @@ def percent_said(label: str | None) -> str | None:
     return "".join(out)
 WOULD_NOT_PAY_BAND = "nothing"
 #: keel-cloud 130 FR-7 (`FollowUpComposer.WORTH_MORE`): Price's follow-up question after its said-back pick; 154 FR-2:
-#: *to you*.
+#: *to you*. **Retired by keel-cloud 293** (spec 177 FR-1: Price's rung is *You said {band}. What would make {name} worth
+#: more to you than that?*, its fallback *What would make {name} worth more to you?*); kept for a record from before
+#: (`price_said_back` with it).
 WORTH_MORE = "What would make it worth more to you?"
 #: keel-cloud 154 FR-1 (`FollowUpComposer.NO_NAME`): `{solution_name}` where the founder typed no name for the idea.
 NO_NAME = "it"
@@ -1693,8 +1951,8 @@ def spoken_of(dimension: str, *, also: bool = False) -> str:
 
 def spoken_filled(dimension: str, values: dict[str, str | None], *, also: bool = False) -> str:
     """keel-cloud 154 FR-1 (`FollowUpComposer.spoken`): the stem's spoken line with the project's words filled, a missing
-    value its plain default -- what `ask` serves as `spoken` and the clip recorded at the lock says. Since keel-cloud 200
-    (spec 129) the named spoken line where the row carries its short name (`named_of`), never counting."""
+    value its plain default. Since keel-cloud 293 (spec 177) `spoken` is the filled line itself (`compose`), and what
+    the pre-made clip says is the fallback (`fallback_filled`); the named spoken line of 200 is retired (`NAMED` empty)."""
     named = named_of(dimension, values, also=also)
     if named:
         return fill_wording(named["spoken"], values)
@@ -1856,6 +2114,19 @@ def served_quotes(ids, by_id: dict) -> list[dict]:
 #: Design §4.2 (registry `follow_up.heading`; keel-cloud 118: the stem asked on the three friction / commitment rungs):
 #: the rung's heading over its quotes, one a dimension with a question. Spec 118 FR-4b (keel-cloud 180 T025, 182 FR-5,
 #: 184 T032): every heading in the question's own tense, a question -- registry of record at keel-cloud-docs `f3f0d99e`.
+#: Spec 177 (keel-cloud 293, registry 10): every rung's heading as the registry writes it (the solution's three moved
+#: with 272, Commitment gone with 288); `RUNG_HEADINGS` below is the pre-293 walk's table.
+RUNG_HEADINGS_293 = {
+    "problem.prevalence": "What keeps it from happening to them",
+    "problem.frequency": "What makes the difference",
+    "problem.importance": "What made the others more pressing?",
+    "solution.compatibility": "What would get in the way",
+    "solution.relative_advantage": "What it would have to do better",
+    "solution.adoption_friction": "What makes it a trouble",
+    "commercial.price": "What would make it worth more?",
+    "commercial.buyer_payer_alignment": "Who would have to agree?",
+    "commercial.purchase_friction": "What would take the time?",
+}
 RUNG_HEADINGS = {
     # spec 161 FR-7 (keel-cloud 270 FR-1): the gate's No and Frequency are rungs; Current solution is gone (269 FR-5)
     "problem.prevalence": "What keeps it from happening to them",
