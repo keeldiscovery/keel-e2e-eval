@@ -92,7 +92,8 @@ def test_the_seven_questions_are_keel_clouds_and_keel_webs():
 
 
 def test_the_long_beats_close_on_the_done_word_and_send_none():
-    assert ss.LONG_BEATS == (1, 2, 3, 4, 5, 6, 7) and ss.LONG_BEATS_257 == (3, 4, 7)       # spec 172: keel-web 275
+    # spec 172: keel-web 275, every beat long; spec 175 (keel-cloud 288): the six
+    assert ss.LONG_BEATS == ss.BEATS == (1, 2, 3, 4, 5, 6) and ss.LONG_BEATS_257 == (3, 4, 7)
     said = ss.with_done_word("They check it by hand.")
     assert said.endswith(ss.DONE_WORD) and ss.ends_on_a_done_word(said)
     assert ss.without_done_word(said) == "They check it by hand."

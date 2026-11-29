@@ -326,7 +326,10 @@ YES_STATUSES = ("defined", "calibrating", "calibrated")
 #: Spec 161 FR-12: the HTTP contract the walk is written to -- keel-cloud 270's (the four questions, every why, the ways).
 #: Spec 162 FR-11: keel-cloud 272's, **90** (271's founder's solution at 88, 273's pictures at 89, 272's three questions).
 CONTRACT_161 = 87
-CONTRACT = 90
+#: Spec 175 FR-5 (keel-cloud 288): the walk is written to contract 99 (the six beats, the links' lines, buyer-payer and
+#: purchase-steps); 172 / 174 had left it at 90.
+CONTRACT_175 = 99
+CONTRACT = CONTRACT_175
 
 
 def contract_version(keel_cloud) -> int | None:
@@ -1086,7 +1089,7 @@ def fr1_a(run: Run, leg: Leg) -> None:
     again on beat 4, the tasks row corrected on the board), one told the long way (beat 3 over 1,500 characters -- the
     way, five limitations and a cost in one breath, read by the cloud's echo; *only the ones in Europe* after beat 5)."""
     wire = not ss.web_has_257(run.stack.keel_web)
-    leg.check(run, f"the stack's keel-cloud serves contract {CONTRACT} (`x-keel-contract`; keel-cloud 268-273)",
+    leg.check(run, f"the stack's keel-cloud serves contract {CONTRACT} (`x-keel-contract`; keel-cloud 268-273, 288)",
               run.__dict__.get("contract_read") == CONTRACT, screen="canon/openapi-v2.yaml", view="wire",
               detail={"x-keel-contract": run.__dict__.get("contract_read")}, stop=False)
     if wire:

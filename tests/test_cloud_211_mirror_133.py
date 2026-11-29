@@ -416,6 +416,10 @@ def test_the_typist_fixture_counts_four():
 # ---------------------------------------------------------------------------- FR-4: the Commitment card's example
 
 def test_the_commitment_cards_good_example_carries_its_free_smaller_step():
+    # spec 175 FR-1 (keel-cloud 288 judgement call 12): Commitment's card is retired with its row -- nothing to hold
+    if "commercial.commitment" not in cards.keys():
+        assert "<!-- card:commercial.commitment" not in cards.cards_text()
+        return
     body = cards.card("commercial.commitment")
     five = " ".join(cards.section(body, 5).split())
     good = five.split("**Bad (R7 0)**")[0]

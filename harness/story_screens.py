@@ -236,8 +236,9 @@ def tasks_correction(script: dict) -> tuple[str, list[str]] | None:
 
 #: Spec 172 FR-1 (keel-web 275 FR-3, T2: *every beat of both boards is a long beat*): no beat closes on the quiet -- the
 #: walk ends each by saying a done word as its last words. keel-web 257's three (`LONG_BEATS_257`) are history.
-#: Spec 175 FR-3: six beats since keel-cloud 288; 268's seventh kept, so a walk on seven reads every beat long.
-LONG_BEATS = (1, 2, 3, 4, 5, 6, 7)
+#: Spec 175 FR-3: six beats since keel-cloud 288, every one long (a walk on 268's seven reads the seventh by the
+#: leg's own beats, `three_views`: every beat it told).
+LONG_BEATS = BEATS
 LONG_BEATS_257 = (3, 4, 7)
 #: keel-web 257 FR-11 / 275 FR-3 / 274 FR-1 (`DONE_WORDS` of `handsFree.ts`): the words that close a beat when they are
 #: the answer's last words -- *nothing else* (275) and *that's all for me* (274) among them.
