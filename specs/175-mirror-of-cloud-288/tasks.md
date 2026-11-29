@@ -142,9 +142,33 @@ The main checkout's `.venv` (symlinked); the siblings the main checkouts (keel-c
   **112 failed, 6206 passed, 228 skipped**.
 - **Base, re-measured** (the base tree, 20:15-20:22 ET, the same environment as the final): **109 failed, 6212 passed,
   220 skipped, 5 errors** (114 reds).
-- **Final** (FINAL_SHA_PLACEHOLDER, FINAL_TIME_PLACEHOLDER): FINAL_LINE_PLACEHOLDER.
+- **Final** (`205aeba`, the finished tree but this file; 20:31-20:39 ET; keel-web had moved to `d591b442`, spec 286):
+  **84 failed, 6279 passed, 191 skipped, 0 errors** (84 reds).
 
-FINAL_COMPARE_PLACEHOLDER
+Against the re-measured base, by name (`comm`):
+
+- **New reds of this spec's: none.** One red is new against the base run:
+  `test_three_views_157::test_every_selector_the_walk_presses_is_in_keel_web[src/components/story/FilmReview.tsx]`. It
+  comes from keel-web 286 (merged to keel-web master `d591b442` between the two runs; `film-fix` is gone). It fails on
+  the base tree too, re-run at 20:30 ET.
+- **Two checks keep the skip they had at the base**, now by name instead of at the registry's refusal. They are
+  `test_corpus_r19`'s spoken guard and `test_money_cards_redrawn_118`'s record of record. Registry 9 now loads, and
+  they would read 269 / 272 / 285's spoken shapes the scorer has not mirrored (#161 b,
+  `v9_fixtures.skip_a_spoken_record_on_registry_nine`).
+- **31 base reds turned green**:
+  - the registry-9 reads and Commitment's card (`test_dimension_cards_131` x15, `test_four_questions_161`'s registry
+    and six questions, `test_cloud_203_204`'s row caps, `test_controls_089`'s registry of record,
+    `test_corpus_r11_shape`, `test_cycle_5_to_the_end_119`'s bands, `test_lock_frontier_110` x7,
+    `test_instruction_spoken`'s known item);
+  - the counts (`test_instruction_compare`'s r10 engine on 94 checks, `test_instruction_brief_facts`' Purchase
+    friction);
+  - the beats (`test_three_views_157` x2, `test_conversation_158`'s questions);
+  - the links (`test_the_solution_walked_162`'s link words).
+- **174's five `test_instruction_spoken` errors** (the registry's invariants) are now four failures and one pass. The
+  four fail on the spoken scorer's 269 / 272 shapes (#161 b), not on 288.
+- **The other 83 reds are the base's**, owed elsewhere: keel-cloud 289-291 (contract 102, charge 26), keel-web 284-286's
+  walker specs (157's BoxesReview / FilmReview selectors and story lines, 172's boxes words), and the 13x / 154
+  mirrors.
 
 ## What cloud 288-291 / web 284-285 did that the spec did not foresee
 
