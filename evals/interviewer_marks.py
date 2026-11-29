@@ -397,7 +397,11 @@ def _expected_kinds(role: dict, *, with_condition: bool = True) -> list[tuple[st
     where = (role.get("condition") or {}).get("where") if with_condition else None
     if where == "idea":
         out.append(("CONDITION", None))
-    if role.get("kind") == "COMMERCIAL_LINK":
+    if role.get("money_film"):
+        # spec 175 FR-4 (keel-cloud 288 FR-11b): the money link whose idea film is built -- the plate's two lines, never
+        # the idea paragraph; the money part's clip then says the count after the film
+        out += [("PLATE_BEFORE", None), ("PLATE_AFTER", None)]
+    elif role.get("kind") == "COMMERCIAL_LINK":
         out.append(("SOLUTION", None))
     for part in role["parts"]:
         out.append((fake.PASSAGE_OF_PART[int(part["part"])], None))

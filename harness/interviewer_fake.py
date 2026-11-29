@@ -229,14 +229,16 @@ def opening_before_287(first: str | None, commercial_link: bool = False, *, chec
 
 def spoken_opening(interview: dict | None) -> str | None:
     """Spec 174 FR-3: the OPENING clip's words for the link `interview` serves, as keel-cloud 287 composes them
-    (`PassageComposer.compose`): a link whose films are served and that opens on the idea (the money link, spec 288's
-    `MoneyLink`) -- None, its opening is not 287's; a link whose films are served with a gate (the solution link) -- the
-    one opening, then `passages.opening` (who believes what); every other link -- the one opening."""
+    (`PassageComposer.compose`): a link whose films are served with a gate (the solution link) -- the one opening, then
+    `passages.opening` (who has been talking to whom, keel-cloud 288 FR-10); every other link -- the one opening. Spec
+    175 FR-4 (keel-cloud 288 FR-11, `MoneyLink`): a link that serves `passages` and opens on the idea (the
+    decision-maker's, or the person's on money alone, its idea film built) -- `passages.opening` whole, the opening by
+    who holds the link (`money_opening`)."""
     iv = interview or {}
     passages = iv.get("passages") or None
     first = iv.get("founderFirstName")
     if passages and (iv.get("kind") == "COMMERCIAL_LINK" or not iv.get("gate")):
-        return None
+        return passage_said(passages.get("opening")) if passages.get("opening") else None
     if passages:
         return _join(opening(first), passage_said(passages.get("opening")) if passages.get("opening") else None)
     return opening(first)
@@ -368,8 +370,45 @@ ANYTHING_ELSE = 'Anything else? Say "that\'s it" when you are done.'
 GOT_IT = "Got it. Thank you."
 TWO_MINUTES = "That is two minutes. I have kept every word."
 LONG_LINES = (ANYTHING_ELSE, GOT_IT, TWO_MINUTES)
-#: keel-web 274 FR-3: the solution link's bridge to the film, captioned as said (`SolutionLink.TO_THE_FILM`).
-TO_THE_FILM = "Let us see it."
+#: keel-web 274 FR-3: the solution link's bridge to the film, captioned as said (`SolutionLink.TO_THE_FILM`). Spec 175
+#: FR-4 (keel-cloud 288 FR-10): *Let's first see the problem.*; 272's *Let us see it.* before contract 99.
+TO_THE_FILM = "Let's first see the problem."
+TO_THE_FILM_BEFORE_288 = "Let us see it."
+
+
+# ---------------------------------------------------------------- spec 175: the money link's lines (keel-cloud 288)
+
+#: Spec 175 FR-4 (keel-cloud 288 FR-11 / FR-17, `MoneyLink`): where the idea's film is built (its plate served) on the
+#: decision-maker's link (COMMERCIAL_LINK) or the person's own on money alone -- the opening by who holds the link, the
+#: plate's two lines, then the count in place of the idea paragraph and *Last, the money side. N questions.*; no belief
+#: said; the pilot ask where the founder opted in. Every word code's.
+MONEY_SAME_PERSON = ("{founder} has been talking to {people} about {doing}, and has built {name} for it. Let's see it, "
+                     "then a few questions on the money side.")
+MONEY_DECISION_MAKER = ("Hi! I'm Keel's AI research assistant. {founder} is exploring something your team may deal "
+                        "with: {doing}. {founder} has been talking to {people} and has built {name} for it. I'll show "
+                        "it to you briefly and ask you a few questions about whether it would be worth paying for. "
+                        "There are no right or wrong answers. You can say the answer that fits or simply tap it.")
+MONEY_CHECK_FIRST = "First, a quick check that this is for you."
+MONEY_AFTER_THE_FILM = "Then I'll ask you {n} questions on whether it would be worth paying for."
+MONEY_AFTER_THE_FILM_ONE = "Then I'll ask you one question on whether it would be worth paying for."
+#: The money link's plate (`MoneyLink.plateBefore`): the problem in one sentence (where the link serves one), then
+#: *{founder} has built {name} for this.*; `after` *Let's see how it works.* (`SolutionLink`'s).
+MONEY_PLATE_BEFORE = "{founder} has built {name} for this."
+MONEY_PLATE_AFTER = "Let's see how it works."
+
+
+def money_after_the_film(items: int) -> str:
+    """`MoneyLink.afterTheFilm`: *Then I'll ask you {n} questions on whether it would be worth paying for.* -- *one
+    question* for one, the count a word up to twelve."""
+    return MONEY_AFTER_THE_FILM_ONE if items == 1 else MONEY_AFTER_THE_FILM.replace("{n}", number(items))
+
+
+def is_money_film_link(interview: dict | None) -> bool:
+    """Spec 175 FR-4: a money link whose idea film is built -- it serves `plate` and `passages` and opens on the idea
+    (the decision-maker's, or no gate: the person's on money alone)."""
+    iv = interview or {}
+    return bool(iv.get("plate")) and bool(iv.get("passages")) and (iv.get("kind") == "COMMERCIAL_LINK"
+                                                                     or not iv.get("gate"))
 
 
 # ------------------------------------------------------------- spec 174: the stranger's conversation (keel-cloud 287)

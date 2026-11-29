@@ -300,7 +300,7 @@ def test_the_opening_said_is_the_interviewers_introduction_then_the_passage():
     _need(JAVA / rel)
     assert _java_string(rel, "INTRODUCED") == sol.INTRODUCED and _java_string(rel, "HOW_TO_ANSWER") == sol.HOW_TO_ANSWER
     words = sol.served_record(_interview())[0]["words"]
-    assert words.startswith(f"{fake.opening('Ada')} Ada believes") and words.count(sol.HOW_TO_ANSWER) == 1
+    assert words.startswith(f"{fake.opening('Ada')} Ada has been talking to") and words.count(sol.HOW_TO_ANSWER) == 1
 
 
 def _interview(*, setup: bool = True, pilot: bool = True) -> dict:
@@ -314,13 +314,14 @@ def _interview(*, setup: bool = True, pilot: bool = True) -> dict:
                  "Compared with the way you check the payroll before it goes out today, would Runcheck be better?",
                  af)))]
     out = {"founderFirstName": founder,
-           "passages": {"opening": f"{founder} believes payroll practitioners have a problem when they check the "
-                                   "payroll. First, one question.", "toTheFilm": sol.TO_THE_FILM},
+           # spec 175 FR-4 (keel-cloud 288 FR-10): who has been talking to whom, no *First, one question.*
+           "passages": {"opening": f"{founder} has been talking to payroll practitioners about checking the payroll.",
+                        "toTheFilm": sol.TO_THE_FILM},
            "gate": {"question": ts.GATE_EXAMPLE, "condition": {"question": "Do you run payroll?"}, "noLabel": "No"},
            "story": {"scenes": [{}], "readInstead": ["One.", "Two two."]},
            "ideaStory": {"scenes": [{}, {"joy": True}], "readInstead": ["Three three three."],
                          "plate": {"name": name}},
-           "plate": {"name": name, "tagline": "T", "before": f"Now {founder} has built {name}.",
+           "plate": {"name": name, "tagline": "T", "before": f"{founder} has built {name} for this.",
                      "after": sol.PLATE_AFTER},
            "parts": [{"items": items}],
            "followUps": [{"dimension": k, "spoken": sol.WHYS[k][0]} for k in sol.SOLUTION_DIMENSIONS],
@@ -342,7 +343,7 @@ def test_the_links_order_and_words_read_clean_and_faults_are_named():
     unoffered = _interview(pilot=False)
     assert sol.link_faults(unoffered, founder="Ada", name="Runcheck", tagline="T", pilot=False) == []
     assert sol.link_faults(unoffered, founder="Ada", name="Runcheck", tagline="T", pilot=True)
-    long = dict(iv, passages=dict(iv["passages"], opening="Ada believes " + "very " * 25 + "much. First, one question."))
+    long = dict(iv, passages=dict(iv["passages"], opening="Ada has been talking to " + "very " * 25 + "many."))
     assert any("past 20" in json.dumps(f) for f in sol.link_faults(long, founder="Ada", name="Runcheck", tagline="T"))
     timed = sol.first_question_seconds(iv)
     assert timed["seconds"] > sol.PLATE_SECONDS and timed["minutes served"] == 3
@@ -453,13 +454,13 @@ def _script() -> dict:
     iv = _interview()
     return {"passages": [
         {"kind": "intro", "text": {"third": f"{fake.opening(iv['founderFirstName'])} {iv['passages']['opening']}",
-                                   "first": "I believe payroll ..."}},
+                                   "first": "I'm exploring ... I have been talking to payroll ..."}},
         {"kind": "gate", "condition": {"question": "Do you run payroll?"}, "bridge": sol.TO_THE_FILM,
          "lines": iv["story"]["readInstead"], "stem": ts.GATE_EXAMPLE,
          "options": [{"optionId": "YES", "label": "Yes"}, {"optionId": "NO", "label": "No"}]},
-        {"kind": "plate", "name": "Runcheck", "before": {"third": iv["plate"]["before"], "first": "Now I have built "
-                                                                                                  "Runcheck."},
-         "after": {"third": sol.PLATE_AFTER, "first": "and I believe it solves this. Let us see."},
+        {"kind": "plate", "name": "Runcheck", "before": {"third": iv["plate"]["before"], "first": "I have built "
+                                                                                                  "Runcheck for this."},
+         "after": {"third": sol.PLATE_AFTER, "first": sol.PLATE_AFTER_FIRST},
          "lines": iv["ideaStory"]["readInstead"], "pictures": ["p"]},
         *[{"kind": "item", "itemId": i["itemId"], "dimension": i["dimension"], "stem": i["question"],
            "options": i["options"], "followUp": {"against": [i["options"][1]["optionId"]],
@@ -548,7 +549,7 @@ def test_the_cards_plate_passage_reads_the_plate_around_the_films_lines():
     iv = _interview()
     assert calls_leg.plate_words(script, form="third") == [iv["plate"]["before"], *iv["ideaStory"]["readInstead"],
                                                            sol.PLATE_AFTER]
-    assert calls_leg.plate_words(script)[0] == "Now I have built Runcheck."
+    assert calls_leg.plate_words(script)[0] == "I have built Runcheck for this."
     assert calls_leg.plate_words({"passages": [{"kind": "reveal"}]}) == []
 
 
@@ -578,7 +579,7 @@ def test_the_cards_passages_carry_the_films_lines_and_the_plate():
     assert kinds == (["intro", "condition"] + ["line"] * len(iv["story"]["readInstead"]) + ["gate", "plate"]
                      + ["line"] * len(iv["ideaStory"]["readInstead"]) + ["item"] * 3 + ["pilot"])
     plate = next(p for p in ts.card_passages(script) if p["kind"] == "plate")
-    assert plate["words"] == "Now I have built Runcheck." and {"line", "plate"} <= set(ts.CARD_KINDS)
+    assert plate["words"] == "I have built Runcheck for this." and {"line", "plate"} <= set(ts.CARD_KINDS)
     assert ts.passage_of(iv["ideaStory"]["readInstead"][0], ts.card_passages(script))["kind"] == "line"
     facts = _standings(yes=3, n=5)["facts"]
     assert rm.breakdown_yes_no(facts) == {k: "Yes 3 · No 2" for k in sol.SOLUTION_DIMENSIONS}

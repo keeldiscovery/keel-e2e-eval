@@ -1040,7 +1040,10 @@ def _the_recording(j, wire: _Wire, record: dict) -> None:
             roles[link] = {"kind": served.get("kind"), "parts": _served_parts(served), "roleId": role_id,
                            # spec 124 FR-2 (keel-cloud 194 FR-1): where the link asks its condition aloud -- before the
                            # gate on a gated link, before the idea elsewhere -- and what the clip says
-                           "condition": _condition_place(served)}
+                           "condition": _condition_place(served),
+                           # spec 175 FR-4 (keel-cloud 288 FR-11b): a money link whose idea film is built says the
+                           # plate's two lines in place of the idea paragraph
+                           "money_film": fake.is_money_film_link(served)}
         record["roles"] = roles
         record["tries"] = {k: {"tryRun": v.get("tryRun"), "formats": v.get("formats"),
                                "clips": sorted(((v.get("interviewer") or {}).get("clips") or {}).keys())}

@@ -52,13 +52,23 @@ FILM_MAX_WORDS = 17
 WHYS = {COMPATIBILITY: ("What would get in the way?", "What would get in the way"),
         RELATIVE_ADVANTAGE: ("What would it have to do better?", "What it would have to do better"),
         ADOPTION_FRICTION: ("What makes it a trouble?", "What makes it a trouble")}
-#: keel-cloud 272 FR-3 (`SolutionLink`): the link's words around the films.
-OPENING = "{founder} believes {people} have a problem when they {task}."
-OPENING_SPLIT = "{founder} believes {people} have a problem. It comes when they {task}."
+#: Spec 175 FR-4 (keel-cloud 288 FR-10, `SolutionLink`, contract 99): the link's words around the films -- the opening
+#: *{founder} has been talking to {people} about {doing}.* (the job as an -ing phrase; split past the 20-word cap into
+#: *... talking to {people}. It comes up when they {task}.*), *First, one question.* never said (the constant stays in
+#: the cloud, unread), the bridge *Let's first see the problem.*, the plate *{founder} has built {name} for this.* and
+#: *Let's see how it works.*. keel-cloud 272's words are `*_BEFORE_288`: a link that still serves them is read by them.
+OPENING = "{founder} has been talking to {people} about {doing}."
+OPENING_SPLIT = "{founder} has been talking to {people}. It comes up when they {task}."
 ONE_QUESTION = "First, one question."
-TO_THE_FILM = "Let us see it."
-PLATE_BEFORE = "Now {founder} has built {name}."
-PLATE_AFTER = "and believes it solves this. Let us see."
+TO_THE_FILM = "Let's first see the problem."
+PLATE_BEFORE = "{founder} has built {name} for this."
+PLATE_AFTER = "Let's see how it works."
+#: keel-cloud 272 FR-3's words (contract 98 and before).
+OPENING_BEFORE_288 = "{founder} believes {people} have a problem when they {task}."
+OPENING_SPLIT_BEFORE_288 = "{founder} believes {people} have a problem. It comes when they {task}."
+TO_THE_FILM_BEFORE_288 = "Let us see it."
+PLATE_BEFORE_BEFORE_288 = "Now {founder} has built {name}."
+PLATE_AFTER_BEFORE_288 = "and believes it solves this. Let us see."
 PILOT = "Would you try {name} for real?"
 #: keel-cloud 267 / 272 (`PassageComposer.INTRODUCED`, `HOW_TO_ANSWER`; 272 judgement call 3): the opening clip the orb and
 #: the face say is the interviewer's introduction and how to answer, then `passages.opening` -- the card's intro reads
@@ -69,8 +79,27 @@ INTRODUCED = fake.INTRODUCED
 HOW_TO_ANSWER = fake.HOW_TO_ANSWER
 INTRODUCED_BEFORE_287 = fake.INTRODUCED_BEFORE_287
 HOW_TO_ANSWER_BEFORE_287 = fake.HOW_TO_ANSWER_BEFORE_287
-#: keel-cloud 272 FR-5 (`CallScriptComposer.Plate`): the card's first-person plate line.
-PLATE_BEFORE_FIRST = "Now I have built {name}."
+#: Spec 175 FR-4 (keel-cloud 288 FR-10, `CallScriptComposer.BELIEVE_FIRST` / `PLATE_BEFORE_FIRST` / `PLATE_AFTER_FIRST`):
+#: the card's first person -- *I have been talking to ...*, *I have built {name} for this.*, *Let's see how it works.*
+#: (the same words in both forms). keel-cloud 272 FR-5's are `*_FIRST_BEFORE_288`.
+OPENING_FIRST = "I have been talking to "
+PLATE_BEFORE_FIRST = "I have built {name} for this."
+PLATE_AFTER_FIRST = "Let's see how it works."
+OPENING_FIRST_BEFORE_288 = "I believe"
+PLATE_BEFORE_FIRST_BEFORE_288 = "Now I have built {name}."
+PLATE_AFTER_FIRST_BEFORE_288 = "and I believe it solves this. Let us see."
+
+
+def is_288_link(interview: dict | None) -> bool:
+    """Spec 175 FR-4: the link serves keel-cloud 288's words (read off the wire, never a version): its bridge or its
+    plate's second line is 288's, or its opening is *... has been talking to ...*. A link serving 272's words is read
+    by 272's rules."""
+    iv = interview or {}
+    passages = iv.get("passages") or {}
+    if passages.get("toTheFilm") == TO_THE_FILM_BEFORE_288 or (iv.get("plate") or {}).get("after") == \
+            PLATE_AFTER_BEFORE_288:
+        return False
+    return True
 #: The spoken-form cap (keel-cloud `SpokenForm.STEM_MAX_WORDS`): every sentence at most 20 words.
 SENTENCE_MAX_WORDS = 20
 #: keel-cloud 270 FR-2 (272 keeps it): at most two whys an interview.
@@ -164,7 +193,9 @@ def link_faults(interview: dict | None, *, founder: str, name: str, tagline: str
                 pilot: bool = True) -> list[dict]:
     """Spec 162 FR-5 on the wire (keel-cloud 272 FR-3, FR-4): the solution link's words -- `passages.opening` the
     founder's first name and the problem (one sentence, or two past the cap) and *First, one question.* where the
-    screener follows; `passages.toTheFilm` *Let us see it.*; the check found by its words (*In {window}, have you
+    screener follows; `passages.toTheFilm` *Let us see it.* (spec 175 FR-4, keel-cloud 288 FR-10: *{founder} has been
+    talking to ...*, no *First, one question.*, *Let's first see the problem.*, the plate *{founder} has built {name}
+    for this.* and *Let's see how it works.* -- 272's words where the link still serves them); the check found by its words (*In {window}, have you
     encountered this issue?*, keel-cloud 277 FR-1, `three_surfaces.is_gate_words`); the problem's film and
     the idea's film both served; `plate` the brand (the name, the tagline) with `before` *Now {founder} has built
     {name}.* and `after` *and believes it solves this. Let us see.*; the idea card's three lines nowhere (`reveal`
@@ -176,10 +207,13 @@ def link_faults(interview: dict | None, *, founder: str, name: str, tagline: str
     gate = iv.get("gate") or {}
     screener = bool(((gate.get("condition") or iv.get("condition") or {}).get("question")))
     opening = ts._words(passages.get("opening"))
-    first = OPENING.split("{people}")[0].replace("{founder}", founder)
-    if not opening.startswith(first) or (screener != opening.endswith(ONE_QUESTION)):
+    # spec 175 FR-4 (keel-cloud 288 FR-10): *... has been talking to ...*, and *First, one question.* never said
+    at_288 = is_288_link(iv)
+    first = (OPENING if at_288 else OPENING_BEFORE_288).split("{people}")[0].replace("{founder}", founder)
+    one_question_owed = screener and not at_288
+    if not opening.startswith(first) or (one_question_owed != opening.endswith(ONE_QUESTION)):
         faults.append({"opening": opening, "founder": founder, "screener": screener})
-    if passages.get("toTheFilm") != TO_THE_FILM:
+    if passages.get("toTheFilm") != (TO_THE_FILM if at_288 else TO_THE_FILM_BEFORE_288):
         faults.append({"toTheFilm": passages.get("toTheFilm")})
     if not ts.is_gate_words(gate.get("question")):                      # spec 169 FR-1: by its words
         faults.append({"check": gate.get("question")})
@@ -187,8 +221,9 @@ def link_faults(interview: dict | None, *, founder: str, name: str, tagline: str
         faults.append({"films": {"story": bool(iv.get("story")), "ideaStory": bool(iv.get("ideaStory"))}})
     plate = iv.get("plate") or {}
     if plate.get("name") != name or (tagline is not None and plate.get("tagline") != tagline) \
-            or plate.get("before") != PLATE_BEFORE.replace("{founder}", founder).replace("{name}", name) \
-            or plate.get("after") != PLATE_AFTER:
+            or plate.get("before") != (PLATE_BEFORE if at_288 else PLATE_BEFORE_BEFORE_288).replace(
+                "{founder}", founder).replace("{name}", name) \
+            or plate.get("after") != (PLATE_AFTER if at_288 else PLATE_AFTER_BEFORE_288):
         faults.append({"plate": plate})
     if "reveal" in iv and iv.get("reveal"):
         faults.append({"reveal": "the idea card served beside the film"})
@@ -201,6 +236,63 @@ def link_faults(interview: dict | None, *, founder: str, name: str, tagline: str
                         ("pilot", asked), ("toTheFilm", passages.get("toTheFilm"))):
         if over_cap(text):
             faults.append({where: "a sentence past 20 words", "sentences": over_cap(text)})
+    return faults
+
+
+def money_link_faults(interview: dict | None, *, founder: str, name: str, pilot: bool | None = None) -> list[dict]:
+    """Spec 175 FR-4 on the wire (keel-cloud 288 FR-11 / FR-17, `MoneyLink`): where the money link's idea film is built
+    (`plate` served on the decision-maker's link or the person's on money alone) -- `passages.opening` whole by who holds
+    the link (the decision-maker's *Hi! I'm Keel's AI research assistant. {founder} is exploring something your team may
+    deal with ...*, *First, a quick check that this is for you.* at its end where the check comes first; the same
+    person's 287 opening then *{founder} has been talking to {people} about {doing}, and has built {name} for it. Let's
+    see it, then a few questions on the money side.*, split past the cap), `passages.toTheFilm` null,
+    `passages.afterTheFilm` the count (*Then I'll ask you {n} questions on whether it would be worth paying for.*),
+    `plate.before` ending *{founder} has built {name} for this.* and `plate.after` *Let's see how it works.*, no
+    *believes* on any of them, the pilot ask where `pilot` (None: not judged), every sentence within the cap. A link
+    that serves no plate (a typed idea, no film) is not this check's: []."""
+    iv = interview or {}
+    if not fake.is_money_film_link(iv):
+        return []
+    faults: list[dict] = []
+    passages = iv.get("passages") or {}
+    plate = iv.get("plate") or {}
+    opening = " ".join(str(passages.get("opening") or "").split())
+    who = founder or fake.FOUNDER_FALLBACK
+    decider = iv.get("kind") == "COMMERCIAL_LINK"
+    check_first = not iv.get("gate") and bool((iv.get("condition") or {}).get("question"))
+    if decider:
+        lead = fake.MONEY_DECISION_MAKER.split("{founder}")[0] + who + " is exploring something your team may deal with"
+        if not opening.startswith(lead) or f"{who} has been talking to " not in opening \
+                or f" has built {name} for it." not in opening:
+            faults.append({"opening": opening, "want": "the decision-maker's opening (MoneyLink.DECISION_MAKER)"})
+        if opening.endswith(fake.MONEY_CHECK_FIRST) != check_first:
+            faults.append({"opening": opening, "check first": check_first, "want": fake.MONEY_CHECK_FIRST})
+    else:
+        if not opening.startswith(fake.opening(founder)) or f"{who} has been talking to " not in opening \
+                or f"has built {name} for it." not in opening \
+                or not opening.endswith("Let's see it, then a few questions on the money side."):
+            faults.append({"opening": opening, "want": "287's opening, then MoneyLink.SAME_PERSON"})
+    if passages.get("toTheFilm") is not None:
+        faults.append({"toTheFilm": passages.get("toTheFilm"), "want": None})
+    items = sum(len(part.get("items") or []) for part in iv.get("parts") or [])
+    if passages.get("afterTheFilm") != fake.money_after_the_film(items):
+        faults.append({"afterTheFilm": passages.get("afterTheFilm"), "want": fake.money_after_the_film(items)})
+    before = " ".join(str(plate.get("before") or "").split())
+    if plate.get("name") != name or not before.endswith(fake.MONEY_PLATE_BEFORE.replace("{founder}", who)
+                                                        .replace("{name}", name)) \
+            or plate.get("after") != fake.MONEY_PLATE_AFTER:
+        faults.append({"plate": plate})
+    for where, text in (("opening", opening), ("plate.before", before), ("plate.after", plate.get("after")),
+                        ("afterTheFilm", passages.get("afterTheFilm"))):
+        if re.search(r"\bbelieves?\b", str(text or "")):
+            faults.append({where: "a belief said on the money link (keel-cloud 288 FR-11c)", "text": text})
+        if over_cap(text):
+            faults.append({where: "a sentence past 20 words", "sentences": over_cap(text)})
+    asked = (iv.get("pilot") or {}).get("question")
+    if pilot is True and asked != PILOT.replace("{name}", name):
+        faults.append({"pilot": asked})
+    if pilot is False and asked:
+        faults.append({"pilot": "asked where the founder offered none", "question": asked})
     return faults
 
 
@@ -461,17 +553,30 @@ def card_problem_lines(script: dict | None) -> list[str]:
 
 
 def first_person_faults(script: dict | None, *, name: str) -> list[dict]:
-    """Spec 162 FR-9 (keel-cloud 272 FR-5): the card's first-person forms -- the opening *I believe ...*, the plate's
-    *Now I have built {name}.* and *and I believe it solves this. Let us see.*"""
+    """Spec 162 FR-9 (keel-cloud 272 FR-5): the card's first-person forms. Spec 175 FR-4 (keel-cloud 288 FR-10): the
+    opening's belief *I have been talking to ...* (after 287's one opening in the founder's words), the plate's *I have
+    built {name} for this.* and *Let's see how it works.*; a script whose plate still reads 272's (*Now I have built
+    {name}.*, *and I believe it solves this. Let us see.*) is held to 272's, the opening *I believe ...*."""
     faults: list[dict] = []
-    for p in (script or {}).get("passages") or []:
-        if p.get("kind") == "intro" and not str(((p.get("text") or {}).get("first")) or "").startswith("I believe"):
+    passages = (script or {}).get("passages") or []
+    plate = next((p for p in passages if p.get("kind") == "plate"), None)
+    if plate:
+        at_288 = str(_third(plate.get("after")) or "") != PLATE_AFTER_BEFORE_288
+    else:
+        intros = [str(((p.get("text") or {}).get("first")) or "") for p in passages if p.get("kind") == "intro"]
+        at_288 = not any(OPENING_FIRST_BEFORE_288 in t and OPENING_FIRST not in t for t in intros)
+    for p in passages:
+        first = str(((p.get("text") or {}).get("first")) or "")
+        if p.get("kind") == "intro" and (OPENING_FIRST not in first if at_288
+                                         else not first.startswith(OPENING_FIRST_BEFORE_288)
+                                         and f" {OPENING_FIRST_BEFORE_288} " not in first):
             faults.append({"intro.first": (p.get("text") or {}).get("first")})
         if p.get("kind") == "plate":
             before = (p.get("before") or {}).get("first")
-            if before != PLATE_BEFORE_FIRST.replace("{name}", name):
+            if before != (PLATE_BEFORE_FIRST if at_288 else PLATE_BEFORE_FIRST_BEFORE_288).replace("{name}", name):
                 faults.append({"plate.before.first": before})
-            if "I believe" not in str((p.get("after") or {}).get("first") or ""):
+            after = str((p.get("after") or {}).get("first") or "")
+            if (after != PLATE_AFTER_FIRST) if at_288 else (OPENING_FIRST_BEFORE_288 not in after):
                 faults.append({"plate.after.first": (p.get("after") or {}).get("first")})
     return faults
 

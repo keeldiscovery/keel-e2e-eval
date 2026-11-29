@@ -236,6 +236,21 @@ def wire_checks(run, leg, study: str, interview: dict, view: str, *, speaker: st
                        "through", (check.get("question") or "").startswith("Does your ")
                   and bool(check.get("introducedAs")), screen="GET /v2/i/{token}/interview", view=w,
                   detail=check)
+        from harness import interviewer_fake as fake_    # noqa: PLC0415
+        if fake_.is_money_film_link(interview):
+            # spec 175 FR-4 (keel-cloud 288 FR-11 / FR-17): the money link whose idea film is built -- its own opening,
+            # the plate's two lines, the count after the film, no belief, the pilot ask where offered
+            from harness import solution_surfaces as sol_    # noqa: PLC0415
+            name = str((interview.get("plate") or {}).get("name") or "")
+            faults = sol_.money_link_faults(interview, founder=str(interview.get("founderFirstName") or ""), name=name)
+            leg.check(run, "the money link's words where the idea's film is built (keel-cloud 288 FR-11): the opening by "
+                           "who holds the link (*... is exploring something your team may deal with ...*, *First, a "
+                           "quick check that this is for you.* where the check comes first), `toTheFilm` null, the "
+                           f"plate's *{fake_.MONEY_PLATE_BEFORE}* and *{fake_.MONEY_PLATE_AFTER}*, then *Then I'll ask "
+                           "you {n} questions on whether it would be worth paying for.*; no belief said; every sentence "
+                           "within 20 words", not faults, screen="GET /v2/i/{token}/interview", view=w,
+                      detail={"faults": faults, "passages": interview.get("passages"), "plate": interview.get("plate"),
+                              "pilot": interview.get("pilot")}, stop=False)
     if study == "solution":
         # spec 162 FR-5 (keel-cloud 272 FR-3): the plate carries the brand where both films are served; the reveal is gone
         leg.check(run, "the solution link serves the idea's story and the brand on the plate (no reveal)",
@@ -2752,7 +2767,7 @@ def three_surfaces_check(run, leg, study: str) -> dict:
 # 260's -- where the checkout lacks it they are written to the specs and named *pending keel-web 260* (spec 162 FR-11).
 
 #: Spec 162 FR-11: the stranger's screen checks of the solution study a keel-web before 260 cannot hold.
-SCREEN_CHECKS_260 = ["the link's order on screen: the opening, the screener, *Let us see it.*, the problem's film to the "
+SCREEN_CHECKS_260 = ["the link's order on screen: the opening, the screener, *Let's first see the problem.*, the problem's film to the "
                      "pain, *Begin*, the check, the plate (`plate.before` said, the plate shown, `plate.after` over the "
                      "fade), the idea's film to the joy, the three questions, the whys, the pilot ask, the thanks",
                      "a check No leaving before the plate (one stranger)", "`yes_no` drawn as two rows and answered by "
@@ -2783,11 +2798,12 @@ def solution_wire_checks(run, leg, interview: dict, *, view: str) -> dict:
     f = solution_founder(run)
     founder = str(interview.get("founderFirstName") or "")
     faults = sol.link_faults(interview, founder=founder, name=f["name"], tagline=f["tagline"], pilot=f["pilot"])
-    leg.check(run, "the solution link's words (keel-cloud 272 FR-3, FR-4): the opening with the founder's first name "
-                   "and *First, one question.*, the bridge *Let us see it.*, the check *... have you encountered "
-                   "this issue?*, both films, the plate (the name, the tagline) with *Now {founder} has built {name}.* "
-                   "and *and believes it solves this. Let us see.*, no idea card, *Would you try {name} for real?*; "
-                   "every sentence within 20 words", not faults, screen="GET /v2/i/{token}/interview",
+    leg.check(run, "the solution link's words (keel-cloud 272 FR-3, FR-4; 288 FR-10): the opening with the founder's "
+                   f"first name (*{sol.OPENING}*, no *{sol.ONE_QUESTION}*), the bridge *{sol.TO_THE_FILM}*, the check "
+                   "*... have you encountered this issue?*, both films, the plate (the name, the tagline) with "
+                   f"*{sol.PLATE_BEFORE}* and *{sol.PLATE_AFTER}*, no idea card, *Would you try {{name}} for real?*; "
+                   "every sentence within 20 words (272's words where the link still serves them)", not faults,
+              screen="GET /v2/i/{token}/interview",
               view=f"{view} (wire)",
               detail={"faults": faults, "passages": interview.get("passages"), "plate": interview.get("plate"),
                       "pilot": interview.get("pilot"), "reveal": bool(interview.get("reveal"))}, stop=False)
@@ -3058,11 +3074,14 @@ def solution_view(run, leg, view: str, project_id: str) -> None:
                        "says them (`calls_leg.plate_words`, the link's form)",
                   bool(words) and words[0] == (run.orb_wires.get("solution") or {}).get("interview", {}).get(
                       "plate", {}).get("before") and words[1:-1] == lines["idea"]
-                  and words[-1] == sol.PLATE_AFTER, screen="the card's plate passage", view="copilot (wire)",
+                  and words[-1] == ((run.orb_wires.get("solution") or {}).get("interview", {}).get("plate", {})
+                                    .get("after") or sol.PLATE_AFTER), screen="the card's plate passage",
+                  view="copilot (wire)",
                   detail={"card": words, "link": lines["idea"]}, stop=False)
         faults = sol.first_person_faults(script, name=f["name"])
-        leg.check(run, "the card's first-person forms: *I believe ...* on the opening, *Now I have built {name}.* and "
-                       "*and I believe it solves this. Let us see.* on the plate (keel-cloud 272 FR-5)", not faults,
+        leg.check(run, f"the card's first-person forms (keel-cloud 288 FR-10): *{sol.OPENING_FIRST}...* on the opening, "
+                       f"*{sol.PLATE_BEFORE_FIRST}* and *{sol.PLATE_AFTER_FIRST}* on the plate (272's *I believe ...* "
+                       "where the script still serves them)", not faults,
                   screen="GET .../calls/{callId}/script", view="copilot (wire)", detail=faults, stop=False)
         keep_surface(run, "solution", "card", sol.card_record(script), source="the call's script (the wire)")
         card_lines = sol.card_problem_lines(script)
@@ -3122,7 +3141,8 @@ def solution_walk_checks(run, leg, walked: dict, interview: dict, *, view: str, 
     leg.check(run, f"{label}: the plate -- the brand and its tagline on the stage, *{sol.PLATE_AFTER}* said over its fade "
                    "into the idea's film, the plate alone a while before it",
               bool(plate) and ts_bare(want_plate.get("name")) in ts_bare(plate.get("plate"))
-              and any(ts_bare(sol.PLATE_AFTER) in ts_bare(x) for x in plate.get("said") or [])
+              # spec 175 FR-4: the plate's second line as the link serves it (288's *Let's see how it works.*, 272's before)
+              and any(ts_bare(want_plate.get("after") or sol.PLATE_AFTER) in ts_bare(x) for x in plate.get("said") or [])
               and (plate.get("alone_s") or 0) >= 1.0, screen="the plate", view=view,
               detail={"plate": plate, "served": want_plate}, stop=False)
     asked = [r for r in rows if r.get("key") in sol.SOLUTION_DIMENSIONS]

@@ -78,8 +78,10 @@ def test_the_opening_said_on_each_link_kind():
     solution = dict(plain, passages={"opening": "Ada believes payroll people -- the small ones -- have a problem."})
     assert fake.spoken_opening(solution) == (f"{fake.opening('Ada')} Ada believes payroll people, the small ones, have a "
                                              "problem.")
-    assert fake.spoken_opening({"kind": "COMMERCIAL_LINK", "passages": {"opening": "x"}}) is None   # spec 288's own
-    assert fake.spoken_opening({"kind": "FULL", "passages": {"opening": "x"}}) is None             # no gate: money's
+    # spec 175 FR-4 (keel-cloud 288 FR-11): the money link's opening is `passages.opening` whole (MoneyLink)
+    assert fake.spoken_opening({"kind": "COMMERCIAL_LINK", "passages": {"opening": "x -- y"}}) == "x, y"
+    assert fake.spoken_opening({"kind": "FULL", "passages": {"opening": "x"}}) == "x"             # no gate: money's
+    assert fake.spoken_opening({"kind": "COMMERCIAL_LINK", "passages": {"opening": None}}) is None
     assert sol.served_record(dict(solution, story={}, plate={}))[0]["words"].startswith(fake.opening("Ada"))
 
 
