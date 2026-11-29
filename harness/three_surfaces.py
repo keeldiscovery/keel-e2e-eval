@@ -125,6 +125,15 @@ MAX_FOLLOW_UPS = 2
 #: The three PROBLEM rungs (keel-cloud 269 FR-5: Current solution gone).
 PREVALENCE, FREQUENCY, IMPORTANCE = "problem.prevalence", "problem.frequency", "problem.importance"
 CURRENT_SOLUTION = "problem.current_solution_satisfaction"
+#: Spec 176 (keel-cloud 293, registry 10): a follow-up's line is now filled per person (*You said ...*), so a why on
+#: the screen is told by the phrase its rung's wording and fallback share, never by the whole line (spec 177 mirrors
+#: the lines): Prevalence's *why doesn't this issue happen to you*, Frequency's *different on the times* / *that time.
+#: What was different*; any other why is Importance's. Read by `three_views_strangers._why_of` beside 269's lines.
+RUNG_PHRASES = {PREVALENCE: ("why doesn't this issue happen to you", "keeps this from happening to you"),
+                FREQUENCY: ("different on the times", "that time. what was different", "times it happens and the times",
+                            "tell me about that time")}
+#: keel-cloud 269 FR-4: Importance's escape on the first ask, in its own words (the orb's chip, said or tapped).
+NONE_OF_THESE = "None of these"
 #: keel-cloud 270 FR-5: the No-sayers' quotes carry the option *No*.
 NO_OPTION = "No"
 
@@ -134,6 +143,15 @@ NO_OPTION = "No"
 def _words(text: Any) -> str:
     """Words compared as said: whitespace runs as one space, the ends stripped (case kept -- the words are the wire's)."""
     return " ".join(str(text or "").split())
+
+
+def rung_of_why(question: Any) -> str | None:
+    """Spec 176: the rung a why's line is asked on, by its phrase (`RUNG_PHRASES`); None where no phrase matches."""
+    q = " ".join(str(question or "").lower().replace("\u2019", "'").split())
+    for rung, phrases in RUNG_PHRASES.items():
+        if any(p in q for p in phrases):
+            return rung
+    return None
 
 
 def _bare(text: Any) -> str:
@@ -845,6 +863,149 @@ def insights_faults(standings: dict) -> list:
                 faults.append({key: "a Frequency quote without its band", "quote": q})
         if i.get("dissent") and not str(i.get("frame") or "").startswith(f"{i.get('name')} held,"):
             faults.append({key: "dissent frame", "frame": i.get("frame")})
+    return faults
+
+
+# ----------------------------------------- spec 176 FR-2 (keel-cloud 292 FR-2 / FR-3, keel-web 291 FR-2): the answers block
+
+#: keel-cloud 292 FR-2: a No-sayer's timeline parts, in the walked order -- the gate's No, Prevalence's why on the spot,
+#: Importance, its why; no `story` part (the story part is drawn only where the response holds a story).
+NO_SAYER_PARTS = ("gate", "follow_up", "question", "follow_up")
+#: keel-cloud 292 FR-3 (contract 103): one row of `InvitationDetail.interview.followUps` -- the rung's key, the line
+#: the person heard (spec 293: the filled line stored at submit; null where none can be composed), their words, and
+#: whether the second stem was asked.
+FOLLOW_UP_ROW_KEYS = ("dimension", "question", "text", "apart")
+#: keel-cloud 270 FR-2 / 292: a rung owed past the cap is stored `notSent` and the Insights view counts it `capped`
+#: (`asked + capped == against`) -- the wire's one sight of a `notSent` row (the stored response is not served).
+NOT_SENT_READ_AS = "capped"
+
+
+def follow_ups_of(detail: dict | None) -> list[dict]:
+    """`InvitationDetail.interview.followUps` as served ([] where none or no interview)."""
+    rows = ((detail or {}).get("interview") or {}).get("followUps")
+    return [r for r in rows if isinstance(r, dict)] if isinstance(rows, list) else []
+
+
+def follow_up_parts(timeline: dict | None) -> list[dict]:
+    """The timeline's `follow_up` parts, in order."""
+    return [p for p in (timeline or {}).get("parts") or [] if isinstance(p, dict) and p.get("kind") == "follow_up"]
+
+
+def part_text(part: dict | None) -> str | None:
+    """The words a timeline part holds -- on its last recording (`answers[-1].text`)."""
+    answers = [a for a in (part or {}).get("answers") or [] if isinstance(a, dict)]
+    return answers[-1].get("text") if answers else None
+
+
+def timeline_faults(timeline: dict | None, *, story_told: bool, kinds: Iterable[str] | None = None) -> list:
+    """Spec 176 FR-2 (keel-cloud 292 FR-2): the audio timeline -- KEPT with parts; the `story` part present where a
+    story was told and absent where none was (a kept recording with no story told is not a part); the parts' kinds in
+    the walked order where `kinds` is given (a No-sayer's `NO_SAYER_PARTS`); every `follow_up` part with its
+    `dimension`, a `question` (never null) and exactly one recording with words."""
+    faults = []
+    t = timeline or {}
+    parts = [p for p in t.get("parts") or [] if isinstance(p, dict)]
+    if t.get("audio") != "KEPT" or not parts:
+        faults.append({"audio": t.get("audio"), "parts": len(parts), "want": "KEPT with parts"})
+        return faults
+    got = [p.get("kind") for p in parts]
+    stories = [p for p in parts if p.get("kind") == "story"]
+    if story_told and not stories:
+        faults.append({"story": "no story part where a story was told", "kinds": got})
+    if not story_told and stories:
+        faults.append({"story": "a story part where no story was told (keel-cloud 292 FR-2)", "kinds": got})
+    if kinds is not None and got != list(kinds):
+        faults.append({"kinds": got, "want": list(kinds)})
+    for n, p in enumerate(follow_up_parts(t), 1):
+        answers = [a for a in p.get("answers") or [] if isinstance(a, dict)]
+        if not p.get("dimension"):
+            faults.append({f"follow_up {n}": "no dimension"})
+        if not p.get("question"):
+            faults.append({f"follow_up {n}": "question null", "dimension": p.get("dimension")})
+        if len(answers) != 1 or not _words(answers[0].get("text")):
+            faults.append({f"follow_up {n}": "not one recording with words", "answers": answers})
+    return faults
+
+
+def answers_block_faults(detail: dict | None, timeline: dict | None = None, *, dimensions: Iterable[str] | None = None,
+                         apart: bool | None = None) -> list:
+    """Spec 176 FR-2 (keel-cloud 292 FR-3, contract 103): `InvitationDetail.interview.followUps` -- present on an
+    answered interview (`[]` where none), every row `{dimension, question, text, apart}` with words; the rows in the
+    walked order, one per `follow_up` part of the timeline (where handed), each row's `text` the part's last recording's
+    words and its `question` the part's; the dimensions `dimensions` where given; `apart` as given where given."""
+    faults = []
+    interview = (detail or {}).get("interview") or {}
+    if not interview:
+        return [{"interview": "none served (not answered)"}]
+    rows = interview.get("followUps")
+    if not isinstance(rows, list):
+        return [{"followUps": "absent or not a list (required since contract 103)", "served": rows}]
+    for n, r in enumerate(rows):
+        if not isinstance(r, dict) or any(k not in r for k in FOLLOW_UP_ROW_KEYS):
+            faults.append({f"row {n}": "not {dimension, question, text, apart}", "served": r})
+            continue
+        if not isinstance(r.get("dimension"), str) or not _words(r.get("text")) \
+                or not isinstance(r.get("apart"), bool) or not (r.get("question") is None
+                                                                or isinstance(r.get("question"), str)):
+            faults.append({f"row {n}": "a field out of shape", "served": r})
+    if faults:
+        return faults
+    got = [r["dimension"] for r in rows]
+    if dimensions is not None and got != list(dimensions):
+        faults.append({"dimensions": got, "want": list(dimensions)})
+    if apart is not None and any(r["apart"] is not apart for r in rows):
+        faults.append({"apart": [r["apart"] for r in rows], "want": apart})
+    if timeline is not None:
+        parts = follow_up_parts(timeline)
+        if [p.get("dimension") for p in parts] != got:
+            faults.append({"the timeline's follow_up parts": [p.get("dimension") for p in parts], "rows": got})
+        for r, p in zip(rows, parts):
+            if _words(part_text(p)) != _words(r["text"]):
+                faults.append({r["dimension"]: "the row's words are not the part's", "row": r["text"],
+                               "part": part_text(p)})
+            if r.get("question") is not None and p.get("question") is not None \
+                    and _bare(r["question"]) != _bare(p["question"]):
+                faults.append({r["dimension"]: "the row's question is not the part's", "row": r["question"],
+                               "part": p.get("question")})
+    return faults
+
+
+def cap_faults(owed: Iterable[str], rows: list[dict], parts: list[dict], *, insight: dict | None = None) -> list:
+    """Spec 176 FR-3 (keel-cloud 292's walk 2; 270 FR-2, `InterviewService.MAX_FOLLOW_UPS` = 2): of the rungs a person
+    is owed in the walk's order, the first two are asked -- two rows and two `follow_up` parts on those rungs -- and
+    every owed rung past the cap is neither a row nor a part (stored `notSent`: `skipped` true, no `how`), which the
+    Insights card of that rung counts `capped` (`insight`, where handed: `capped` >= 1)."""
+    owed = list(owed)
+    faults = []
+    asked, rest = owed[:MAX_FOLLOW_UPS], owed[MAX_FOLLOW_UPS:]
+    if [r.get("dimension") for r in rows] != asked:
+        faults.append({"rows": [r.get("dimension") for r in rows], "want": asked})
+    if [p.get("dimension") for p in parts] != asked:
+        faults.append({"parts": [p.get("dimension") for p in parts], "want": asked})
+    for rung in rest:
+        if any(r.get("dimension") == rung for r in rows) or any(p.get("dimension") == rung for p in parts):
+            faults.append({rung: "past the cap and still a row or a part"})
+        if insight is not None and not int(insight.get("capped") or 0):
+            faults.append({rung: "past the cap and the Insights card counts no `capped`", "insight": insight})
+    return faults
+
+
+def insights_quotes_faults(standings: dict, details: Iterable[dict]) -> list:
+    """Spec 176 FR-2: the Insights cards read the answers block -- every quote on a PROBLEM rung's card is one of the
+    people's `interview.followUps[].text` on that rung (`details`: each person's `InvitationDetail`)."""
+    said: dict[str, set[str]] = {}
+    for d in details or []:
+        for r in follow_ups_of(d):
+            said.setdefault(str(r.get("dimension")), set()).add(_words(r.get("text")))
+    faults = []
+    for i in (standings or {}).get("insights") or []:
+        key = str(i.get("dimension"))
+        if not key.startswith("problem."):
+            continue
+        for q in i.get("quotes") or []:
+            words = _words(q.get("text") or q.get("quote") or q.get("words"))
+            if words and words not in said.get(key, set()):
+                faults.append({key: "a quote that is no person's follow-up text", "quote": words})
     return faults
 
 

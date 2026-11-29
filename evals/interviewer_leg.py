@@ -1513,7 +1513,7 @@ def _transcribed(response) -> dict:
     except Exception:  # noqa: BLE001 - a body that is not JSON
         got = {}
     return {"itemId": body.get("itemId"), "maxSeconds": body.get("maxSeconds"), "status": response.status,
-            "text": got.get("text"), "url": response.url.split("?")[0],
+            "text": got.get("text"), "url": response.url.split("?")[0], "window": body.get("window"),
             # spec 174 FR-4 (keel-cloud 287 judgement call 4): the dry run's story window serves no follow-up
             "storyFollowUps": got.get("storyFollowUps") if isinstance(got, dict) else None}
 
@@ -1771,7 +1771,12 @@ def _dry_run_transcribe(j, wire: _Wire, record: dict, interview: dict) -> None:
     the cap absent or 60), the follow-up twin's `itemId` the follow-up (120), any other served item the mic test; an id
     no role serves and a link's own gate id refused 422 ITEM_NOT_ON_FORM, `maxSeconds` 90 422 SHAPE_MISMATCH, all
     before the transcriber; nothing stored (no invitation, response, pilot or ledger row). The stack's fake transcriber
-    serves the route as it serves the link's: it hears the words the recording carries."""
+    serves the route as it serves the link's: it hears the words the recording carries.
+
+    Spec 176 FR-1 (keel-cloud 292 FR-1, contract 103): the window is said, never guessed -- `window: story` on the
+    story (the gate's id), `window: follow_up` on the twin's id; a plain recording (no window) is the mic test on the
+    gate's id (`story_plain`: written down, nothing kept) and ITEM_NOT_ON_FORM on the twin's (it names no item,
+    `follow_up_plain`); a word that is none of the three is 422 SHAPE_MISMATCH before the transcriber (`wrong_word`)."""
     _, tried = wire("GET", f"/interviewer/try/{_role_ids(j)[vs.LINK_PRIMARY]}")
     gate_id = (tried.get("gate") or {}).get("itemId")
     follow_id = ((((record.get("dry_run") or {}).get("follow_up") or {}).get("body")) or {}).get("itemId")
@@ -1780,22 +1785,29 @@ def _dry_run_transcribe(j, wire: _Wire, record: dict, interview: dict) -> None:
     language = j.entry.market["language"]
     story, line = DRY_RUN_STORY, "Mostly the chasing, every week."
 
-    def post(item: str | None, words: str, seconds: int | None = None) -> dict:
+    def post(item: str | None, words: str, seconds: int | None = None, window: str | None = None) -> dict:
         body = {"itemId": item, "audio": _said_audio(words), "mimeType": "audio/webm", "language": language}
         if seconds is not None:
             body["maxSeconds"] = seconds
+        if window is not None:
+            body["window"] = window                        # spec 176 FR-1 (keel-cloud 292): the window said
         status, got = j.call("POST", j.project("/interviewer/transcribe"), body, ok=(200, 409, 422))
-        return {"itemId": item, "maxSeconds": seconds, "status": status, **(got if isinstance(got, dict) else {})}
+        return {"itemId": item, "maxSeconds": seconds, "window": window, "status": status,
+                **(got if isinstance(got, dict) else {})}
 
     with j.recorder.step("interviewer (keel-cloud 144 FR-1, contract 42): Try it yourself writes down through its own "
                          "transcribe route -- the story on the dry run's gate id, the follow-up on the twin's id (120), "
                          "an item as the mic test; an id no role serves and a link's gate 422 ITEM_NOT_ON_FORM, 90 s "
                          "422 SHAPE_MISMATCH; nothing stored", party="founder", kind="assert") as h:
         before = _counts(j, wire, record)
-        out = {"story": post(gate_id, story), "story_60": post(gate_id, story, 60),
-               "follow_up": post(follow_id, line, 120), "item": post(item_id, "hello"),
+        out = {"story": post(gate_id, story, window=fake.WINDOW_STORY),
+               "story_60": post(gate_id, story, 60, window=fake.WINDOW_STORY),
+               "follow_up": post(follow_id, line, 120, window=fake.WINDOW_FOLLOW_UP), "item": post(item_id, "hello"),
                "unknown": post(str(uuid.uuid4()), story), "link_gate": post(link_gate, story),
-               "over": post(gate_id, story, 90)}
+               "over": post(gate_id, story, 90, window=fake.WINDOW_STORY),
+               # spec 176 FR-1 (keel-cloud 292): the twin's id with no window names no item; a wrong word is refused
+               "follow_up_plain": post(follow_id, line, 120), "wrong_word": post(gate_id, story, 120, window="mic_test"),
+               "story_plain": post(gate_id, story)}
         after = _counts(j, wire, record)
         out.update({"before": before, "after": after, "ids": {"gate": gate_id, "follow_up": follow_id,
                                                                "item": item_id, "link_gate": link_gate}})
@@ -1804,12 +1816,17 @@ def _dry_run_transcribe(j, wire: _Wire, record: dict, interview: dict) -> None:
                          "follow_up": {"status": 200, "text": line}, "item": {"status": 200, "text": "hello"},
                          "unknown": {"status": 422, "code": "ITEM_NOT_ON_FORM"},
                          "link_gate": {"status": 422, "code": "ITEM_NOT_ON_FORM"},
-                         "over": {"status": 422, "code": "SHAPE_MISMATCH"}, "before == after": True}, out)
+                         "over": {"status": 422, "code": "SHAPE_MISMATCH"},
+                         "follow_up_plain": {"status": 422, "code": "ITEM_NOT_ON_FORM"},
+                         "wrong_word": {"status": 422, "code": "SHAPE_MISMATCH"},
+                         "story_plain": {"status": 200, "text": story}, "before == after": True}, out)
         assert gate_id and follow_id and item_id and link_gate and link_gate != gate_id, out["ids"]
-        for key, words in (("story", story), ("story_60", story), ("follow_up", line), ("item", "hello")):
+        for key, words in (("story", story), ("story_60", story), ("follow_up", line), ("item", "hello"),
+                           ("story_plain", story)):
             assert out[key]["status"] == 200 and _norm_words(out[key].get("text")) == _norm_words(words), (key, out[key])
         for key, code in (("unknown", "ITEM_NOT_ON_FORM"), ("link_gate", "ITEM_NOT_ON_FORM"),
-                          ("over", "SHAPE_MISMATCH")):
+                          ("over", "SHAPE_MISMATCH"), ("follow_up_plain", "ITEM_NOT_ON_FORM"),
+                          ("wrong_word", "SHAPE_MISMATCH")):
             assert out[key]["status"] == 422 and out[key].get("code") == code, (key, out[key])
         assert before == after, (before, after)
 
@@ -3927,9 +3944,11 @@ def _recorded_follow_up(j, token: str, interview: dict, person, body: dict) -> d
                                                                    "asked": [owed["dimension"]]})
 
     def transcribe(seconds: int) -> dict:
+        # spec 176 FR-1 (keel-cloud 292): the rung's why names its window
         got = _participant(j, "POST", token, "/interview/transcribe", {
             "itemId": asked.get("itemId"), "audio": base64.b64encode(SOUNDED_WEBM).decode("ascii"),
-            "mimeType": "audio/webm", "language": j.entry.market["language"], "maxSeconds": seconds})
+            "mimeType": "audio/webm", "language": j.entry.market["language"], "maxSeconds": seconds,
+            "window": fake.WINDOW_FOLLOW_UP})
         return {"status": got.status_code, **_json_of(got)}
 
     over, heard = transcribe(90), transcribe(120)

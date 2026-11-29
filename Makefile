@@ -51,6 +51,14 @@ remote: venv
 e2e-157: venv
 	KEEL_EVAL_PROFILE=$(if $(PROFILE),$(PROFILE),eval) $(PY) -m pytest evals/e2e_157_three_views.py -q -s -p no:cacheprovider
 
+# make e2e-176 (spec 176 FR-3): the No-sayer walked -- a problem study of the payroll entry told on the wire and locked,
+# then the two walks of keel-cloud 292 / keel-web 291 (a No at the gate and None of these; a Yes, the story, Now and then
+# and two other rows) on the orb: the window said on the wire, the detail's followUps, the timeline, the kept list, the
+# cloud's log, the founder's popup (the chips, the rows, the mark). Nothing paid. Writes runs/176/<cloud sha>-<web sha>/
+# report.md (MAX_FOLLOW_UPS named) and the bundle beside it. `make up` first (or it boots one).
+e2e-176: venv
+	KEEL_EVAL_PROFILE=$(if $(PROFILE),$(PROFILE),eval) $(PY) -m pytest evals/e2e_176_no_sayer.py -q -s -p no:cacheprovider
+
 # make sample (spec 060; keel-cloud `canon/designs/landing-page-design.md` §18.11) runs S-006 on the local stack with
 # the export on: the finished 05-paidly project at its twenty answers -- overview, plan, standings, roles, people,
 # readings and every batch, invitations and every link, names kept (spec 061), emails, the founder and tokens

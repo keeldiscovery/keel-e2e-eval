@@ -1257,7 +1257,9 @@ class Player:
 
     def transcripts(self) -> list[dict]:
         """Spec 174 FR-2: every `transcribe` the page sent, read now -- the item, `maxSeconds`, the status, the words
-        written down and, where the reply carries them, the story's follow-ups (`storyFollowUps`; absent: None)."""
+        written down and, where the reply carries them, the story's follow-ups (`storyFollowUps`; absent: None).
+        Spec 176 FR-1 (keel-cloud 292, keel-web 291): the `window` the body named (`story` / `story_follow_up` /
+        `follow_up`; None on a plain recording -- the mic test, the pilot ask, the screener, the check)."""
         out = []
         for r in self._transcribes:
             try:
@@ -1271,7 +1273,7 @@ class Player:
             got = got if isinstance(got, dict) else {}
             out.append({"itemId": body.get("itemId"), "maxSeconds": body.get("maxSeconds"), "status": r.status,
                         "text": got.get("text"), "storyFollowUps": got.get("storyFollowUps"),
-                        "url": r.url.split("?")[0]})
+                        "window": body.get("window"), "url": r.url.split("?")[0]})
         return out
 
     def served_follow_ups(self, story_item: str | None = None) -> list[dict]:

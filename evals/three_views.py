@@ -47,9 +47,11 @@ from typing import Any, Callable
 
 from evals import corpus_scenario as cs
 from evals import scope_journey as sj
+from harness import interviewer_fake as fake
 from harness import interviewer_screens as ivs
 from harness import interviews_screens as iv_screens
 from harness import story_screens as ss
+from harness import three_surfaces as ts
 from harness import vectors_screens as vs_screens
 from harness import vectors_script as vs
 from harness.browser import Landing, MarketStep, ScopeChoose
@@ -138,7 +140,7 @@ class Run:
     """What every leg shares: the stack, the founder's browser context (the speech seam installed), the recorder, the
     cloud's fixtures, the runtime's current script, and the projects the legs made."""
 
-    def __init__(self, stack, browser, recorder, run_dir: Path):
+    def __init__(self, stack, browser, recorder, run_dir: Path, *, legs: tuple | None = None):
         self.stack = stack
         self.browser = browser
         self.recorder = recorder
@@ -147,7 +149,8 @@ class Run:
         self.cloud = stack.cloud_base_url
         self.remote = bool(getattr(stack, "is_remote", False))
         self.legs: dict[str, Leg] = {}
-        for leg_id, title in FOUNDER_LEGS + STRANGER_LEGS:
+        # spec 176: a run of its own legs (`NO_SAYER_LEGS`); the 157 chain's by default
+        for leg_id, title in (FOUNDER_LEGS + STRANGER_LEGS if legs is None else legs):
             self.legs[leg_id] = Leg(leg_id, title)
         self.projects: dict[str, str] = {}
         self.names: dict[str, str] = {}
@@ -329,7 +332,11 @@ CONTRACT_161 = 87
 #: Spec 175 FR-5 (keel-cloud 288): the walk is written to contract 99 (the six beats, the links' lines, buyer-payer and
 #: purchase-steps); 172 / 174 had left it at 90.
 CONTRACT_175 = 99
-CONTRACT = CONTRACT_175
+#: Spec 176 FR-3 (keel-cloud 292): the walk is written to contract **103** -- the window said, `followUps` on the
+#: detail, the timeline's story part only where a story was told. keel-cloud 293 (contract 104, the follow-ups' lines)
+#: is spec 177's mirror; the walks read the served words and pin no line.
+CONTRACT_176 = 103
+CONTRACT = CONTRACT_176
 
 
 def contract_version(keel_cloud) -> int | None:
@@ -1516,6 +1523,8 @@ def press_lock(run: Run) -> tuple[int, Any]:
     button = run.page.get_by_test_id("lock-and-record").first
     button.wait_for(state="visible", timeout=30_000)
     run.page.wait_for_function("(b) => !b.disabled", arg=button.element_handle(), timeout=30_000)
+    # spec 176: the guide's welcome (keel-web 080's scrim) over a ready page reached straight from the wire is skipped
+    ss.pass_the_welcome(run.page, wait_ms=1500)
     with run.page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/lock"),
                                   timeout=30_000) as locked:
         button.click()
@@ -1908,3 +1917,404 @@ def lock_once(run: Run, leg: Leg, j: cs.Journey, project_id: str) -> None:
     finally:
         ledger.restore_own_door(run.stack, acct, f"{project_id[:8]}-restore-{run.stamp}", spec=STAND_IN_SPEC)
     retry_questions(run, leg, project_id)
+
+
+# ------------------------------------------------------------------------------------------------ spec 176 (FR-3)
+
+#: Spec 176 FR-3 (keel-cloud 292's two walks, keel-web 291's selectors): the No-sayer walked, as one leg of its own
+#: (`make e2e-176`, `evals/e2e_176_no_sayer.py`), on a problem study of the payroll entry (keel-cloud's own
+#: `fake-readings.json`: the prototype's payroll room, told on the wire) -- never the 157 chain's.
+NO_SAYER_LEGS = (("FR-3 176", "the No-sayer walked: (1) a No at the gate and *None of these* on Importance, (2) a Yes, "
+                              "the story, *Now and then* on Frequency and two other rows on Importance -- the window on "
+                              "the wire, the timeline, the answers block, the founder's popup (the chips, the rows, the "
+                              "mark), the cap of two"),)
+#: keel-cloud 292's walk 2 (`InterviewService.MAX_FOLLOW_UPS`, keel-cloud 270 FR-2): at most two whys an interview --
+#: named in the report for the founder's decision.
+MAX_FOLLOW_UPS = ts.MAX_FOLLOW_UPS
+#: The two people of FR-3, as `three_views_strangers.link_walk` plans them (the roster's shape, spec 161): the No-sayer
+#: (a No at the gate, *None of these* on Importance -- owed Prevalence's why on the spot and Importance's at the end) and
+#: the yes-sayer against on Frequency and Importance (a Yes, the story, *Now and then*, two rows neither the own row --
+#: owed Frequency's why after its answer and Importance's at the end). A PROBLEM study has three rungs (Prevalence,
+#: Frequency, Importance), so a person is owed at most two after the gate: nothing is past the cap here (judgement call).
+NO_SAYER = {"who": "the No-sayer (No, None of these)", "gate": False, "frequency": None, "own": False,
+            "none_of_these": True, "owed": [ts.PREVALENCE, ts.IMPORTANCE], "story_told": False}
+YES_SAYER = {"who": "the yes-sayer against on Frequency and Importance (Yes, the story, Now and then, two other rows)",
+             "gate": True, "frequency": "now_and_then", "own": False, "two_picks": True,
+             "owed": [ts.FREQUENCY, ts.IMPORTANCE], "story_told": True,
+             "story": "Last run the hours from the two systems did not agree and I went line by line until they did."}
+#: keel-web 291's selectors (its tasks.md, *What the eval walker must follow*), read on the founder's popup.
+POPUP = "[data-testid=answers-popup]"
+POPUP_TAB_ANSWERS = "popup-tab-answers"
+ANSWERS_PANEL = "answers-panel"
+ANSWER_GATE = "answer-gate"
+ANSWER_ITEM = "answer-item"
+ANSWER_FOLLOW_UP = "answer-follow-up"
+PLAY_MARK = "play-mark"
+PLAYER_CHIPS = "[data-testid=player-chips] button"
+AUDIO_INTERVIEW = "audio-interview"
+ROW_OPEN = "row-open"
+#: keel-web 291 FR-2's two kickers (`translate.ts`), founder-facing.
+FOLLOW_UP_ASKED = "Keel asked"
+FOLLOW_UP_SAID = "They said"
+#: keel-web 273's story row heading, drawn on no No-sayer.
+STORY_ROW_HEADING = "That time, in their words"
+#: The audio tab's story chip (keel-web's `partWord` on a `story` part), drawn on no No-sayer.
+STORY_CHIP = "Their story"
+#: The log line keel-cloud 292 writes per transcribe (`InterviewService.transcript`): the item word, never the words.
+TRANSCRIBE_LINE = fake.TRANSCRIBE_LOG
+
+
+def problem_project_on_the_wire(run: Run, leg: Leg) -> str:
+    """A problem study of the payroll entry, locked: a new PROBLEM project (the landing's New project and the market's
+    Start), the founder's six beats told on the wire (`StoryWire`, keel-cloud's fake readings), the boxes' yes, the
+    build, the window stored, the calibration answered at the yes, the plan complete, the lock once (Keel's door stood
+    in around it, the PROJECT charge) and the questions on the own door. The project id, kept as `176-problem`."""
+    from evals import three_views_strangers as tvs    # noqa: PLC0415,F401 - the strangers' helpers share this run
+    name = f"176 payroll problem {run.stamp}"
+    run.new_project(name, "PROBLEM")
+    pid = MarketStep(run.page, run.recorder, run.web).start(welcome="hold")
+    run.projects["176-problem"] = pid
+    run.names["176-problem"] = name
+    run.page.goto("about:blank")                  # the page's own conversation sends nothing while the wire tells it
+    wire = ss.StoryWire(run.call, pid)
+    told = list(ss.said_turns(run.readings))
+    seen = wire.tell(told, moment=ss.moment_answer(run.readings))
+    run.beats.append({"label": "176 payroll problem (on the wire)", "project": pid, "beats": [
+        {"turn": b["turn"], "asked": b["asked"], "put": b.get("way") or b["put"], "readback": {}, "orb": [],
+         "next": b.get("next")} for b in seen]})
+    confirmed = wire.confirm()
+    leg.check(run, "the payroll story told on the wire in the fake readings' beats, the boxes' yes taken (story/confirm "
+                   "200; `calibrating` / `calibrated` / `defined`)", confirmed["status"] == 200
+              and (confirmed.get("body") or {}).get("status") in YES_STATUSES, screen="the board (the yes)",
+              view="wire", detail={"status": confirmed["status"], "beats": [b["turn"] for b in seen]})
+    built = wire.built()
+    leg.check(run, "the build reaches ready", (built.get("build") or {}).get("state") == "ready",
+              screen="the build", view="wire", detail={k: (built.get("build") or {}).get(k) for k in ("state", "checked")})
+    window_then_ready(run, leg, pid, "the payroll problem", wire=True)
+    j = run.journey("176", "PROBLEM", pid)
+    cs.plan_complete(j)
+    run.page.goto(f"{run.web}/p/{pid}/define/ready/interviewer", wait_until="load")
+    ss.pass_the_welcome(run.page)                 # keel-web 080's welcome over the project's first screen
+    lock_once(run, leg, j, pid)
+    ready = (run.get(f"/v2/projects/{pid}/overview") or {}).get("questionsState")
+    leg.check(run, "locked and the questions READY", ready == "READY", screen="GET overview", view="wire",
+              detail={"questionsState": ready})
+    return pid
+
+
+def transcribe_lines(run: Run, since: int) -> list[dict]:
+    """The cloud's `transcribe item=... heard=... ms=...` lines from byte `since` of the stack's log (local only)."""
+    from stack import cloud_log    # noqa: PLC0415
+    path = cloud_log.path_of(run.stack)
+    if path is None or not path.is_file():
+        return []
+    out = []
+    with path.open("rb") as f:
+        f.seek(since)
+        for raw in f:
+            text = raw.decode("utf-8", errors="replace").rstrip("\n")
+            if TRANSCRIBE_LINE in text:
+                tail = text[text.index(TRANSCRIBE_LINE):]
+                out.append({"line": tail, **cloud_log.fields_of(tail)})
+    return out
+
+
+def kept_list(run: Run, invitation: str) -> list[dict] | None:
+    """keel-cloud 280's `interviews/{invitationId}/kept.json` under the stack's clip store (`KEEL_CLIPS_DIR`,
+    `runs/.stack/clips-<profile>`); None where it is not on disk (the remote profile, or nothing kept)."""
+    from stack.config import REPO_ROOT    # noqa: PLC0415
+    profile = getattr(run.stack, "profile", "eval")
+    path = REPO_ROOT / "runs" / ".stack" / f"clips-{profile}" / "interviews" / str(invitation) / "kept.json"
+    if not path.is_file():
+        return None
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 - named by the caller as unread
+        return None
+    rows = raw.get("kept") or raw.get("answers") or raw.get("entries") or raw if isinstance(raw, dict) else raw
+    return [r for r in rows if isinstance(r, dict)] if isinstance(rows, list) else []
+
+
+def _collapsed(text: str | None) -> str:
+    return " ".join(str(text or "").split())
+
+
+def founder_popup(run: Run, project_id: str, invitation: str, *, shot: str) -> dict:
+    """keel-web 291 on the founder's Sent page: the person's row's *What they said* (`row-open`) -> the popup -- the
+    tab it opens on, the audio tab's chips (`player-chips`), the kept answers the player fetched (`/audio/{item}/{n}`),
+    then Answers: every `answer-follow-up` row (`data-dimension`, `data-n`, its words, its mark), the gate row's next
+    sibling, the Importance block's follow-ups, whether the story row is drawn, the marks' count; then the first
+    follow-up row's mark pressed -- the tab after it and the player's `src`. Read, never judged (the leg judges)."""
+    page = run.page
+    out: dict = {"invitation": invitation, "audio_asked": []}
+    page.on("request", lambda r: out["audio_asked"].append(r.url.split("/audio/")[1].split("?")[0])
+            if r.method == "GET" and f"/invitations/{invitation}/audio/" in r.url else None)
+    open_sent(run, project_id)
+    row = page.locator(f"tr[data-invitation='{invitation}']").first
+    row.wait_for(state="visible", timeout=30_000)
+    row.get_by_test_id(ROW_OPEN).first.click()
+    popup = page.locator(POPUP).first
+    popup.wait_for(state="visible", timeout=20_000)
+    page.wait_for_function("(s) => !!document.querySelector(s)?.getAttribute('data-tab')", arg=POPUP, timeout=20_000)
+    out["title"] = _collapsed(popup.get_by_test_id("answers-title").first.text_content())
+    out["opened_on"] = popup.get_attribute("data-tab")
+    chips = popup.locator(PLAYER_CHIPS)
+    try:
+        chips.first.wait_for(state="visible", timeout=20_000)
+    except Exception:  # noqa: BLE001 - read as none below
+        pass
+    page.wait_for_timeout(1500)                   # the kept answers fetched as the player mounts
+    out["chips"] = [_collapsed(t) for t in chips.all_text_contents()]
+    out["hear"] = _collapsed(popup.get_by_test_id("hear-the-interview").first.text_content()) \
+        if popup.get_by_test_id("hear-the-interview").count() else None
+    popup.get_by_test_id(POPUP_TAB_ANSWERS).first.click()
+    panel = popup.get_by_test_id(ANSWERS_PANEL).first
+    panel.wait_for(state="visible", timeout=10_000)
+    out["after_tab"] = popup.get_attribute("data-tab")
+    rows = panel.get_by_test_id(ANSWER_FOLLOW_UP)
+    out["rows"] = []
+    for i in range(rows.count()):
+        r = rows.nth(i)
+        out["rows"].append({"dimension": r.get_attribute("data-dimension"), "n": r.get_attribute("data-n"),
+                            "text": _collapsed(r.text_content()), "mark": r.get_by_test_id(PLAY_MARK).count()})
+    nxt = panel.locator(f"[data-testid={ANSWER_GATE}] + [data-testid={ANSWER_FOLLOW_UP}]")
+    out["gate_row"] = _collapsed(panel.get_by_test_id(ANSWER_GATE).first.text_content()) \
+        if panel.get_by_test_id(ANSWER_GATE).count() else None
+    out["after_gate"] = nxt.first.get_attribute("data-dimension") if nxt.count() else None
+    importance = panel.get_by_test_id(ANSWER_ITEM).filter(has_text="Importance")
+    out["importance_rows"] = [importance.get_by_test_id(ANSWER_FOLLOW_UP).nth(i).get_attribute("data-dimension")
+                              for i in range(importance.get_by_test_id(ANSWER_FOLLOW_UP).count())] \
+        if importance.count() else []
+    frequency = panel.get_by_test_id(ANSWER_ITEM).filter(has_text="Frequency")
+    out["frequency_rows"] = [frequency.get_by_test_id(ANSWER_FOLLOW_UP).nth(i).get_attribute("data-dimension")
+                             for i in range(frequency.get_by_test_id(ANSWER_FOLLOW_UP).count())] \
+        if frequency.count() else []
+    out["items"] = [_collapsed(panel.get_by_test_id(ANSWER_ITEM).nth(i).text_content())[:120]
+                    for i in range(panel.get_by_test_id(ANSWER_ITEM).count())]
+    out["story_row"] = STORY_ROW_HEADING in _collapsed(panel.text_content())
+    out["marks"] = panel.get_by_test_id(PLAY_MARK).count()
+    ss._BrowserStep(run.recorder, page, "founder").screenshot(f"{shot}-answers")
+    out["pressed"] = None
+    if out["rows"] and out["rows"][0]["mark"]:
+        rows.nth(0).get_by_test_id(PLAY_MARK).first.click()
+        deadline = time.monotonic() + 10
+        src = None
+        while time.monotonic() < deadline:
+            src = popup.get_by_test_id(AUDIO_INTERVIEW).first.get_attribute("src") \
+                if popup.get_by_test_id(AUDIO_INTERVIEW).count() else None
+            if popup.get_attribute("data-tab") == "audio" and src:
+                break
+            page.wait_for_timeout(200)
+        out["pressed"] = {"tab": popup.get_attribute("data-tab"), "src": src}
+        ss._BrowserStep(run.recorder, page, "founder").screenshot(f"{shot}-mark-pressed")
+    try:
+        popup.get_by_role("button", name=re.compile(r"^close$", re.I)).first.click()
+        popup.wait_for(state="detached", timeout=10_000)
+    except Exception:  # noqa: BLE001 - the popup left open is not the read's fault
+        page.keyboard.press("Escape")
+    return out
+
+
+def one_person_walked(run: Run, leg: Leg, project_id: str, person: dict, link: dict, *, own: str | None,
+                      tasks: list[str], n: int) -> dict:
+    """One of FR-3's two walks: the link walked on the orb as the plan says; then the wire (the response, the
+    detail's `followUps`, the timeline, the kept list, the audio route, the cloud's log) and the founder's popup."""
+    from evals import three_views_strangers as tvs    # noqa: PLC0415
+    from stack import cloud_log    # noqa: PLC0415
+    who = person["who"]
+    invitation = link.get("invitationId")
+    plan = dict(person, own_label=own, other_tasks=tasks)
+    log_from = cloud_log.offset(run.stack) if not run.remote else 0
+    interview, _ = tvs.read_served(run, link["url"])
+    walked = tvs.walk_link(run, link["url"], interview, shot=f"176-{n}-{'no' if not person['gate'] else 'yes'}",
+                           plan=plan)
+    record: dict = {"who": who, "invitation": invitation, "url": link["url"], "owed": person["owed"],
+                    "windows_said": walked.get("windows_said"),
+                    "rows_walked": [(r.get("key") or ("why" if r.get("follow_up") else r.get("where")),
+                                     r.get("said"), r.get("said2")) for r in walked["rows"] if r.get("screen") == "question"]}
+    sent = tvs.first_response(walked)
+    body = sent.get("sent") or {}
+    whys = [r["follow_up"] for r in walked["rows"] if r.get("follow_up")]
+    # the rungs asked, as the page sent them (the route's rung, never read off the line's words -- keel-cloud 293 fills
+    # the line per person); the screen's whys read by their rung's phrase beside them
+    asked = [f.get("dimension") for f in body.get("followUps") or []]
+    record["asked"] = asked
+    record["screen_whys"] = [(w.get("dimension"), w.get("text")) for w in whys]
+    leg.check(run, f"{who}: every follow-up asked on the orb in the walk's order ({', '.join(asked) or 'none'}), "
+                   f"owed {', '.join(person['owed'])}, each answered in words; the response taken (201) with those "
+                   "follow-ups", asked == person["owed"][:MAX_FOLLOW_UPS] and sent.get("status") == 201
+              and len(whys) == len(asked) and [w.get("dimension") for w in whys] == asked,
+              screen="the four questions (the orb)", view="orb",
+              detail={"whys": whys, "status": sent.get("status"), "sent": {k: body.get(k) for k in ("recency", "story")},
+                      "followUps": body.get("followUps"), "rows": record["rows_walked"]}, stop=False)
+    if not person["gate"]:
+        leg.check(run, f"{who}: the response is the gate's No (`recency: false`), no story, the Importance answer "
+                       "alone (*None of these*: no option id)", body.get("recency") is False and "story" not in body
+                  and len(body.get("answers") or []) == 1 and not (body.get("answers") or [{}])[0].get("optionIds"),
+                  screen="POST interview/response", view="orb (wire)", detail=body, stop=False)
+    else:
+        picks = next((a for a in body.get("answers") or [] if len(a.get("optionIds") or []) == 2), None)
+        leg.check(run, f"{who}: the response is the gate's Yes with the story, *Now and then* and two Importance picks",
+                  body.get("recency") is True and bool(body.get("story")) and picks is not None,
+                  screen="POST interview/response", view="orb (wire)", detail=body, stop=False)
+    # FR-1: the window on the wire
+    v = tvs.window_checks(run, leg, walked, interview, view="orb")
+    record["window_faults"] = v["faults"]
+    record["transcribes"] = v["transcribes"]
+    # the cloud's log: the mic test against the gate's item, `item=story` only where a story was told
+    lines = transcribe_lines(run, log_from) if not run.remote else []
+    record["log_items"] = [l.get("item") for l in lines]
+    faults = fake.transcribe_log_faults(lines, story_told=person["story_told"], mic_item=ts.PREVALENCE)
+    leg.check(run, f"{who}: the cloud's log writes the mic test down against the gate's item (`item="
+                   f"{ts.PREVALENCE}`) and says `item=story` {'once at least' if person['story_told'] else 'never'} "
+                   f"-- {record['log_items']}", not faults, screen="the stack's log (transcribe item=)",
+              view="wire", detail={"faults": faults, "lines": [l.get("line") for l in lines]}, stop=False)
+    # FR-2: the detail's answers block and the timeline
+    detail = run.get(f"/v2/projects/{project_id}/invitations/{invitation}") or {}
+    timeline = run.get(f"/v2/projects/{project_id}/invitations/{invitation}/timeline") or {}
+    (run.run_dir / f"176-{n}-detail.json").write_text(json.dumps(detail, indent=1, default=str), encoding="utf-8")
+    (run.run_dir / f"176-{n}-timeline.json").write_text(json.dumps(timeline, indent=1, default=str), encoding="utf-8")
+    kinds = ts.NO_SAYER_PARTS if not person["gate"] else None
+    faults = ts.timeline_faults(timeline, story_told=person["story_told"], kinds=kinds)
+    parts = ts.follow_up_parts(timeline)
+    record["parts"] = [{k: p.get(k) for k in ("kind", "itemId", "dimension", "question", "clipId")}
+                       | {"text": ts.part_text(p)} for p in timeline.get("parts") or []]
+    leg.check(run, f"{who}: the timeline's parts {[p.get('kind') for p in timeline.get('parts') or []]} -- "
+                   + ("exactly gate, follow_up, question, follow_up: no story part (keel-cloud 292 FR-2)"
+                      if not person["gate"] else "the story part present with its recording and the words")
+                   + "; each follow_up part with its dimension, its question and one recording with words",
+              not faults and [p.get("dimension") for p in parts] == asked, screen="GET invitations/{id}/timeline",
+              view="founder (wire)", detail={"faults": faults, "parts": record["parts"]}, stop=False)
+    faults = ts.answers_block_faults(detail, timeline, dimensions=asked, apart=False)
+    record["follow_ups"] = ts.follow_ups_of(detail)
+    leg.check(run, f"{who}: `InvitationDetail.interview.followUps` lists the same follow-ups in that order, each "
+                   "{dimension, question, text, apart} with `text` the timeline's answer text and `apart` false "
+                   "(keel-cloud 292 FR-3, contract 103)", not faults, screen="GET invitations/{id}",
+              view="founder (wire)", detail={"faults": faults, "followUps": record["follow_ups"]}, stop=False)
+    items = [i.get("dimension") for i in (detail.get("interview") or {}).get("items") or []]
+    record["items"] = items
+    if not person["gate"]:
+        leg.check(run, f"{who}: `interview.items` is the Importance row alone", items == [ts.IMPORTANCE],
+                  screen="GET invitations/{id}", view="founder (wire)", detail=items, stop=False)
+    # the cap of two (keel-cloud 292's walk 2): the first two owed asked, every owed rung past them neither a row nor a
+    # part -- stored `notSent`, which the Insights card counts `capped`
+    faults = ts.cap_faults(person["owed"], record["follow_ups"], parts)
+    record["past_the_cap"] = person["owed"][MAX_FOLLOW_UPS:]
+    leg.check(run, f"{who}: the cap -- MAX_FOLLOW_UPS = {MAX_FOLLOW_UPS}: the first {min(len(person['owed']), MAX_FOLLOW_UPS)} "
+                   f"owed asked ({', '.join(person['owed'][:MAX_FOLLOW_UPS])}), "
+                   + (f"the rest ({', '.join(record['past_the_cap'])}) stored notSent: neither a row nor a part"
+                      if record["past_the_cap"] else "none owed past it on a three-rung study"),
+              not faults, screen="GET invitations/{id} + timeline", view="founder (wire)",
+              detail={"faults": faults, "owed": person["owed"]}, stop=False)
+    # the kept list and the audio route: no `story/*` on the No-sayer
+    status, _ = run.call("GET", f"/v2/projects/{project_id}/invitations/{invitation}/audio/story/1")
+    kept = kept_list(run, invitation) if not run.remote else None
+    record["kept"] = [f"{k.get('item')}/{k.get('n')}" for k in kept or []] if kept is not None else None
+    record["audio_story_1"] = status
+    if not person["gate"]:
+        leg.check(run, f"{who}: nothing kept under `story/*` -- the kept list ({record['kept']}) holds none and "
+                       f"`audio/story/1` is 404 ({status})", status == 404
+                  and (kept is None or not any(k.get("item") == "story" for k in kept)),
+                  screen="interviews/{id}/kept.json, GET .../audio/story/1", view="founder (wire)",
+                  detail={"kept": kept, "audio/story/1": status}, stop=False)
+        if kept is None:
+            leg.notes.append(f"{who}: kept.json not read off the stack's clip store (remote, or not written)")
+    else:
+        leg.check(run, f"{who}: the story kept under `story/1` (`audio/story/1` 200)", status == 200,
+                  screen="GET .../audio/story/1", view="founder (wire)", detail={"audio/story/1": status, "kept": kept},
+                  stop=False)
+    # keel-web 291: the founder's popup
+    popup = founder_popup(run, project_id, invitation, shot=f"176-{n}-popup")
+    record["popup"] = popup
+    want_rows = [f"{FOLLOW_UP_ASKED}{_collapsed(r.get('question'))}{FOLLOW_UP_SAID}{_collapsed(r.get('text'))}"
+                 if r.get("question") else f"{FOLLOW_UP_SAID}{_collapsed(r.get('text'))}" for r in record["follow_ups"]]
+    got_rows = [r["text"] for r in popup["rows"]]
+    leg.check(run, f"{who}: the audio tab's chips carry every follow-up asked, in the walked order, with its question "
+                   f"(the timeline part's) and one recording -- {popup['chips']}; "
+                   + ("no *Their story* chip" if not person["gate"] else "the story chip among them"),
+              popup["opened_on"] == "audio" and len([c for c in popup["chips"] if c.startswith("Follow-up")]) == len(asked)
+              and ((STORY_CHIP not in " ".join(popup["chips"])) if not person["gate"]
+                   else any(c.startswith(STORY_CHIP) for c in popup["chips"]))
+              and all(f"follow_up/{i + 1}" in popup["audio_asked"] for i in range(len(asked))),
+              screen="What they said · Audio", view="founder", detail=popup, stop=False)
+    leg.check(run, f"{who}: the answers tab lists every follow-up under its row -- {len(asked)} `answer-follow-up` rows, "
+                   f"each *{FOLLOW_UP_ASKED}{{question}}{FOLLOW_UP_SAID}{{text}}* with a play mark, "
+                   + ("Prevalence's the gate row's next sibling, Importance's inside its `answer-item` block, no story row"
+                      if not person["gate"] else "Frequency's and Importance's inside their blocks, the story row present"),
+              popup["after_tab"] == "answers" and got_rows == want_rows
+              and [r["dimension"] for r in popup["rows"]] == asked and all(r["mark"] for r in popup["rows"])
+              and ((popup["after_gate"] == ts.PREVALENCE and popup["importance_rows"] == [ts.IMPORTANCE]
+                    and not popup["story_row"]) if not person["gate"]
+                   else (popup["importance_rows"] == [ts.IMPORTANCE] and popup["frequency_rows"] == [ts.FREQUENCY]
+                         and popup["story_row"])),
+              screen="What they said · Answers", view="founder",
+              detail={"rows": popup["rows"], "want": want_rows, "after_gate": popup["after_gate"],
+                      "importance_rows": popup["importance_rows"], "frequency_rows": popup.get("frequency_rows"),
+                      "story_row": popup["story_row"],
+                      "marks": popup["marks"]}, stop=False)
+    first_part = parts[0] if parts else {}
+    pressed = popup.get("pressed") or {}
+    leg.check(run, f"{who}: the first follow-up row's mark moves `data-tab` to `audio` and plays `/v2/clips/{{clipId}}` "
+                   "of the matching part", pressed.get("tab") == "audio" and bool(first_part.get("clipId"))
+              and str(pressed.get("src") or "").endswith(f"/v2/clips/{first_part.get('clipId')}"),
+              screen="What they said · the play mark", view="founder",
+              detail={"pressed": pressed, "part": {k: first_part.get(k) for k in ("kind", "dimension", "clipId")}},
+              stop=False)
+    return record
+
+
+def no_sayer_walked(run: Run, leg: Leg) -> None:
+    """Spec 176 FR-3: the two walks on a problem study of the payroll entry -- the respondent instruction files
+    pinned, the project told on the wire and locked, two TEXT links (the orb), each walked and read on the wire, in
+    the log and on the founder's popup; the report names `MAX_FOLLOW_UPS`."""
+    from evals import three_views_strangers as tvs    # noqa: PLC0415
+    leg.check(run, f"the stack's keel-cloud serves contract {CONTRACT} or past it (`x-keel-contract`; keel-cloud 292)",
+              (run.__dict__.get("contract_read") or 0) >= CONTRACT, screen="canon/openapi-v2.yaml", view="wire",
+              detail={"x-keel-contract": run.__dict__.get("contract_read")}, stop=False)
+    faults = fake.respondent_instruction_faults(Path(run.stack.keel_cloud))
+    leg.check(run, "the respondent instruction files' sha256 unchanged (respondent-questions.md, "
+                   "respondent-review-readback.md, respondent-review.md; keel-cloud 292 FR-6 / 293 FR-7)", not faults,
+              screen="src/main/resources/keel/inference-instructions", view="wire",
+              detail={"faults": faults, "digests": fake.respondent_instruction_digests(Path(run.stack.keel_cloud))},
+              stop=False)
+    project = run.projects.get("176-problem") or problem_project_on_the_wire(run, leg)
+    # the yes-sayer's story read ANCHORED (the scripted runtime), so the answers count; the fake transcriber hears the words
+    run.load_runtime("PROBLEM", extra={"INTERPRET": [ts.ANCHORED] * 12})
+    own, tasks, act = tvs.owner_row_and_tasks(run, project)
+    names = [f"No-sayer {run.stamp}", f"Yes-sayer {run.stamp}"]
+    links = tvs.make_links(run, project, names)
+    leg.check(run, "two TEXT links made on the wire (the orb)", len(links) == 2 and all(l.get("url") for l in links),
+              screen="POST invitations/batch", view="wire", detail=[{k: l.get(k) for k in ("personName", "url")}
+                                                                    for l in links])
+    walks: list[dict] = []
+    run.__dict__["no_sayer_walks"] = walks
+    # the founder's player stands in for the media element (keel-web 291's e2e does the same): nothing plays aloud
+    run.context.add_init_script("HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };")
+    for n, (person, link) in enumerate(zip((NO_SAYER, YES_SAYER), links), 1):
+        walks.append(one_person_walked(run, leg, project, person, link, own=own, tasks=tasks, n=n))
+    # FR-2: the Insights quotes read the answers block -- the scripted runtime groups the whys said
+    said: dict = {}
+    for w in walks:
+        for r in w.get("follow_ups") or []:
+            said.setdefault(r.get("dimension"), []).append(r.get("text"))
+    details = [run.get(f"/v2/projects/{project}/invitations/{w['invitation']}") or {} for w in walks]
+    themes = [{"dimension": d, "outcome": "COMPLETED", "result": {"themes": [{"label": "What they said", "answers": t}]}}
+              for d, t in said.items()]
+    run.load_runtime("PROBLEM", extra={"THEMES": themes, "INTERPRET": [ts.ANCHORED] * 12})
+    deadline = time.monotonic() + 90
+    standings: dict = {}
+    while time.monotonic() < deadline:
+        standings = run.get(f"/v2/projects/{project}/standings") or {}
+        cards = [i for i in standings.get("insights") or [] if i.get("dimension") in said]
+        if cards and all(i.get("state") != "GROUPING" for i in cards) and any(i.get("quotes") for i in cards):
+            break
+        time.sleep(2)
+    (run.run_dir / "176-standings.json").write_text(json.dumps(standings, indent=1, default=str), encoding="utf-8")
+    faults = ts.insights_quotes_faults(standings, details)
+    quotes = {i.get("dimension"): [q.get("text") for q in i.get("quotes") or []] for i in standings.get("insights") or []}
+    leg.check(run, "the Insights quotes are the people's `interview.followUps[].text` on that rung (the three surfaces "
+                   "read the answers block)", not faults and any(quotes.values()), screen="GET standings (insights)",
+              view="founder (wire)", detail={"faults": faults, "quotes": quotes, "said": said}, stop=False)
+    leg.notes.append(f"MAX_FOLLOW_UPS = {MAX_FOLLOW_UPS} (keel-cloud InterviewService.MAX_FOLLOW_UPS; 270 FR-2): at most "
+                     "two whys an interview -- for the founder's decision; a PROBLEM study's three rungs owe a person at "
+                     "most two after the gate, so no rung fell past the cap on these walks")
