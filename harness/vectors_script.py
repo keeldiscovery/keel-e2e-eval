@@ -1503,7 +1503,77 @@ def calibrated_keys(entry, vector: str) -> list[str]:
                            "commercial.commitment"]}[vector]
     if not is_b2b(entry):
         keys = [k for k in keys if k != "commercial.purchase_friction"]
+    if commitment_retired(entry):
+        # spec 175 FR-5 (keel-cloud 288 FR-17): the Commitment step is not walked -- the money study's five, four of
+        # them the founder's (Ability to pay derived); the calibration PUT carries at most five answers
+        keys = [k for k in keys if k != COMMITMENT_KEY]
     return keys
+
+
+def commitment_retired(entry) -> bool:
+    """Spec 175 FR-1 / FR-5: whether the entry is walked on keel-cloud 288's registry (9, Commitment retired) -- true
+    unless the registry it is bound to still carries Commitment (the eval's own slice at 4, a cloud before 288). An
+    entry bound to no registry is walked against the stack's cloud, contract 99 and past."""
+    registry = getattr(entry, "registry", None)
+    if registry is None:
+        return True
+    try:
+        return COMMITMENT_KEY not in set(registry.keys())
+    except Exception:  # noqa: BLE001 - an unknown shape is walked as 288's
+        return True
+
+
+#: keel-cloud 288 FR-15 (`calibration/COMMERCIAL` PUT, contract 99): at most five answers a calibration.
+CALIBRATION_MAX_ANSWERS = 5
+#: Spec 175 FR-5 (keel-cloud 288 FR-15 / FR-16, contract 99): Buyer and payer said by voice -- `PUT
+#: calibration/COMMERCIAL/buyer-payer {expectedRevision, text}` -> `{revision, rows, decidesAlone, roles}` (where the
+#: walk goes through keel-web 284 FR-12's page; until then the script's PUT of the list stays) -- and Purchase friction's
+#: steps Keel proposes, `GET calibration/COMMERCIAL/purchase-steps` -> `{proposedSteps}` (four to six, each at most six
+#: words), read where the walk reaches Purchase friction.
+BUYER_PAYER_PATH = "/calibration/COMMERCIAL/buyer-payer"
+PURCHASE_STEPS_PATH = "/calibration/COMMERCIAL/purchase-steps"
+PURCHASE_STEPS_MIN, PURCHASE_STEPS_MAX, PURCHASE_STEP_MAX_WORDS = 4, 6, 6
+BUYER_PAYER_ROLES_MAX = 2
+
+
+def buyer_payer_body(revision: int, text: str) -> dict:
+    """The body keel-web 284 FR-12 sends for Buyer and payer said by voice."""
+    return {"expectedRevision": int(revision), "text": " ".join(str(text).split())}
+
+
+def buyer_payer_reply_faults(body) -> list[dict]:
+    """Spec 175 FR-5: `PUT .../buyer-payer`'s reply in contract 99's shape -- an integer revision, the rows (a list),
+    `decidesAlone` a boolean, at most two roles besides the decider; [] where it holds."""
+    if not isinstance(body, dict):
+        return [{"reply": body}]
+    faults = []
+    if not isinstance(body.get("revision"), int):
+        faults.append({"revision": body.get("revision")})
+    if not isinstance(body.get("rows"), list):
+        faults.append({"rows": body.get("rows")})
+    if not isinstance(body.get("decidesAlone"), bool):
+        faults.append({"decidesAlone": body.get("decidesAlone")})
+    roles = body.get("roles")
+    if not isinstance(roles, list) or len(roles) > BUYER_PAYER_ROLES_MAX:
+        faults.append({"roles": roles, "want": f"at most {BUYER_PAYER_ROLES_MAX}"})
+    return faults
+
+
+def purchase_steps_faults(body) -> list[dict]:
+    """Spec 175 FR-5: `GET .../purchase-steps`'s reply -- `proposedSteps` four to six, each at most six words, none
+    twice; [] where it holds."""
+    steps = (body or {}).get("proposedSteps") if isinstance(body, dict) else None
+    if not isinstance(steps, list):
+        return [{"proposedSteps": steps}]
+    faults = []
+    if not PURCHASE_STEPS_MIN <= len(steps) <= PURCHASE_STEPS_MAX:
+        faults.append({"count": len(steps), "want": f"{PURCHASE_STEPS_MIN} to {PURCHASE_STEPS_MAX}"})
+    long = [x for x in steps if len(str(x).split()) > PURCHASE_STEP_MAX_WORDS or not str(x).strip()]
+    if long:
+        faults.append({"past six words": long})
+    if len({str(x).strip().lower() for x in steps}) != len(steps):
+        faults.append({"a step twice": steps})
+    return faults
 
 
 def founder_keys(entry, vector: str) -> list[str]:
@@ -4523,6 +4593,37 @@ class FounderInputs:
     hourly_rate: float | None
     #: What the founder types over S2's what line (keel-cloud 090); `None` saves Keel's draft untouched.
     idea_name: str | None = None
+
+
+def plain_case(title: str) -> str:
+    """keel-cloud `PersonaModel.plainCase`: each word lower-cased but a word of two capitals or more (*CFO*, *HR*)."""
+    return " ".join(w if sum(1 for ch in w if ch.isupper()) >= 2 else w.lower() for w in str(title).split())
+
+
+def role_from_title(title: str | None) -> str | None:
+    """Spec 175 FR-5 (keel-cloud 288 FR-12, `PersonaModel.roleFromTitle`): the decider's role the cloud derives from the
+    title sent alone -- *the {title}* in plain case (*the CFO*, *the head of finance*), a title opening on an article
+    kept; None where there is no title."""
+    if title is None or not str(title).strip():
+        return None
+    plain = plain_case(" ".join(str(title).split()))
+    return plain if re.match(r"(?i)^(the|a|an|our|their)\s", plain) else f"the {plain}"
+
+
+def decider_sent(decider: dict, *, title_alone: bool) -> dict:
+    """Spec 175 FR-5: the `PersonaInput.decider` the founder's page sends -- keel-web 284's one box, the title alone
+    (`role` optional since contract 99), where `title_alone`; else the role and the title as before. The persona read
+    back serves the role the cloud kept or derived (`role_from_title`)."""
+    if decider.get("kind") != "SOMEONE_ELSE" or not title_alone:
+        return dict(decider)
+    return {"kind": "SOMEONE_ELSE", "title": decider.get("title") or decider.get("role")}
+
+
+def decider_role_served(decider: dict, *, title_alone: bool) -> str | None:
+    """The role `GET /persona` serves for `decider` sent as `decider_sent` sends it: the role sent, kept; else the one
+    the cloud derives from the title."""
+    sent = decider_sent(decider, title_alone=title_alone)
+    return sent.get("role") or role_from_title(sent.get("title"))
 
 
 def founder_inputs(entry) -> FounderInputs:

@@ -2354,6 +2354,8 @@ def leg_calibrate(j: Journey, vector: str) -> None:
             question = _after_the_review(j, vector, question, seen[-1])
         if key == COMMITMENT_KEY:
             _hold_commitment_check(j, question, seen[-1])
+        if key == PURCHASE_FRICTION_KEY:
+            _read_purchase_steps(j)                    # spec 175 FR-5 (keel-cloud 288 FR-16)
         if key in vs.PICKED:
             if not j.strict:
                 _name_keel_added(j, key, question, answer)
@@ -3512,6 +3514,22 @@ def _hold_the_free_pill(j: Journey, seen: dict) -> None:
         assert not faults, json.dumps(faults, indent=2)
 
 
+def _read_purchase_steps(j: Journey) -> None:
+    """Spec 175 FR-5 (keel-cloud 288 FR-16, contract 99): where the walk reaches Purchase friction, the steps Keel
+    proposes are read off `GET calibration/COMMERCIAL/purchase-steps` (four to six, each at most six words) and kept on
+    the record; a cloud before 288 (404) or a reply out of shape is a finding, never a stop. The founder's pick and guess
+    are saved by today's PUT, unchanged."""
+    status, body = j.call("GET", j.project(vs.PURCHASE_STEPS_PATH), ok=(200, 404, 409, 422, 503))
+    j.screens.setdefault("COMMERCIAL", {})["purchase_steps"] = {"status": status, "body": body}
+    if status == 404:
+        j.findings.append({"what": "no `purchase-steps` on this cloud (before keel-cloud 288)", "status": status})
+        return
+    faults = vs.purchase_steps_faults(body) if status < 400 else [{"status": status, "body": body}]
+    if faults:
+        j.findings.append({"what": "the purchase steps Keel proposes are not keel-cloud 288's shape (four to six, each "
+                                   "at most six words)", "faults": faults})
+
+
 def _hold_commitment_check(j: Journey, question: dict, seen: dict) -> None:
     """Spec 137 FR-3 (keel-web 173 FR-1, keel-cloud 213 FR-8): the four answers and the note on Commitment's Check
     screen (`commitment_check_faults`)."""
@@ -3685,7 +3703,9 @@ def leg_persona(j: Journey) -> None:
     """Who decides to pay, on the persona step: the same person on a B2C entry, the entry's
     decision-maker role on a B2B one -- which is what gives a B2B study its second respondent type
     and its commercial link."""
-    j.corridor.persona(j.founder.decider)
+    drawn = j.corridor.persona(j.founder.decider) or {}
+    # spec 175 FR-5 (keel-web 284 FR-9): a page with one box sends the title alone; the cloud derives *the {title}*
+    title_alone = bool(drawn.get("title_alone")) if isinstance(drawn, dict) else False
     with _step(j, "the persona yields one respondent type, or two on a B2B entry") as h:
         view = j.get(j.project("/persona")) or {}
         types = view.get("respondentTypes") or []
@@ -3695,9 +3715,11 @@ def leg_persona(j: Journey) -> None:
         assert len(types) == want, types
         if vs.is_b2b(j.entry):
             assert sum(1 for t in types if t.get("commercialLink")) == 1, types
-            assert (view.get("decider") or {}).get("role") == j.founder.decider["role"], view
+            assert (view.get("decider") or {}).get("role") == vs.decider_role_served(j.founder.decider,
+                                                                                 title_alone=title_alone), view
             # spec 064 FR-6 (keel-cloud 123 FR-10): the title sent is the one served
-            assert view.get("deciderTitle") == j.founder.decider.get("title"), view
+            assert view.get("deciderTitle") == vs.decider_sent(j.founder.decider, title_alone=title_alone).get(
+                "title", j.founder.decider.get("title")), view
             # spec 133 FR-3 (keel-cloud 211 FR-8): the decider's *who answers* option is the whole title as typed (the
             # role where none), never its last word (*Director*); Buyer and payer is not saved yet, so no co-decider
             label = next(t.get("label") for t in types if t.get("commercialLink"))

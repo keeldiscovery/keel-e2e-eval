@@ -306,3 +306,53 @@ def test_the_money_links_spoken_order_says_the_plate_not_the_paragraph():
                                         ("THANKS", None)]
     role["money_film"] = False
     assert ("SOLUTION", None) in im._expected_kinds(role)
+
+
+# ------------------------------------------------------------------------------------------------ FR-5 the wire
+
+def test_who_decides_sends_the_title_alone_and_the_cloud_derives_the_role():
+    assert vs.role_from_title("CFO") == "the CFO" and vs.role_from_title("Head of Finance") == "the head of finance"
+    assert vs.role_from_title("The board") == "the board" and vs.role_from_title(" ") is None
+    persona = _need(JAVA / "domain/vectors/PersonaModel.java").read_text(encoding="utf-8")
+    assert 'matches("(?i)^(the|a|an|our|their)\\\\s.*") ? plain : "the " + plain' in persona
+    decider = {"kind": "SOMEONE_ELSE", "role": "agency", "title": "Agency owner"}
+    assert vs.decider_sent(decider, title_alone=True) == {"kind": "SOMEONE_ELSE", "title": "Agency owner"}
+    assert vs.decider_role_served(decider, title_alone=True) == "the agency owner"
+    assert vs.decider_sent(decider, title_alone=False) == decider                  # a page with the role box
+    assert vs.decider_role_served(decider, title_alone=False) == "agency"
+    assert vs.decider_sent({"kind": "SAME_PERSON"}, title_alone=True) == {"kind": "SAME_PERSON"}
+    project = _java("domain/project/Project.java")
+    assert "needs that person's job title" in project and "name their job title, e.g. 'CFO'" in project
+
+
+def test_the_buyer_payer_and_purchase_steps_wire_is_contract_99s():
+    import yaml                                                                 # noqa: PLC0415
+    api = yaml.safe_load(_need(CLOUD / "canon" / "openapi-v2.yaml").read_text(encoding="utf-8"))
+    paths = api["paths"]
+    assert any(p.endswith(vs.BUYER_PAYER_PATH) and "put" in v for p, v in paths.items())
+    assert any(p.endswith(vs.PURCHASE_STEPS_PATH) and "get" in v for p, v in paths.items())
+    assert vs.buyer_payer_body(3, " The  CFO signs ") == {"expectedRevision": 3, "text": "The CFO signs"}
+    assert vs.buyer_payer_reply_faults({"revision": 4, "rows": [], "decidesAlone": True, "roles": []}) == []
+    assert vs.buyer_payer_reply_faults({"revision": 4, "rows": [], "decidesAlone": "no", "roles": ["a", "b", "c"]})
+    good = {"proposedSteps": ["A security review", "A legal check", "A budget sign-off", "A pilot on one site"]}
+    assert vs.purchase_steps_faults(good) == []
+    assert vs.purchase_steps_faults({"proposedSteps": good["proposedSteps"][:3]})
+    assert vs.purchase_steps_faults({"proposedSteps": good["proposedSteps"] + ["a step of far more than six words"]})
+    assert vs.purchase_steps_faults(None)
+
+
+def test_the_commitment_step_is_not_walked_on_registry_nine():
+    from tests import v9_fixtures as fx                                         # noqa: PLC0415
+    entry = fx.entry(fx.ENTRY_B2B)
+    assert not vs.commitment_retired(entry) and registry_mod.COMMITMENT_KEY in vs.calibrated_keys(entry, "COMMERCIAL")
+
+    class Nine:
+        @staticmethod
+        def keys():
+            return [k for k in fx.registry().keys() if k != registry_mod.COMMITMENT_KEY]
+
+    import dataclasses                                                          # noqa: PLC0415
+    nine = dataclasses.replace(entry, registry=Nine())
+    keys = vs.calibrated_keys(nine, "COMMERCIAL")
+    assert vs.commitment_retired(nine) and registry_mod.COMMITMENT_KEY not in keys
+    assert len(keys) <= vs.CALIBRATION_MAX_ANSWERS

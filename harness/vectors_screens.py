@@ -1164,6 +1164,10 @@ PERSONA_SOMEONE_ELSE = "Someone else decides"
 PERSONA_ROLE = "If someone else, what role would that person typically have?"
 #: keel-web 099 FR-6 (`PERSONA_TITLE_LABEL`): the decider's job title, one to five words; Continue waits for it.
 PERSONA_TITLE = "What is their job title?"
+#: Spec 175 FR-5 (keel-web 284 FR-9, keel-cloud 288 FR-12, contract 99): one box on *Someone else decides* -- the job
+#: title; the role box is gone and the cloud derives the role (*the {title}*). A page still drawing the role box is
+#: walked as before.
+PERSONA_TITLE_284 = "Who decides? Their job title"
 BEFORE_CONTINUE = "Continue"
 BEFORE_LOCK = "Lock and write the questions"           # until keel-web 069
 #: keel-web 069 `translate.ts`: L1, the last screen of step 5 (2 of 2 since keel-web 113 hid the word; alone in the
@@ -3946,6 +3950,7 @@ class Corridor:
             pass_teaching_sheet(self.page, self._b.recorder, self.base, "opener", "COMMERCIAL")
             self._shot("persona")
             radio = PERSONA_SAME if decider["kind"] == "SAME_PERSON" else PERSONA_SOMEONE_ELSE
+            seen_persona: dict = {"title_alone": False}
 
             def answer() -> None:
                 group = self.page.get_by_role("radiogroup", name=PERSONA_QUESTION)
@@ -3953,11 +3958,17 @@ class Corridor:
                     group.get_by_role("radio", name=PERSONA_SAME).click()
                 else:
                     group.get_by_role("radio", name=PERSONA_SOMEONE_ELSE, exact=True).click()
-                    self.page.get_by_label(PERSONA_ROLE, exact=True).fill(decider["role"])
-                    title = self.page.get_by_label(PERSONA_TITLE)  # the label carries a hint span (One to five words.), so no exact match
-                    if title.count():
-                        # spec 064 FR-6 (keel-web 099): one to five words; the entry's own, else the role word
-                        title.fill(decider.get("title") or decider["role"])
+                    role_box = self.page.get_by_label(PERSONA_ROLE, exact=True)
+                    if role_box.count():
+                        role_box.fill(decider["role"])
+                        title = self.page.get_by_label(PERSONA_TITLE)  # the label carries a hint span (One to five words.), so no exact match
+                        if title.count():
+                            # spec 064 FR-6 (keel-web 099): one to five words; the entry's own, else the role word
+                            title.fill(decider.get("title") or decider["role"])
+                    else:
+                        # spec 175 FR-5 (keel-web 284 FR-9): the title alone -- the cloud derives *the {title}*
+                        seen_persona["title_alone"] = True
+                        self.page.get_by_label(PERSONA_TITLE_284).fill(decider.get("title") or decider["role"])
 
             # spec 155 FR-1: keel-web keys this screen on the persona's revision, so the gate's re-read draws it afresh
             # and drops a pick made under the line -- the gate is waited out before the pick, and once more before
@@ -3981,7 +3992,7 @@ class Corridor:
             self._wait_for_the_gate(CONTINUE, _button(self.page, CONTINUE))   # spec 155 FR-1
             _button(self.page, CONTINUE).click()
             _wait_url(self.page, r"/define/commercial/q/1")
-            return {"text": text}
+            return {"text": text, "title_alone": seen_persona["title_alone"]}
 
     # ------------------------------------------------------------------- step 5: before people
 
