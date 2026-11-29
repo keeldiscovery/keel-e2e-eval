@@ -169,7 +169,9 @@ The main checkout's `.venv` (symlinked); the siblings the main checkouts (keel-c
 - **Base, re-measured** (the same tree, 11:16-11:23 ET, keel-cloud-docs at `4a0caa30`, the same environment as the
   final, run beside it): **129 failed, 6231 passed, 194 skipped**.
 - **Final** (`5d57c98` + DRIFT / AGENTS.md / this file, 11:16-11:23 ET): **129 failed, 6264 passed, 194 skipped**
-  (+33: the spec's 31 tests and two parametrised rows of the touched 075 file; every test of the base reads as it did).
+  (+33: the spec's 31 tests and the two rows `evals/e2e_176_no_sayer.py` adds to the scenario-wide checks
+  `test_page_object_calls_exist` / `test_scenarios_use_the_stack_addresses`, both green; every test of the base reads as
+  it did).
 
 Against the re-measured base, by name (`comm` over the FAILED / ERROR lines):
 
