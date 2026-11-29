@@ -631,8 +631,10 @@ What the problem already costs them: money they spend, time it takes, or a share
   base required on a rate), and one period of six -- a day, a week, a month, a quarter, a year, each (*each time*); the
   periods never share a list with the modes. The founder's mode, measure and numbers are kept exactly: money is never a
   count, a count never shown with %, no number rounded. Code writes the question and the belief: *How would you
-  measure what this issue costs {payer}?* (keel-cloud 295 FR-10: how they want to measure the cost the people bear
-  because of the limitations, the mode pick being the screen's first act; *What does this problem cost {payer} today?*
+  measure what this issue costs {actor_plural}?* (keel-cloud 295 FR-10: the persona doing the task, never the paying
+  organisation -- the people bear the cost of the limitations; the organisation stays in the unit and in who is asked;
+  the mode pick is the screen's first act, its words *Extra time they spend · Extra money they spend · A share they
+  lose*, the belief saying *extra* too: *already spend 4 to 10 extra hours per company a week dealing with this issue*; *What does this problem cost {payer} today?*
   before it, and the screen's *How would you put the cost of {the occasion}?* until then -- the occasion was never the
   issue, the founder said: it is the pain the limitations cause) and *The problem already costs {deciders} {value}.*;
   with no base typed the belief says *dealing with this issue* (hours) or *on this issue* (money), never the occasion. -- the heading's payer and the
