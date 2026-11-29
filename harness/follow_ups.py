@@ -257,19 +257,23 @@ def prompt_template(path: Path | None = None) -> str:
 
 
 def judge_prompt(rows: list[dict], *, template: str | None = None) -> str:
-    """The one prompt: the four rules, then every follow-up heard as a numbered block -- the stage, the rung, the
-    question the person was asked, what they answered, the line they then heard (the caption, the same words the clip
-    says). The answer is asked for as one JSON array, one object a line."""
+    """The one prompt: the four rules, then every follow-up heard as a numbered block -- the stage, the rung, what the
+    person said earlier in the conversation (`context`: the gate's answer, the story told, the earlier items' answers --
+    the run of record of 2026-11-29 12:19 ET carried none, and the judge read Frequency's Never line, which refers to
+    the gate's Yes, as asserting an incident never mentioned), the question the person was asked, what they answered,
+    the line they then heard (the caption, the same words the clip says). The answer is asked for as one JSON array,
+    one object a line."""
     template = template if template is not None else prompt_template()
     blocks = []
     for r in rows:
-        blocks.append("\n".join([
-            f"### {r['id']}",
-            f"- entry: {r.get('entry')}; stage: {r.get('stage')}; rung: {r.get('rung')}",
-            f"- the person was asked: {r.get('asked') or '(the gate: did this happen to you in the window?)'}",
-            f"- the person answered: {r.get('answer')}",
-            f"- the follow-up they then heard: {r.get('heard')}",
-        ]))
+        lines = [f"### {r['id']}",
+                 f"- entry: {r.get('entry')}; stage: {r.get('stage')}; rung: {r.get('rung')}"]
+        if r.get("context"):
+            lines.append("- earlier in this conversation: " + "; ".join(str(c) for c in r["context"]))
+        lines += [f"- the person was asked: {r.get('asked') or '(the gate: did this happen to you in the window?)'}",
+                  f"- the person answered: {r.get('answer')}",
+                  f"- the follow-up they then heard: {r.get('heard')}"]
+        blocks.append("\n".join(lines))
     return template.replace("{{lines}}", "\n\n".join(blocks)).replace("{{count}}", str(len(rows)))
 
 

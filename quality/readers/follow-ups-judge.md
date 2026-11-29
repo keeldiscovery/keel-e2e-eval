@@ -13,8 +13,9 @@ Mark every follow-up on four rules, each pass or fail:
    person does. A follow-up that could have followed any answer fails.
 3. `under_20_words` -- every sentence of the follow-up has fewer than 20 words (19 or fewer). Count the words of each
    sentence yourself; a contraction is one word, a figure such as $2 is one word.
-4. `makes_sense` -- read as the next thing a person would naturally ask in that conversation, the follow-up makes
-   sense: it fits the answer given (it does not ask why something happened when the person said it never happens; it
+4. `makes_sense` -- read as the next thing a person would naturally ask in that conversation (what the person said
+   earlier in it is given under "earlier in this conversation": a follow-up may refer back to it -- "it happened to you
+   that time" after a Yes at the gate is the time the gate asked about), the follow-up makes sense: it fits the answer given (it does not ask why something happened when the person said it never happens; it
    does not ask what gets in the way when the person said yes), its grammar reads as spoken English, nothing in it is a
    leftover placeholder or a pasted list, and nothing in it would make the person stop and wonder what is being asked.
 

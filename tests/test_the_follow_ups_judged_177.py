@@ -410,6 +410,7 @@ def test_codes_reads_beside_the_judge_and_the_faults_it_names():
 
 ROWS = [
     {"id": "pay-problem-1a", "entry": "payroll", "stage": "problem", "rung": ts.PREVALENCE,
+     "context": ["the gate (In the last month, have you encountered this issue?): No"],
      "asked": "In the last month, have you encountered this issue?", "answer": "No",
      "heard": "How do you run an approved payroll without errors, and why doesn't this issue happen to you?",
      "code": {"is_fallback": True, "same_words": True, "one_question_mark": True, "longest_sentence": 17,
@@ -438,6 +439,8 @@ def test_the_prompt_the_judges_answer_and_the_sheet_read_back_on_a_canned_run(tm
     prompt = fu.judge_prompt(ROWS)
     assert "There are 3 follow-ups below" in prompt and prompt.count("### ") == 3
     assert ROWS[1]["heard"] in prompt and "the person answered: $2 to $5" in prompt
+    assert "- earlier in this conversation: the gate (In the last month, have you encountered this issue?): No" in prompt
+    assert prompt.count("- earlier in this conversation:") == 1 and "earlier in it is given" in prompt
     for rule in fu.RULES:
         assert f"`{rule}`" in prompt
     assert "{{lines}}" not in prompt and "Do not propose rewordings" in prompt

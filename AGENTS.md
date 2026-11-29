@@ -900,7 +900,7 @@ the payroll entry and 03-lullaby, nine people against on every rung, one paid ca
 `quality/readers.toml` `[follow_ups_judge]`, about $1 -- **named among the LLM places above, argued as the rule
 asks**) marking each line on the founder's four rules; the sheet
 `runs/<stamp>-follow-ups-judge/follow-ups-judge.md` and `specs/177-the-follow-ups-judged/judge-sheet.md`; a fail is
-a defect of keel-cloud 293 (#169). DRIFT #167-#170.
+a defect of keel-cloud 293 (#169); the run of record (28 heard, 18 pass, 10 fail, $0.0351) is #171. DRIFT #167-#171.
 
 **The context walker turns two pages** (spec `097-the-context-walker-turns-two-pages`, 2026-10-30; keel-web 141,
 keel-web `1d83a28`). Where a gate is served step 1 is two screens on one route: `Corridor.context` types the four fields

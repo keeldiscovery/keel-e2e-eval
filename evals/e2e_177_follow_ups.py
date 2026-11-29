@@ -384,16 +384,32 @@ def one_person(run: tv.Run, leg: tv.Leg, *, entry: str, stage: str, project: str
     stored = {str(f.get("dimension")): f.get("question") for f in ts.follow_ups_of(detail)}
     fallbacks = fu.served_fallbacks(interview)
     tag = "pay" if entry == "payroll" else "lul"
+    gate_q = ((interview.get("gate") or {}).get("question")) or ((interview.get("check") or {}).get("question"))
     for k, w in enumerate(whys):
         rung = str(w.get("dimension"))
         asked_q, said = _answer_on(rung, answers, interview, gate=gate)
+        # what the person said before this rung's answer: the gate (or the decision-maker's check), the story, the
+        # items answered earlier in the walk -- the conversation the judge reads the line in
+        context = []
+        if stage == "problem":
+            context.append(f"the gate ({gate_q or 'did this happen to you in the window?'}): {'Yes' if gate else 'No'}")
+            if gate:
+                context.append("then told the story of that time in their own words")
+        else:
+            context.append("the check before the films: Yes, this happens to people like them" if stage == "solution"
+                           else "the decision-maker's check: Yes")
+        for a in answers:
+            d = fu.dimension_of(a, interview)
+            if d == rung or d is None:
+                break
+            context.append(f"{fu.item_question(a, interview)} -> {fu.answer_said(a, interview)}")
         clip = tvs.fetch_clip(run, (w.get("clip") or {}).get("url")) if (w.get("clip") or {}).get("url") else {}
         read = fu.code_reads(w, answer=said, fallback=fallbacks.get(rung), stored=stored.get(rung))
         read["clip_fetched"] = clip.get("status") == 200 and "audio" in str(clip.get("type") or "")
         row = {"id": f"{tag}-{stage}-{n}{'abcd'[k] if k < 4 else k}", "entry": entry, "stage": stage, "rung": rung,
                "who": person["who"], "asked": asked_q, "answer": said, "heard": w.get("text"),
                "spoken": w.get("spoken"), "clip": w.get("clip"), "at": w.get("at"), "fallback": fallbacks.get(rung),
-               "stored": stored.get(rung), "code": read}
+               "stored": stored.get(rung), "code": read, "context": context}
         rows.append(row)
         for fault in fu.code_faults(read, rung):
             faults.append(f"{row['id']} ({who}): {fault}")
