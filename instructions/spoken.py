@@ -108,15 +108,15 @@ STEM_MAX_WORDS = 20
 
 def follow_up_lines() -> dict[str, dict]:
     """Spec 177 FR-1 (keel-cloud 293, registry 10): every follow-up block's wording and fallback as the harness mirrors
-    them (`harness.interviewer_fake.LADDER`, `FALLBACKS`, `FORMS`, `ALSO`, `ALSO_FALLBACKS`), by rung -- `{text, spoken,
+    them (`harness.interviewer_fake.LADDER_293`, `FALLBACKS`, `FORMS`, `ALSO_293`, `ALSO_FALLBACKS`), by rung -- `{text, spoken,
     fallback, forms, also, heading}`; the one table the corpus mirrors and the judge read. Imported lazily: the fake
     reads this module for the short form (`said_short`)."""
     from harness import interviewer_fake as fake                        # noqa: PLC0415
     out: dict[str, dict] = {}
-    for dimension, against, text, spoken in fake.LADDER:
-        also = fake.ALSO.get(dimension)
+    for dimension, against, text, spoken in fake.LADDER_293:
+        also = fake.ALSO_293.get(dimension)
         out[dimension] = {"against": against, "text": text, "spoken": spoken, "fallback": fake.FALLBACKS[dimension],
-                          "forms": dict(fake.FORMS.get(dimension) or {}), "heading": fake.RUNG_HEADINGS.get(dimension),
+                          "forms": dict(fake.FORMS.get(dimension) or {}), "heading": fake.RUNG_HEADINGS_293.get(dimension),
                           "also": None if also is None else {"on": also[0], "text": also[1], "spoken": also[2],
                                                                "heading": also[3],
                                                                "fallback": fake.ALSO_FALLBACKS[dimension]}}
