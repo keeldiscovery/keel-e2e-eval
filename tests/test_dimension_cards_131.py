@@ -458,14 +458,16 @@ EXAMPLES = {
         "bad": {"stem": "Before you could use it for this, you would need your clinic manager to approve it. Could you "
                         "start without much trouble?", "options": ["Yes", "No"], "codes": ["yes", "no"],
                 "escape": None, "facts": {"someone_elses_step": True}}},
+    # spec 179 FR-4 (keel-cloud 295's final frames, 296's one-fee stem): the two money cards' good examples re-cut
     "commercial.existing_sacrifice": {
-        "good": {"stem": "Last month, about how many hours per site did you spend dealing with this issue?",
+        "good": {"stem": "Last month, about how many extra hours per site did your construction superintendents spend "
+                         "dealing with this issue?",
                  "options": [], "box_unit": "hours per site last month", "founder_unit": "hours per site a month",
                  "escape": "I can't recall"},
         "bad": {"stem": "Last year, about how many days did cash sit in your operating account?", "options": [],
                 "box_unit": "days", "founder_unit": "2% of the balance per company a year", "escape": None}},
     "commercial.price": {
-        "good": {"stem": "What would Fresco be worth to you a month, per site?",
+        "good": {"stem": "If Fresco fixed this issue, how much would you pay for it a month, per site?",
                  "options": ["Under $500", "$500 to under $800", "$800 to under $2,500", "$2,500 to under $5,000",
                              "$5,000 or more", "I wouldn't pay for this"], "price_low": 800.0,
                  "escape": "I can't say"},

@@ -34,7 +34,13 @@ CARDS_PATH = Path(__file__).resolve().parent / "readers" / "dimensions.md"
 #: forms, its fallback) was put on the nine rungs' cards, byte for byte as the cloud's `dimension-cards.md` carries it
 #: (sha256 a679faf0...); the cloud's copy is still the pre-162 / pre-175 vendoring with section 7 on it, so it differs
 #: from this one in `CARDS_MOVED` alone and owes the re-vendor (DRIFT #170); spec 175's digest was c8438957...
-CARDS_SHA256 = "ae7f7b05665e6e2b11edd27b87baf8be6ed52e3cace272c9772a5f435591b502"  # spec 178: Existing sacrifice's stranger item re-cut for keel-cloud 295 (the five frames)
+#: Spec 179 FR-4 (keel-cloud 295 judgement call 15, 296): re-pinned after the Existing sacrifice card's stranger item was
+#: refreshed to 295's FINAL frames (*extra*, *your {persona}*, the unit on both links, the standing share lines) and its
+#: section 1 to the registry's meaning, and the Price card's stranger item to 296's one-fee stem, the amortization, the
+#: one ladder and the founder's `askedAs` words; keel-cloud 295 vendored spec 178's file byte for byte (`ae7f7b05...`),
+#: so its copy now differs in these two cards (`CARDS_MOVED_179`) and owes the re-vendor (DRIFT #172); spec 178's
+#: digest was ae7f7b05...
+CARDS_SHA256 = "fd586bffc08d58a1507dcf07173640ff1a56eff1a6407da00a9cf46e137fa526"
 #: The cards spec 162 moved; until keel-cloud vendors them its copy differs from this one in these alone. Spec 170 FR-2b:
 #: unchanged -- Prevalence (which keel-cloud 277 re-cut) now reads as the cloud's, so it never joins them.
 CARDS_MOVED_162 = ("problem.frequency", "solution.compatibility", "solution.relative_advantage",
@@ -42,7 +48,10 @@ CARDS_MOVED_162 = ("problem.frequency", "solution.compatibility", "solution.rela
 #: Spec 175 FR-1: the cards this spec moved (Commitment's retired, Buyer and payer's 9 words) and the intro's count
 #: (outside the cards) -- until keel-cloud vendors them its copy differs from this one in these too.
 CARDS_MOVED_175 = ("commercial.buyer_payer_alignment", "commercial.commitment", "(outside the cards)")
-CARDS_MOVED = CARDS_MOVED_162 + CARDS_MOVED_175
+#: Spec 179 FR-4: the two cards this spec refreshed (keel-cloud 295 / 296's final words) -- until keel-cloud vendors
+#: them its copy differs from this one in these too.
+CARDS_MOVED_179 = ("commercial.existing_sacrifice", "commercial.price")
+CARDS_MOVED = CARDS_MOVED_162 + CARDS_MOVED_175 + CARDS_MOVED_179
 
 _BEGIN = re.compile(r"<!-- card:([a-z_.]+):begin -->")
 _CODE = re.compile(r"`([a-z][a-z0-9_]*)`")
