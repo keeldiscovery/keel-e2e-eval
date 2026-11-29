@@ -306,24 +306,27 @@ FRAMES = [
      "noticed?"),
     (False, "search", _rate("questions", "the questions they search", "person", "month",
                             "Questions they give up on because search shows only sellers' pages"),
-     "Last month, about how many questions did you give up on because search showed only sellers' pages?"),
+     "Last month, about how many questions did this issue cost you?"),
+    # spec 179 FR-5 re-pin (keel-cloud 295 FR-2, `CostQuestionInTheirWordsTest` at keel-cloud-docs 6a75dbdd): a count
+    # never reads the loss line -- the issue cost them the count, the unit as entered; hours the extra hours the persona
+    # spent dealing with the issue (no persona handed: *your people*); a share whose line reads as a neutral reading
+    # (*were what ...*) or carries no line falls to *went to this issue*
     (True, "quote", _rate("deals", "the deals they quote", "sales team", "month",
                           "Deals lost or signed on worse terms because the pricing was worked out by hand"),
-     "Last month, about how many deals per sales team did you not keep?"),
+     "Last month, about how many deals per sales team did this issue cost you?"),
     (False, "reading session", _rate("days", "reading with no one listening", "child", "month",
                                      "School days the child reads with no one listening"),
-     "Last month, about how many school days did the child read with no one listening?"),
+     "Last month, about how many days did this issue cost you?"),
     (True, "daily log", {"mode": "HOURS", "measure": "hours", "base": "the daily log", "unit": "site", "period": "month"},
-     "Last month, about how many hours per site did your team spend on the daily log?"),
+     "Last month, about how many extra hours per site did your people spend dealing with this issue?"),
     (False, "group conversation", _rate("conversations", "the conversations they are in", "person", "month",
                                         "The thread of the conversation, and the moment with the people in it"),
-     "Last month, in about how many conversations did you not get the thread?"),
+     "Last month, about how many conversations did this issue cost you?"),
     (True, "billing cycle", _rate("%", "the practice's collections", "practice", "month",
                                   "What billing staff or a billing company costs, plus claims rejected and never paid"),
-     "Last month, about what percent of the practice's collections were what billing staff or a billing company "
-     "costs?"),
+     "Last month, about what percent of the practice's collections went to this issue?"),
     (True, "shipment", _rate("%", "the shipments", "terminal", "month", None),
-     "Last month, about what percent of the shipments per terminal did you see go?"),
+     "Last month, about what percent of the shipments per terminal went to this issue?"),
 ]
 
 
@@ -333,16 +336,18 @@ def test_the_cost_frame_is_keel_cloud_170s(team, occasion, cost, question):
 
 
 def test_with_no_loss_line_the_frame_says_the_measures_neutral_verb():
-    # a share and a count with no line: since keel-cloud 239 FR-2 (spec 148 FR-3) never *fell through* -- the share or
-    # count the person saw go; hours: *spend on*; a line that says *now* keeps its present
+    # a share and a count with no line: since keel-cloud 239 FR-2 (spec 148 FR-3) never *fell through*; spec 179 FR-5
+    # re-pin (keel-cloud 295 FR-2): the frames -- a share *went to this issue*, a count *did this issue cost you*,
+    # hours *extra hours ... spend dealing with this issue* (the occasion never pasted in); a line that says *now*
+    # keeps its present
     assert _asked(True, "shipment", _rate("%", "the shipments", "terminal", "month", None)).endswith(
-        "did you see go?")
+        "per terminal went to this issue?")
     assert _asked(False, "x", _rate("conversations", None, None, "month", None)) == \
-        "Last month, about how many conversations did you see go?"
+        "Last month, about how many conversations did this issue cost you?"
     assert _asked(True, "x", {"mode": "HOURS", "base": None, "unit": "site", "period": "month"}) == \
-        "Last month, about how many hours per site did your team spend on xes?", "the occasion's plural, as code makes it"
+        "Last month, about how many extra hours per site did your people spend dealing with this issue?"
     assert _asked(True, "time", {"mode": "HOURS", "base": None, "unit": None, "period": "week"}) == \
-        "Last week, about how many hours did your team spend on this?"
+        "Last week, about how many extra hours did your people spend dealing with this issue?"
     # spec 132 FR-9 re-pin (keel-cloud 206 FR-5): the percent form names the box's unit and gives way to the cap by its
     # place clause -- the present of *now* never turned (*sold*)
     now = _asked(False, "sale", _rate("%", "the sales", "seller", "month",
@@ -458,7 +463,11 @@ def test_the_mirror_is_keel_clouds_seventeen_worked_cases():
         role = given["persona"].get("role") if team else given["context"].get("actor")
         occasion = given["context"].get("occasion")
         item = next(i for i in case["expected"]["stranger"]["items"] if i["dimension"] == SACRIFICE_KEY)
-        assert vs.cost_question(team, occasion, LULLABY_JOB, given["cost"]) == item["question"], name
+        # spec 179 FR-5 (keel-cloud 295 FR-2): the persona on the decision-maker's hours line is the context's people
+        # in the plural (`ContextSlots.actorPlural`: the actor pluralised where the fixture names no plural)
+        from instructions import chain as chain_mod                      # noqa: PLC0415
+        actor_plural = given["context"].get("actor_plural") or chain_mod.plural_words(given["context"].get("actor"))
+        assert vs.cost_question(team, occasion, LULLABY_JOB, given["cost"], None, actor_plural) == item["question"], name
         box = item["valueBox"]
         assert vs.stranger_cost_label(given["cost"], occasion, role, team) == box["label"], name
         assert box["nothing"] == vs.VALUE_BOX_LABELS["NOTHING"], name

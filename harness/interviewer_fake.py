@@ -270,6 +270,23 @@ def condition_clip(question: str | None) -> str | None:
     return _join(q, YES_OR_NO) if q else None
 
 
+def check_clip(interview: dict | None) -> str | None:
+    """Spec 179 FR-3 (keel-cloud 295 FR-1, `PassageComposer.checkOf`): the CHECK clip's words -- the problem check's
+    question as served (*Does your payroll practitioners have this problem?* on the decision-maker's link; the film's
+    gate words on the person's own link on money alone), nothing added; None where the link serves no check."""
+    question = ((interview or {}).get("problemCheck") or {}).get("question")
+    text = (question or "").strip()
+    return text or None
+
+
+def check_ref(interview: dict | None) -> dict | None:
+    """Spec 179 FR-3 (keel-cloud 295 FR-1, contract 106): `Interview.interviewer.clips.check` -- a `ClipRef` (`clipId`,
+    `url` a `/v2/clips/{id}`, `seconds`) where the link serves `problemCheck` and the set holds a CHECK clip; absent (a
+    set from before 295, or no check) reads None. A CHECK still pending holds the player back as the condition's does."""
+    ref = (((interview or {}).get("interviewer") or {}).get("clips") or {}).get("check")
+    return ref if isinstance(ref, dict) and ref.get("clipId") else None
+
+
 def condition_of(interview: dict | None) -> dict | None:
     """keel-cloud 194 FR-1 (`PassageComposer.conditionOf`): the condition a link asks -- a gated link's
     `gate.condition`, else `Interview.condition` (the decision-maker's written one, money alone's own); None where none
@@ -812,9 +829,14 @@ def story_escape(chips, occasion: str | None) -> str | None:
 #: Spec 174 (keel-cloud 272, 286, 287 at keel-cloud-docs `37e62aef`): the enum's nine since -- the solution link's
 #: three (`TO_THE_FILM`, `PLATE_BEFORE`, `PLATE_AFTER`) and the player's six fixed lines (`PLAYER_LINES`: 286's three,
 #: 287's three story follow-ups), recorded with the link's clips and said only when the player needs them.
+#: Spec 179 FR-3 (keel-cloud 295 FR-1, contract 106): CHECK, last in the enum -- the problem check said aloud on the
+#: money link (`Interview.problemCheck.question` as served, nothing added: the page shows Yes / No), one a role, no
+#: item, made at link set-up as CONDITION is; in the spoken order after the OPENING (and the CONDITION where a screener
+#: is asked), before the plate (`PLATE_BEFORE`) or the idea (`SOLUTION`). Never replaceable, never backfilled: a
+#: recording from before 295 holds none and the page asks the check as text.
 KINDS = ("OPENING", "PROBLEM", "ITEM", "ITEM_MORE", "SOLUTION", "COMMERCIAL", "DIDNT_CATCH", "PILOT", "THANKS",
          "IS_THAT_RIGHT", "FOLLOW_UP", "CONDITION", "TO_THE_FILM", "PLATE_BEFORE", "PLATE_AFTER", "ANYTHING_ELSE",
-         "GOT_IT", "TWO_MINUTES", "STORY_WAY", "STORY_LIMIT", "STORY_COST")
+         "GOT_IT", "TWO_MINUTES", "STORY_WAY", "STORY_LIMIT", "STORY_COST", "CHECK")
 #: keel-cloud 286 FR-2 / 287 FR-4 (`PassageComposer.PLAYER_LINES`): the player's fixed lines, in the order they close
 #: a set.
 PLAYER_LINES = ("ANYTHING_ELSE", "GOT_IT", "TWO_MINUTES", "STORY_WAY", "STORY_LIMIT", "STORY_COST")
@@ -935,10 +957,13 @@ FALLBACKS: dict[str, str] = {
 }
 #: keel-cloud 293 FR-1 (`FollowUpBlock.Forms`): Importance's `several` (two picks) and `none` (*None of these*) forms,
 #: Adoption friction's `shorter` (where no setup row is named, or the line runs past the cap).
+#: Spec 179 FR-3 (keel-cloud 295 FR-3, registry VERSION 10's words): Importance's `shorter` -- two picks past the cap
+#: say *those two*, never the one-pick form that drops a pick.
 FORMS: dict[str, dict[str, str]] = {
     "problem.importance": {
         "several": "Why do {their_pick} and {their_next} matter more to you than {own_short}?",
-        "none": "You said none of these. What would you most like made easier instead?"},
+        "none": "You said none of these. What would you most like made easier instead?",
+        "shorter": "Why do those two matter more to you than {own_short}?"},
     "solution.adoption_friction": {"shorter": "You said no. What makes starting with {name} a trouble?"},
 }
 #: Keel-cloud 118 FR-4 (`FollowUpBlock.Also`): a rung's second stem, asked on the answers it names --
@@ -1015,6 +1040,28 @@ def sense(line: str | None, placeholders, values: dict) -> str | None:
     return None
 
 
+#: `PurchaseFriction.saidBack` (keel-cloud 295 FR-3): the three answers from before 182 by their short form.
+_SAID_BACK_OPENINGS = ("Yes, and it would take ", "Yes, but it would be ", "No, ")
+
+
+def said_back(code: str | None, label: str | None) -> str | None:
+    """`PurchaseFriction.saidBack` (spec 179 FR-3, keel-cloud 295 FR-3; the judge of eval 177, *pay-money-2a*: *Yes,
+    and it would take a long time* pasted whole fell to the fallback): the option a person picked as they would say it
+    back inside the follow-up (`{their_answer}`) -- a duration band's own words (`duration_said`: *1 to 3 months*,
+    *under 2 weeks*); the three answers from before 182 by their short form, *a long time*, *quick*, *it wouldn't be
+    needed*. Read off the served label, never a trade's word; None where there is none."""
+    if label is None or not str(label).strip():
+        return None
+    if code is not None and str(code).startswith("days_"):
+        return duration_said(label)
+    said = str(label).strip()
+    for opening in _SAID_BACK_OPENINGS:
+        if said.lower().startswith(opening.lower()):
+            said = said[len(opening):].strip()
+            break
+    return lower(said)
+
+
 def wording_of(dimension: str, picks: int, values: dict, *, also: bool = False) -> str:
     """`FollowUpComposer.wording` (keel-cloud 293 FR-1): the wording a stem reads for this answer -- Importance's `none`
     form for *None of these* (no pick), its `several` form for two picks, else its `text`; a block whose said-back slot
@@ -1037,10 +1084,12 @@ def wording_of(dimension: str, picks: int, values: dict, *, also: bool = False) 
 
 
 def shorter_of(dimension: str, picks: int) -> str | None:
-    """`FollowUpComposer.shorter` (keel-cloud 293 FR-4b): the shorter form a line past the cap falls to -- Importance's
-    one-pick `text` where two were picked, else the block's `shorter`; None where the block has none."""
-    if dimension == "problem.importance" and picks > 1:
-        return rung_293(dimension)[2]
+    """`FollowUpComposer.shorter` (keel-cloud 293 FR-4b; spec 179 FR-3, keel-cloud 295 FR-3): the shorter form a line
+    past the cap falls to -- the block's `shorter` (Importance's *Why do those two matter more to you than
+    {own_short}?* on two picks alone, as `FollowUpComposer.wording` reads it only past the cap; 293's one-pick form
+    that dropped a pick is gone); None where the block has none."""
+    if dimension == "problem.importance" and picks < 2:
+        return None
     return (FORMS.get(dimension) or {}).get("shorter")
 
 
@@ -1394,6 +1443,11 @@ _FIGURE = r"((?:[^\d\s]{1,4} ?)?)(\d[\d,]*(?:\.\d+)?)(%?)"
 _BAND = re.compile(r"(?i)^(under |over )?" + _FIGURE + r"(?:( to under | to )" + _FIGURE + r")?( or more)?(.*)$", re.S)
 _WORTH = re.compile(r"(?i)\bworth to you(?:\s+(.+?))?\?\s*$")
 _FEE = re.compile(r"(?i)\bwhat fee(?:\s+(.+?))?\s+would feel fair to you\?\s*$")
+#: Spec 179 FR-2 (keel-cloud 296 FR-4, `BandSaid.PAY` / `ONE_FEE`): *... how much would you pay for it a month, per
+#: site?* and *... what monthly fee on the balance, per site would feel fair to you?*.
+_PAY = re.compile(r"(?i)\bwould you pay for it(?:\s+(.+?))?\?\s*$")
+_ONE_FEE = re.compile(r"(?i)\bwhat (daily|weekly|monthly|quarterly|yearly)?\s*fee(?: on .+?)?(?:,\s*(per [^,?]+?))?"
+                      r"\s+would feel fair to you\?\s*$")
 
 
 def band_round(value):
@@ -1461,8 +1515,19 @@ def unit_of(question: str | None) -> str | None:
     if question is None or not question.strip():
         return None
     text = question.strip()
-    worth, fee = _WORTH.search(text), _FEE.search(text)
-    return tail_said(worth.group(1) if worth else fee.group(1) if fee else None)
+    worth, fee, pay = _WORTH.search(text), _FEE.search(text), _PAY.search(text)
+    if worth or fee or pay:
+        return tail_said(worth.group(1) if worth else fee.group(1) if fee else pay.group(1))
+    one_fee = _ONE_FEE.search(text)
+    if one_fee:
+        # keel-cloud 296: the period is the fee's adjective ("monthly fee"), said after the unit as a period is
+        from instructions import chain as chain_mod                        # noqa: PLC0415
+        every = one_fee.group(1)
+        when = None if every is None else next((chain_mod.CHAIN_PERIOD_WORDS[k] for k, v in chain_mod.FEE_PERIODS.items()
+                                                if v.lower() == every.lower()), None)
+        per = one_fee.group(2)
+        return tail_said((when or "") + ("" if per is None else ("" if when is None else ", ") + per))
+    return None
 
 
 def band_written(label: str | None, unit: str | None) -> str | None:

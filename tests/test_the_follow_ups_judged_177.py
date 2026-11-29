@@ -91,10 +91,11 @@ LINES = [
     ("problem.importance", {"{own_short}": "running an approved payroll without errors"}, {"picks": 1},
      "Why does chasing late timesheets matter more to you than running an approved payroll without errors?",
      "Why did the ones you picked matter more to you?"),
-    # two picks past the cap (23 words, the own row unnamed): the one-pick form
+    # two picks past the cap (23 words, the own row unnamed): the block's shorter form, *those two* -- spec 179 FR-3
+    # re-pin (keel-cloud 295 FR-3: 293's one-pick form that dropped a pick is gone)
     ("problem.importance", {"{own_short}": "running an approved payroll without errors",
                             "{their_pick}": "getting sign-off from busy signers"}, {"picks": 2},
-     "Why does getting sign-off from busy signers matter more to you than running an approved payroll without errors?",
+     "Why do those two matter more to you than running an approved payroll without errors?",
      "Why did the ones you picked matter more to you?"),
     ("solution.compatibility", {}, {},
      "You said no. What would get in the way of running an approved payroll without errors with Runcheck?",
@@ -242,7 +243,8 @@ def test_the_sense_checks_reasons_in_order():
     # the two-pick line past the cap falls to the one-pick form; a line with no shorter form falls to the fallback
     long_values = {**PAYROLL, "{own_short}": "running an approved payroll without errors",
                    "{their_pick}": "getting sign-off from busy signers"}
-    assert fake.shorter_of("problem.importance", 2) == fake.rung_293("problem.importance")[2]
+    # spec 179 FR-3 re-pin (keel-cloud 295 FR-3): the shorter form is the block's *those two*, never the one-pick form
+    assert fake.shorter_of("problem.importance", 2) == fake.FORMS["problem.importance"]["shorter"]
     assert fake.shorter_of("problem.importance", 1) is None and fake.shorter_of("commercial.price", 0) is None
     assert fake.compose("problem.importance", long_values, picks=2)["reason"] is None
     over = fake.compose("commercial.price", {**PAYROLL, "{band}": " ".join(["one"] * 20)})
@@ -311,14 +313,16 @@ def test_section_seven_is_on_the_nine_rungs_cards_byte_for_byte_the_clouds():
     for key in fake.NO_FOLLOW_UP:
         with pytest.raises(cards.CardError):
             cards.section(cards.card(key), 7)
-    # the cloud's copy is still the pre-162 / pre-175 vendoring (with section 7 on it): it differs in the moved cards
-    # alone and owes the re-vendor (DRIFT #170)
+    # the cloud's copy differs in the moved cards alone and owes the re-vendor: 177's DRIFT #170 (keel-cloud 295 FR-6
+    # re-vendored spec 178's file whole, `ae7f7b05...`), then spec 179 FR-4's two money cards (DRIFT #172)
     assert set(cards.differing_cards(theirs)) <= set(cards.CARDS_MOVED)
-    assert "problem.prevalence" not in cards.differing_cards(theirs) and "commercial.price" not in cards.differing_cards(theirs)
+    assert "problem.prevalence" not in cards.differing_cards(theirs)
     review = _text(JAVA / "application/RespondentReview.java")
     sha = re.search(r'CARDS_SHA256 = "([0-9a-f]{64})"', review).group(1)
-    assert sha == hashlib.sha256(theirs.encode("utf-8")).hexdigest() == \
-        "a679faf01cfaafdaa93e4dae1e67ca6a712fc651552a46d9981a02b6c540c9a3"
+    assert sha == hashlib.sha256(theirs.encode("utf-8")).hexdigest()
+    assert sha in ("a679faf01cfaafdaa93e4dae1e67ca6a712fc651552a46d9981a02b6c540c9a3",      # 293's vendoring
+                   "ae7f7b05665e6e2b11edd27b87baf8be6ed52e3cace272c9772a5f435591b502",      # 295's (spec 178's file)
+                   cards.CARDS_SHA256)                                                        # the re-vendor owed
 
 
 # ------------------------------------------------------------------------------------------- FR-3 the judge

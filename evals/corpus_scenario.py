@@ -4557,6 +4557,13 @@ def _answer_one(j: Journey, person, token: str) -> None:
             j.findings.append({"what": note, "person": person.person,
                                "served": [o.get("optionId") for o in (items.get(vs.PURCHASE_FRICTION_KEY) or {})
                                           .get("options") or []]})
+        # spec 179 FR-2 (keel-cloud 296 FR-2): the one fee's item takes one pick -- a recorded two-step pick read as
+        # the fee it implies, named
+        person, price_as = vs.served_price_pick(j.entry, person, items)
+        for note in price_as:
+            j.findings.append({"what": note, "person": person.person,
+                               "served": [o.get("optionId") for o in (items.get("commercial.price") or {})
+                                          .get("options") or []]})
         for note in sent_as:
             key = vs.PURCHASE_FRICTION_KEY if note.startswith(f"{person.person}: Purchase friction") \
                 else vs.CURRENT_SOLUTION_KEY

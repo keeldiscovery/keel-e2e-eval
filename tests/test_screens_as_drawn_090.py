@@ -19,9 +19,12 @@ from stack.config import load_config
 # ------------------------------------------------------------------------------------- FR-1: the money screens
 
 def test_the_modes_are_134s_words():
-    """keel-web 134 `CHAIN_COST_MODE_WORD`: *A share they lose* (was *A rate they lose*)."""
-    assert vs_screens.CHAIN_MODE_WORD == {"MONEY": "Money they spend", "HOURS": "Time it takes",
+    """keel-web 134 `CHAIN_COST_MODE_WORD`: *A share they lose* (was *A rate they lose*). Spec 179 FR-1 re-pin (keel-web
+    293 FR-5b, keel-cloud 295 FR-10): the cost is the extra -- *Extra money they spend*, *Extra time they spend*."""
+    assert vs_screens.CHAIN_MODE_WORD == {"MONEY": "Extra money they spend", "HOURS": "Extra time they spend",
                                           "RATE": "A share they lose"}
+    assert vs_screens.CHAIN_MODE_WORD_BEFORE_293 == {"MONEY": "Money they spend", "HOURS": "Time it takes",
+                                                     "RATE": "A share they lose"}
 
 
 @pytest.mark.parametrize("payer, core, line", [

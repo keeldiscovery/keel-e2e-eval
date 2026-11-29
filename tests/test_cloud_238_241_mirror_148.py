@@ -449,13 +449,15 @@ def test_the_three_shapes_after_two_failures_are_the_clouds():
     else the founder's own line said to the person, and the Check says so."""
     assert vs.cost_question(True, "shift", None, RANG_OUT) == \
         "Last month, about what percent of the after-hours enquiries per clinic did not get answered?"
+    # spec 179 FR-5 re-pin (keel-cloud 295 FR-2, `ExistingSacrificeNamesTheThingTest` at 6a75dbdd): a count reads
+    # neither the line nor the clause -- the frame
     assert vs.cost_question(False, "night", None, {**LOST_TRACK, "unit": None}) == \
-        "Last month, about how many recipes did you not keep track of?"
+        "Last month, about how many recipes did this issue cost you?"
     served = vs.cost_question(True, "delivery", None, GAVE_UP)
     assert served == "Last year, about what percent of the stored harvest per farm was value you gave up?"
     assert vs.check_note(True, "delivery", GAVE_UP, served) == (
         f'{vs.AS_TYPED_NOTE} "{served}" Reword it as what happens to the thing, in their words.')
-    assert vs.check_note(False, "night", LOST_TRACK, "Last month, about how many recipes did you not keep track of?") \
+    assert vs.check_note(False, "night", LOST_TRACK, "Last month, about how many recipes did this issue cost you?") \
         is None
     assert vs.check_note(True, "delivery", GAVE_UP, None) is None
     for wanted in (RANG_OUT, GAVE_UP):
@@ -467,12 +469,13 @@ def test_the_other_banned_verbs_and_the_place_rung():
     assert vs.cost_question(True, "shift", None, _rate("%", "the export orders", "depot", "month",
                                                         "Export orders that fell through at customs")) == \
         "Last month, about what percent of the export orders per depot did not go through?"
+    # spec 179 FR-5 re-pin (keel-cloud 295 FR-2): a count reads no line -- the frame, the unit as entered
     assert vs.cost_question(False, "night", None, _rate("nights", "the nights on call", None, "month",
                                                          "Nights of sleep they go without")) == \
-        "Last month, about how many nights did you not get?"
+        "Last month, about how many nights did this issue cost you?"
     assert vs.cost_question(True, "shift", None, _rate("callbacks", "the callbacks booked", "office", "month",
                                                         "Callbacks they missed")) == \
-        "Last month, about how many callbacks per office did you not get?"
+        "Last month, about how many callbacks per office did this issue cost you?"
     interest = _rate("%", "the balance", "company", "year", "Interest on cash that sits in the operating account")
     assert vs.loss_clause_wanted(True, "cash review", interest) is True
     assert vs.cost_question(True, "cash review", None, interest) == (
@@ -504,11 +507,14 @@ def test_the_base_is_the_loss_lines_and_the_unit_is_kept():
     assert vs.cost_question(True, "shift", None, owned) == \
         "Last month, about what percent of the workshop's machine hours sat idle?"
     assert vs.stranger_cost_label(owned, "shift", None, True) == "% of machine hours per workshop last month"
+    # spec 179 FR-5 re-pin (keel-cloud 295 FR-2): a count reads neither the line nor the clause -- the frame with the
+    # unit; the unit on both links as entered (*per household* on the person's own link too)
     assert vs.cost_question(True, "shift", None, _rate("deals", "the deals in the pipeline", "sales team", "month",
                                                         "Deals lost to a faster competitor"),
                             "went to a faster competitor") == \
-        "Last month, about how many deals per sales team went to a faster competitor?"
-    assert "per household" not in vs.cost_question(False, "night", None, LOST_TRACK)
+        "Last month, about how many deals per sales team did this issue cost you?"
+    assert vs.cost_question(False, "night", None, LOST_TRACK) == \
+        "Last month, about how many recipes per household did this issue cost you?"
     long_unit = _rate("%", "the after-hours enquiries sent in by patients", "dental clinic", "month",
                       "Enquiries that rang out unanswered")
     assert len(vs.cost_question(True, "shift", None, long_unit).split()) <= vs.STEM_MAX_WORDS

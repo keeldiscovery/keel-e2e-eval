@@ -1054,7 +1054,11 @@ COST_MODE_GROUP = "Measured as"
 #: 134 FR-1, `CHAIN_COST_MODE_WORD`): RATE is *A share they lose* (was *A rate they lose*), and the modes are asked first
 #: and alone, under the page's own line `chain-cost-line` (`costHowLine`, `cost_how_line` below).
 CHAIN_COST_HOW = "How would you put what it costs them?"
-CHAIN_MODE_WORD = {"MONEY": "Money they spend", "HOURS": "Time it takes", "RATE": "A share they lose"}
+#: Spec 179 FR-1 (keel-web 293 FR-5b, keel-cloud 295 FR-10): each mode says the cost is the EXTRA the issue causes --
+#: *Extra money they spend*, *Extra time they spend* (they read *Money they spend*, *Time it takes*); the order the
+#: registry's.
+CHAIN_MODE_WORD = {"MONEY": "Extra money they spend", "HOURS": "Extra time they spend", "RATE": "A share they lose"}
+CHAIN_MODE_WORD_BEFORE_293 = {"MONEY": "Money they spend", "HOURS": "Time it takes", "RATE": "A share they lose"}
 #: keel-web 134 FR-1 (`COST_PAYER_B2B`, keel-cloud 152's `CostEstimate.B2B_PAYER`): who pays on a B2B study.
 COST_PAYER_B2B = "the buyer's organisation"
 

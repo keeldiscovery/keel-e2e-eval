@@ -387,7 +387,7 @@ def no_price_shown(r: dict) -> tuple[bool, Any]:
         "set-up buttons": set_up, "S3 credits note": note.group(0) if note else None}
 
 
-def _expected_kinds(role: dict, *, with_condition: bool = True) -> list[tuple[str, str | None]]:
+def _expected_kinds(role: dict, *, with_condition: bool = True, with_check: bool = True) -> list[tuple[str, str | None]]:
     """A role's spoken order, from what its link is served: the opening, each part's passage and its items in order,
     the pilot ask, thanks. A commercial link opens on the idea (094 FR-B: "its idea lines first" -- the SOLUTION
     passage with no items of its own), then the money side."""
@@ -397,6 +397,11 @@ def _expected_kinds(role: dict, *, with_condition: bool = True) -> list[tuple[st
     where = (role.get("condition") or {}).get("where") if with_condition else None
     if where == "idea":
         out.append(("CONDITION", None))
+    # spec 179 FR-3 (keel-cloud 295 FR-1): the CHECK clip on a link that serves the problem check -- after the opening
+    # (and the screener where one is asked), before the plate or the idea (`role["check"]`, recorded by the leg; absent
+    # on an older record or a set from before 295)
+    if with_check and role.get("check"):
+        out.append(("CHECK", None))
     if role.get("money_film"):
         # spec 175 FR-4 (keel-cloud 288 FR-11b): the money link whose idea film is built -- the plate's two lines, never
         # the idea paragraph; the money part's clip then says the count after the film
@@ -432,7 +437,8 @@ def spoken_order(r: dict) -> tuple[bool, Any]:
                 continue
             said.append((c.get("kind"), c.get("itemId") if c.get("kind") == "ITEM" else None))
         # spec 124 FR-2: a lock from before keel-cloud 194 holds no CONDITION clip and is not refused for it
-        want = _expected_kinds(role, with_condition=any(c.get("kind") == "CONDITION" for c in clips))
+        want = _expected_kinds(role, with_condition=any(c.get("kind") == "CONDITION" for c in clips),
+                               with_check=any(c.get("kind") == "CHECK" for c in clips))
         catches = sum(c.get("kind") == "DIDNT_CATCH" for c in clips)
         unsure = sum(c.get("kind") == "IS_THAT_RIGHT" for c in clips)
         this = said == want and catches == 1 and unsure == 1

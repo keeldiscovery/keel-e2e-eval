@@ -619,7 +619,8 @@ a business study the decision-maker's link) · compare `interval_contains_median
 
 #### 1. What it measures
 
-What the problem already costs them: money they spend, time it takes, or a share they lose, over a period you choose.
+What this issue already costs the people doing the task, over and above the task itself: extra money they spend, extra
+time they spend, or a share they lose, over a period you choose.
 
 #### 2. The options' shape
 
@@ -646,27 +647,38 @@ What the problem already costs them: money they spend, time it takes, or a share
   unit is the founder's as typed, its *per {unit}* kept wherever the equation shows it (*of the reserved GPU hours per
   cluster a month*), said once where the base already names it; with none typed, no *per* at all, never a word from
   the base or the loss line. The time path keeps the people who spend the hours.
-- **The stranger's item -- one value box, code's** (keel-cloud 295; the founder, 2026-11-29: *"too convoluted ... use
-  what people normally speak in the US"*), one plain frame per measure, the issue the film just showed as its object,
-  *you* on every link, the founder's unit as entered on a business link:
-  - hours: *{Opener}, about how many hours{ per unit} did you spend dealing with this issue?*
-  - hours whose base is time they go without: *{Opener}, about how many hours of {the thing} did you miss because of
-    this issue?*
-  - money: *{Opener}, about how much money{ per unit} did this issue cost you?*
-  - a count: *{Opener}, about how many {measure}{ per unit} did this issue cost you?*
-  - a share: *{Opener}, about what percent of {base}{ per unit} went to this issue?*; with no base, *about what percent
-    went to this issue?*
-  *{Opener}* by the period (*Yesterday · Last week · Last month · In the last three months · Last year · The last
-  time*), on *each time* with an occasion *On your last {occasion}*; no period reads as a month. The unit: the founder's
-  as typed, up to three words, on the decision-maker's link only, kept where it is the payer's own; never on a consumer
-  link (the one person is the unit). Within 20 words by the give-way order: the unit, then the thing (the base, the
-  measure's thing), then the plain line. *About*, never *approximately*; never *lose*, *lost*, *miss* (but the hours
-  they went without), *go without* or *fell through*; no circumstance, base or job pasted in (the film said the issue).
-  The founder's loss line is no longer read into the question (keel-cloud 222 and 239's ladders and the writer's clause
-  retire from it; the clause stays read for the brief). The label after the box one plain phrase (*hours per company
-  last week*), the currency before the boxes on money; answered *between ... and ...* (one number fills both). *None*
-  is the number 0 while it is served. Then the one escape; spoken *Or say you can't recall.* **One measure:** the
-  founder's own unit, base and period.
+- **The stranger's item -- one value box, code's** (keel-cloud 295, the founder's final rules of 2026-11-29; the
+  founder: *"too convoluted ... use what people normally speak in the US"*), one plain frame per measure, the issue the
+  film just showed as its object. The two links differ by one thing: on the person's own link the hours lines say
+  *you*; on the decision-maker's (someone else pays for the persona's work) they say *your {persona}* -- the context's
+  people in the plural, their core noun phrase (*construction superintendents*, cut before *at / on / in / who*), one to
+  four words, else *your people*. Everything else is the same on both links:
+  - hours: *{Opener}, about how many extra hours{ per unit} did you spend dealing with this issue?* / *... did your
+    {persona} spend dealing with this issue?*
+  - hours whose base is time they go without: *{Opener}, about how many hours of {the thing}{ per unit} did you miss
+    because of this issue?* / *... did your {persona} miss ...* (the one frame that says *miss*)
+  - money: *{Opener}, about how much extra money{ per unit} did this issue cost you?* -- the same on both links
+  - a count: *{Opener}, about how many {measure}{ per unit} did this issue cost you?* -- the same on both; the loss
+    line is never read on a count
+  - a share: where the founder typed a loss line and today's reading of it (the line's own verb, the writer's clause,
+    the plain not-done, the founder's line said to the person) says it without a neutral verb, that line stands on both
+    links (*... per cluster sat idle?*, *... were never booked?*, *... did not get answered?*), the base in the second
+    person on the own link and as typed on the decision-maker's; else *{Opener}, about what percent of {base}{ per
+    unit} went to this issue?*; with no base, *about what percent went to this issue?*
+  *{Opener}* by the period, the same on both links (*Yesterday · Last week · Last month · In the last three months ·
+  Last year · The last time*); on *each time* with an occasion *On your last {occasion}* on both; no period reads as a
+  month. The unit: the founder's, up to three words, said on BOTH links as entered -- dropped only where the line itself
+  names it: the person answering (*per person*, *per user*, *per employee*), the persona beside it on the
+  decision-maker's hours line (*per engineer* beside *your engineers*), or the base on a line that says the base (*the
+  practice's collections per practice*; the hours missed); on money and a count it always stays. Within 20 words by the
+  give-way order: the persona's form, then *your people*, then the unit, then the thing, then the plain line. *About*,
+  never *approximately*; *extra* on hours and money only (a count, a share and the hours missed would double it);
+  never *lose*, *lost*, *go without* or *fell through*; no circumstance, base or job pasted in (the film said the
+  issue). The label after the box one plain phrase naming the unit on both links as the question does (*hours per
+  company last week*, *conversations per team last month*; none where the unit is the person answering), the currency
+  before the boxes on money; answered *between ... and ...* (one number fills both); the spoken answer line *A number
+  of hours per company last week.* *None* is the number 0 while it is served. Then the one escape; spoken *Or say you
+  can't recall.* **One measure:** the founder's own unit, base and period.
 
 #### 3. For, against, neither
 
@@ -691,10 +703,11 @@ out, and Ability to pay with it.
 #### 5. A good example and a bad example
 
 - **Good (R7 2)** -- Fresco: the founder's time, *30 to 60 hours per site a month on the daily log*; belief
-  *Construction superintendents on commercial jobs already spend 30 to 60 hours per site a month on the daily log.*
-  Decision-maker's link (keel-cloud 295): *Last month, about how many hours per site did you spend dealing with this
-  issue?* [ box ] *hours per site last month* · *None* · *I can't recall*. For: 30 or more; against: under 30, *None*
-  included. Before 295 the line was *... did your team spend on the daily log?*
+  *Construction superintendents on commercial jobs already spend 30 to 60 extra hours per site a month on the daily
+  log.* Decision-maker's link (keel-cloud 295): *Last month, about how many extra hours per site did your construction
+  superintendents spend dealing with this issue?* [ box ] *hours per site last month* · *None* · *I can't recall*; the
+  person's own link *Last month, about how many extra hours per site did you spend dealing with this issue?* For: 30
+  or more; against: under 30, *None* included. Before 295 the line was *... did your team spend on the daily log?*
 - **Bad (R7 0)** -- Palus: the founder's *about 2% of the balance per company a year: interest on cash that sits in the
   operating account*. Stranger: *Last year, about how many days did cash sit in your operating account?* [ box ] *days*.
   **What breaks it:** *how many days* against *2% of the balance* -- the box counts days, the belief is a share of
@@ -756,31 +769,53 @@ What the person who pays would give for it, set against what the problem already
   puts it (a noun phrase naming the product). The belief names the idea the same way and keeps the founder's whole
   range, unit, period and every term they attached: *{deciders} would think {Name} worth {value}.* (a percent: *...
   would think a fee of {value} fair for {Name}.*); *it* only where the study holds no name.
-- **The stranger's item -- code's.** The stem names base, unit and period once (*What would Fresco be worth to you a
-  month, per site?*), with no word that leans on the amount (*small*, *only*, *just*). **Six rungs:** five bands around
-  the founder's lowest price, **one band edge exactly at it**, each the amount alone, no amount in two rungs (*to under*
-  on every band but the last, *or more* on the last), then *I wouldn't pay for this*; then the escape. A percent price
-  serves percent bands; one price first then a plan serves two ladders of six (the one-off, then the plan); free to
-  them serves no item. Spoken in two steps: under the middle band, the middle band, its top or more, or wouldn't pay --
-  *Or say: I can't say.* -- then, after *under* or *over*, the two bands on that side. **One measure:** the price, in
-  the founder's base, unit and period.
+- **The stranger's item -- code's** (keel-cloud 296; the founder, 2026-11-29: *"how much are we willing to pay the
+  product if it fixes the issue?"*). ONE stem on every link, whatever the founder's shape: *If {name} fixed this issue,
+  how much would you pay for it {a month}{, per site}?* -- *it* where the study holds no name; on *each time* *per
+  {pole}*, or *each time* with no unit; a percent asks the fee, *If {name} fixed this issue, what {yearly} fee on {the
+  long-term reserve}{, per site} would feel fair to you?* (*on what it gets back* for what it brings back; the base in
+  the second person on the own link; held under 20 words by dropping the base, then the unit). The unit as entered on
+  both links, dropped where it names the buyer itself (*per company*) or, on the person's own link, the person answering
+  (*per person*). No word that leans on the amount (*small*, *only*, *just*). **One fee, amortized:** every shape is
+  read as one fee over one period -- a fixed fee the low as entered; a percent as entered; one price then a plan the
+  up-front low spread over a year (the plan's periods in a year: 12, 52, 4, 1, 365) plus the plan's low, over the plan's
+  period ($1,000 then $100 a month is $183.33 a month); one price then nothing the one-off over 12 as a monthly fee
+  ($599 once is $49.92 a month); one price then a fee each time cannot be spread, so the one price is asked once and the
+  plan is not asked; free to them serves no item. **Six rungs, one ladder:** five bands around the figure, then *I
+  wouldn't pay for this* (*I wouldn't pay a fee* on a percent); then the escape. On a fixed fee and a percent **one
+  band edge exactly at the founder's low**, each the amount alone, no amount in two rungs (*to under* on every band but
+  the last, *or more* on the last); on a spread figure the ladder's own points around it (never the figure itself as an
+  edge: the stranger never sees it), the band that holds it the middle one. ONE pick on every study locked from 296: no
+  plan step, no second ladder (a study locked before 296 keeps the two it stored). Spoken in two steps: under the
+  middle band, the middle band, its top or more, or wouldn't pay -- *Or say: I can't say.* -- then, after *under* or
+  *over*, the two bands on that side. The founder is told how it is asked, beside the belief (*Asked as about $183 a
+  month, per site*) and on the Price screen (*Strangers are asked one monthly figure, not two. Your $1,000 up front
+  spread over a year, plus $100 a month, is about $183 a month. That is what their answers are read against.*); the
+  overview's price tile says the one figure as the standard (*about $183 a month, per site (your $1,000 up front over a
+  year, plus $100 a month)*). The follow-up's *{band}* is the one item's label over the fee's period (*a site a
+  month*), and below the founder's is below the one fee's floor. **One measure:** the one fee, in the founder's base,
+  unit and period.
 
 #### 3. For, against, neither
 
-- **For:** a band whose lower edge is the founder's low or above -- the founder's band or higher (above the founder's
-  high: *higher than you think*).
-- **Against:** every band below the founder's low (the *Under ...* band included) and `would_not_pay` *I wouldn't pay
-  for this* -- an answer, counted against. On one price first then a plan, a person is for only when both steps are at
-  or above the founder's, and *I wouldn't pay for this* up front is against on both.
+- **For:** a band whose lower edge is the one fee's floor or above -- on a fixed fee or a percent the founder's low
+  (the founder's band or higher; above the founder's high: *higher than you think*); on a spread figure the floor of
+  the band that holds it (*$100 to under $250* counts for $183.33; the or-more edge says $100). Never the up-front
+  alone or the plan alone, never two verdicts.
+- **Against:** every band below that floor (the *Under ...* band included) and `would_not_pay` *I wouldn't pay for
+  this* -- an answer, counted against. A study locked before 296 (two ladders stored) is read as it was served: a
+  person is for only when both steps are at or above the founder's, and *I wouldn't pay for this* up front is against
+  on both.
 - **Neither:** `cant_say` *I can't say* (apart); a guess. Free to them: no item; the line is left out (*Free to them ·
   paid by {role}*).
 - **The bar:** at least 2 in 3 at the founder's price or more. Floor 5.
-- **Balance:** most ladders: two bands below the founder's low and *I wouldn't pay for this* against (three), three
-  bands from the low up for (three). Near the ends of the ladder the split moves (a low at the ladder's first point: one
+- **Balance:** most ladders: two bands below the floor and *I wouldn't pay for this* against (three), three bands
+  from the floor up for (three). Near the ends of the ladder the split moves (a low at the ladder's first point: one
   band below; near its top: one band from it), and code always keeps both sides.
-- **Healthy:** a band edge exactly at the founder's low, at least one band below it and one from it. A ladder whose
-  bands all start at or above the founder's low (or all below it) is not code's ladder: R7 0. A percent of something
-  that is not money is not a price anyone can pay: R7 0.
+- **Healthy:** a band edge exactly at the founder's low on a fixed fee or a percent, at least one band below it and one
+  from it; on a spread figure the figure inside the middle band. A ladder whose bands all start at or above the floor
+  (or all below it) is not code's ladder: R7 0. A percent of something that is not money is not a price anyone can
+  pay: R7 0.
 
 #### 4. The escape
 
@@ -791,11 +826,15 @@ it.
 #### 5. A good example and a bad example
 
 - **Good (R7 2)** -- Fresco: the founder asked *What price do you have in mind for Fresco?*, answered *$800 to $1,000
-  per site a month*; belief *Contractor operations leads would think Fresco worth $800 to $1,000 per site a month.*
-  Stranger: *What would Fresco be worth to you a month, per site?*
+  per site a month*; belief *Contractor operations leads would think Fresco worth $800 to $1,000 per site a month.*,
+  beside it *Asked as $800 a month, per site*. Stranger, on both links: *If Fresco fixed this issue, how much would you
+  pay for it a month, per site?*
   *Under $500 · $500 to under $800 · $800 to under $2,500 · $2,500 to under $5,000 · $5,000 or more · I wouldn't pay
   for this · I can't say.* For: *$800 to under $2,500* and up; against: *Under $500*, *$500 to under $800*, *I wouldn't
-  pay for this*.
+  pay for this*. Codyco, one price then a fee (*€3,000 up front, then €1,000 to €1,500 per hotel a month*): asked as
+  *If Codyco fixed this issue, how much would you pay for it a month, per hotel?* on the one fee €1,250 a month --
+  *Under €500 · €500 to under €1,000 · €1,000 to under €2,500 · €2,500 to under €5,000 · €5,000 or more*; for:
+  *€1,000 to under €2,500* and up.
 - **Bad (R7 0)** -- a percent of a count reaching the options (cycles 7 and 8): *Fresco takes a fee of a percent of the
   daily log. What fee would feel fair to you?* *Under 1% · 1% to under 2% · ...* **What breaks it:** *a percent of the
   daily log* -- the log is not money, so no band is a sum anyone pays, and no answer can stand for or against a price.

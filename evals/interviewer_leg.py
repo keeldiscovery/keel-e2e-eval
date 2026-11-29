@@ -1041,6 +1041,9 @@ def _the_recording(j, wire: _Wire, record: dict) -> None:
                            # spec 124 FR-2 (keel-cloud 194 FR-1): where the link asks its condition aloud -- before the
                            # gate on a gated link, before the idea elsewhere -- and what the clip says
                            "condition": _condition_place(served),
+                           # spec 179 FR-3 (keel-cloud 295 FR-1): the problem check said aloud, where the link serves
+                           # one -- the question as served
+                           "check": _check_place(served),
                            # spec 175 FR-4 (keel-cloud 288 FR-11b): a money link whose idea film is built says the
                            # plate's two lines in place of the idea paragraph
                            "money_film": fake.is_money_film_link(served)}
@@ -1115,6 +1118,13 @@ def _condition_place(served: dict) -> dict | None:
     return {"where": "gate" if served.get("gate") else "idea", "script": fake.condition_clip(condition["question"])}
 
 
+def _check_place(served: dict) -> dict | None:
+    """Spec 179 FR-3 (keel-cloud 295 FR-1, `PassageComposer.checkOf`): `{script}` -- the CHECK clip's words, the
+    problem check's question as served -- for a link that serves one, else None."""
+    script = fake.check_clip(served)
+    return None if script is None else {"script": script}
+
+
 def _framing_words(served: dict, role: dict, *, with_condition: bool = True) -> dict[str, dict]:
     """Spec 050 FR-1 (keel-cloud 101): what each passage of a role must say, from the interview its link serves -- the
     opening whole; the problem passage whole (`{topic} That's the problem. ...`); the idea passage's opening and close
@@ -1131,6 +1141,10 @@ def _framing_words(served: dict, role: dict, *, with_condition: bool = True) -> 
     out = {"OPENING": {"whole": fake.opening(served.get("founderFirstName"), commercial, checked=checked)}}
     if place:
         out["CONDITION"] = {"whole": place["script"]}
+    # spec 179 FR-3 (keel-cloud 295 FR-1): the CHECK clip says the check's question as served, nothing added -- read
+    # where the recording holds one (`role["check"]` on a record since 295)
+    if role.get("check") and with_condition:
+        out["CHECK"] = {"whole": role["check"]["script"]}
     if 1 in counts:
         out["PROBLEM"] = {"whole": fake.problem_passage(served.get("topic") or "", counts[1] - 1, gated=True)
                           if gated and with_condition else fake.problem_passage(served.get("topic") or "", counts[1])}

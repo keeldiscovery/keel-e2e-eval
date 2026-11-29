@@ -70,12 +70,13 @@ def test_the_three_entries_sentences_are_193s_table():
     """keel-cloud `TheCostSentenceNamesWhoReallySpendsTest.theThreeEntriesSentences`, word for word."""
     assert chain_mod.cost_belief(_hours(40, 60, "the incident reports", "officer"), "incident report", "chief",
                                  "Police chiefs", True, **CODE_FOUR) == (
-        "Patrol officers at small and mid-sized police departments already spend 40 to 60 hours a month on the "
+        # spec 179 FR-5 re-pin (keel-cloud 295 FR-10): the hours are the extra
+        "Patrol officers at small and mid-sized police departments already spend 40 to 60 extra hours a month on the "
         "incident reports.")
     assert chain_mod.cost_belief(_hours(8, 16, "the speaking practice they go without", "person"), "practice session",
                                  None, "intermediate and advanced learners of a foreign language", False, **ISSEN) == (
         # spec 141 FR-7 (keel-cloud 227 FR-3): the typed unit kept where the user pays (180's drop retired)
-        "Intermediate and advanced learners of a foreign language already spend 8 to 16 hours per person a month.")
+        "Intermediate and advanced learners of a foreign language already spend 8 to 16 extra hours per person a month.")
     assert chain_mod.cost_belief(
         _rate(10, "the shipments", "terminal", "Charges on freight that is bigger or heavier than the bill says"),
         "inbound shipment", "terminal manager", "Terminal managers", True, **TRANSLOAD) == (
@@ -99,15 +100,16 @@ def test_a_rates_loss_is_its_predicate_when_it_opens_on_a_verb():
 def test_money_keeps_the_deciders_and_a_site_unit_its_shape():
     money = {"mode": "MONEY", "low": 0.90, "high": 0.90, "period": "each", "currency": "USD",
              "base": "staffed call time", "unit": "call minute"}
+    # spec 179 FR-5 re-pin (keel-cloud 295 FR-10; 216's call reversed): the people doing the task spend the extra money
     assert chain_mod.cost_belief(money, None, "support desk lead", "Support desk leads", True,
                                  actor="support agent", actor_plural="support agents on the phones") == (
-        "Support desk leads already spend about $0.90 on staffed call time per call minute, each.")
+        "Support agents on the phones already spend an extra $0.90 on staffed call time per call minute, each.")
     assert chain_mod.cost_belief(_hours(30, 60, "the daily log", "site"), None, "general contractor",
                                  "General contractors", True, **SUPERS) == (
-        "Site superintendents already spend 30 to 60 hours per site a month on the daily log.")
+        "Site superintendents already spend 30 to 60 extra hours per site a month on the daily log.")
     assert chain_mod.cost_belief(_hours(2, 3, "the shifts they miss", "site"), None, "general contractor",
                                  "General contractors", True, **SUPERS) == (
-        "Site superintendents already spend 2 to 3 hours per site a month.")
+        "Site superintendents already spend 2 to 3 extra hours per site a month.")
     assert chain_mod.own_noun("officers", **{"actor": "patrol officer", "actor_plural": CODE_FOUR["actor_plural"]})
     assert not chain_mod.own_noun("site", **SUPERS)
 
