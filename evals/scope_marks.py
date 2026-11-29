@@ -54,9 +54,11 @@ QUESTION = {"PROBLEM": "Should you build it?", "SOLUTION": "Does it fit?",
 DECISION_WORDS = {"BUILD": "Build", "BUILD_BUT_CHANGE": "Build, but change it", "NOT_YET": "Not yet",
                   "KEEP_INTERVIEWING": "Keep interviewing"}
 #: keel-web 109 `ScopePlan`: the plan card's lines (the registry's names, design §9).
+#: Spec 175 FR-2 (keel-cloud 288 FR-17, registry 9; keel-web 284 FR-14 `SCOPE_PLAN`): the money plan's five -- Commitment
+#: retired; the six before it are `PLAN_LINES_BEFORE_288` (a plan card still drawing them is read by them).
 PLAN_LINES = {"PROBLEM": ["Prevalence", "Frequency", "Importance", "Current solution"],
-              "COMMERCIAL": ["Existing sacrifice", "Price", "Ability to pay", "Buyer and payer", "Purchase friction",
-                             "Commitment"]}
+              "COMMERCIAL": ["Existing sacrifice", "Price", "Ability to pay", "Buyer and payer", "Purchase friction"]}
+PLAN_LINES_BEFORE_288 = {"COMMERCIAL": PLAN_LINES["COMMERCIAL"] + ["Commitment"]}
 PLAN_SCOPE = {"PROBLEM": "problem", "SOLUTION": "solution", "SOLUTION_COMMERCIAL": "solution-money",
               "COMMERCIAL": "money"}
 BADGE = {"PROBLEM": "Problem", "SOLUTION": "Solution", "SOLUTION_COMMERCIAL": "Solution + money", "COMMERCIAL": "Money"}
@@ -118,7 +120,7 @@ def sc1(record: dict) -> dict:
         faults.append({"plan scope": plan.get("scope"), "want": PLAN_SCOPE.get(scope)})
     if (plan.get("badge") or "").strip() != BADGE.get(scope):
         faults.append({"badge": plan.get("badge"), "want": BADGE.get(scope)})
-    if scope in PLAN_LINES and plan.get("lines") != PLAN_LINES[scope]:
+    if scope in PLAN_LINES and plan.get("lines") not in (PLAN_LINES[scope], PLAN_LINES_BEFORE_288.get(scope)):
         faults.append({"lines": plan.get("lines"), "want": PLAN_LINES[scope]})
     if record.get("created") != scope:
         faults.append({"create request scope": record.get("created"), "want": scope})

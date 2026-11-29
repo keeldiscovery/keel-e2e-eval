@@ -5851,7 +5851,7 @@ def _refusal(body) -> str | None:
 def expected_status(entry, key: str) -> str:
     """The entry's own status for `key`, read through keel-cloud 269 (spec 161 FR-6, `corpus.expected_269`: Frequency on
     the five rows -- always asked, `frequency_fits` retired -- and Current solution not asked)."""
-    read = corpus_mod.expected_269(entry.id, entry.expected) or {}
+    read = corpus_mod.expected_269(entry.id, entry.expected, registry=getattr(entry, "registry", None)) or {}
     return str(((read.get("standings") or {}).get(key) or {}).get("status") or "").upper()
 
 

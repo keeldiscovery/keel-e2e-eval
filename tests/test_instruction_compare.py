@@ -185,8 +185,12 @@ def test_keel_clouds_engine_agrees_with_corpus_r10_on_all_108_checks(tmp_path):
     assert all(s.measured for s in scores), [s.reason for s in scores if not s.measured][:1]
     # spec 161 FR-6 (keel-cloud 269): the corpus read through 269 -- Current solution not asked, one check fewer an
     # entry (101 of the 108), and the moved Frequency rows and PROBLEM verdicts (`corpus.SPEC_269_MOVES`) agreed
-    assert [s.checks for s in scores] == [14, 14, 14, 14, 15, 15, 15]
+    # spec 175 FR-2 (keel-cloud 288 FR-17): on registry 9 Commitment is retired too -- one check fewer again (94), and
+    # 06-repeatline's money verdict moved (`corpus.SPEC_288_COMMERCIAL`)
+    at_288 = corpus_mod.through_288_on(registry)
+    want = [13, 13, 13, 13, 14, 14, 14] if at_288 else [14, 14, 14, 14, 15, 15, 15]
+    assert [s.checks for s in scores] == want
     mismatches = [(s.entry_id, m["key"], m["expected"], m["produced"]) for s in scores for m in s.mismatches]
-    assert sum(s.checks for s in scores) == 101
+    assert sum(s.checks for s in scores) == sum(want)
     assert mismatches == [], mismatches
-    assert sum(s.agreed for s in scores) == 101
+    assert sum(s.agreed for s in scores) == sum(want)

@@ -1840,6 +1840,8 @@ def _check_keys(entry: Entry, registry) -> None:
     # five rows' by one rule (`spec269_frequency`), never the registry's fixed codes
     retired = {k for k in RETIRED_269 if k not in registry_keys}
     through_269 = bool(retired)
+    # spec 175 FR-2 (keel-cloud 288 FR-17): against registry 9 Commitment's records are read as not asked, the same way
+    retired |= {k for k in RETIRED_288 if k not in registry_keys}
     # spec 162 FR-6 (keel-cloud 272): against registry 7 the solution's three are read through 272 -- each recorded row and
     # pick read yes or no by one rule (`spec272_solution`), the founder's recorded list as the bin code writes
     through_272 = through_272_on(registry)
@@ -2213,6 +2215,13 @@ FREQUENCY_FOR_269 = ("every_time", "most_times")
 DEFAULT_BIN_269 = "p_60_80"
 #: keel-cloud 269 FR-5: the dimension the PROBLEM study no longer asks.
 RETIRED_269 = ("problem.current_solution_satisfaction",)
+#: Spec 175 FR-2 (keel-cloud 288 FR-17, judgement call 12; no corpus revision): the dimension the money study no longer
+#: asks -- its standing dropped, its picks not asked.
+RETIRED_288 = ("commercial.commitment",)
+#: keel-cloud `VectorCorpusFixture.SPEC_288_COMMERCIAL`: the golden COMMERCIAL verdict Commitment's retirement moves --
+#: 06-repeatline's money stage, decided by Commitment's split, now the worst of the rest (Existing sacrifice too few to
+#: call: spec 246's hours never compare with dollars); the other six stand as recorded.
+SPEC_288_COMMERCIAL = {"06-repeatline": ("TOO_FEW_TO_CALL", "commercial.existing_sacrifice")}
 
 
 def spec269_frequency(recorded, of: int):
@@ -2266,17 +2275,34 @@ SPEC_246_MOVES = {"06-repeatline": {"commercial.existing_sacrifice": {
     "median": None}}}
 
 
-def expected_269(entry_id: str, expected: dict | None) -> dict | None:
+def through_288_on(registry) -> bool:
+    """Spec 175 FR-1 / FR-2: whether `registry` is read through keel-cloud 288 -- a registry at 9 or past (Commitment
+    retired: not among its keys). None, or a registry before 9 (the eval's own slice at 4), is read as before."""
+    if registry is None:
+        return False
+    try:
+        return COMMITMENT_288 not in set(registry.keys())
+    except Exception:  # noqa: BLE001 - an unknown shape is read as before
+        return False
+
+
+COMMITMENT_288 = "commercial.commitment"
+
+
+def expected_269(entry_id: str, expected: dict | None, *, registry=None) -> dict | None:
     """keel-cloud `VectorCorpusFixture.expected()` (spec 269, and the spec 246 move it carries): the recorded `expected`
     with Current solution's standing dropped, the golden Frequency row and PROBLEM verdict moved, 06-repeatline's
-    Existing sacrifice read as 246 reads it -- a copy; the record is never rewritten."""
+    Existing sacrifice read as 246 reads it -- a copy; the record is never rewritten. Spec 175 FR-2 (keel-cloud 288
+    FR-17): against a `registry` read through 288 (`through_288_on`: Commitment retired) Commitment's standing dropped
+    too and 06-repeatline's money verdict moved (`SPEC_288_COMMERCIAL`); a registry before 9 keeps them as recorded."""
     if not isinstance(expected, dict):
         return expected
+    at_288 = through_288_on(registry)
     import copy as _copy                                                    # noqa: PLC0415
     read = _copy.deepcopy(expected)
     standings = read.get("standings")
     if isinstance(standings, dict):
-        for key in RETIRED_269:
+        for key in RETIRED_269 + (RETIRED_288 if at_288 else ()):   # spec 175 FR-2: Commitment retired on 9
             standings.pop(key, None)
         for key, fields in (SPEC_246_MOVES.get(str(entry_id)) or {}).items():
             if isinstance(standings.get(key), dict):
@@ -2307,6 +2333,10 @@ def expected_269(entry_id: str, expected: dict | None) -> dict | None:
     solution = SPEC_272_SOLUTION.get(str(entry_id))
     if solution and isinstance(read.get("vector_verdicts"), dict):
         read["vector_verdicts"]["SOLUTION"] = {"verdict": solution[0], "deciding": solution[1]}
+    # spec 175 FR-2 (keel-cloud 288 `SPEC_288_COMMERCIAL`): the money verdict Commitment's retirement moves
+    commercial = SPEC_288_COMMERCIAL.get(str(entry_id)) if at_288 else None
+    if commercial and isinstance(read.get("vector_verdicts"), dict):
+        read["vector_verdicts"]["COMMERCIAL"] = {"verdict": commercial[0], "deciding": commercial[1]}
     return read
 
 

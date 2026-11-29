@@ -145,19 +145,19 @@ DECISION_CHANGE = {
                    "also": {"line": CURRENT_SOLUTION_KEY,
                             "sentence": "Current solution split them too, only 3 of 8 say today's way falls short, and 5 did "
                                         "not."}},
+    # spec 175 FR-2 (keel-cloud 288 FR-17, `DecisionChangeCorpusTest`): Commitment was 05-paidly's money stage's one
+    # line holding -- retired, the stage is at zero holding and the label Not yet (spec 128 FR-8); it read *Build, but
+    # change the cost you put on the problem: ... Change the price too: ...*
     "05-paidly": {"line": SACRIFICE_KEY,
-                  "sentence": "Build, but change the cost you put on the problem: the middle cost was $58.33 a month "
-                              "against your $100 to $300 a month.",
+                  "sentence": "Not yet: Existing sacrifice did not hold, the middle cost was $58.33 a month against "
+                              "your $100 to $300 a month.",
                   "also": {"line": PRICE_KEY,
-                           "sentence": "Change the price too: 3 of 8 put it below your $60 to $100 a month."}},
+                           "sentence": "Price split them too, 3 of 8 put it below your $60 to $100 a month."}},
+    # spec 175 FR-2 (keel-cloud 288 FR-17): Commitment's *Change the first step you ask for too: only 4 of 7 would
+    # introduce us to the practice's IT supplier, and 3 did not.* goes with it
     "06-repeatline": {"line": "solution.relative_advantage",
                       "sentence": "Build, but change what it does better: only 3 of 9 said it would have gone "
-                                  "better, 3 of them a lot, and 6 did not.",
-                      "also": {"line": COMMITMENT_KEY,
-                               # spec 118 FR-1 (keel-cloud 180 FR-4, no neutral): the yes after a short call counts
-                               # for -- 2 + 2 of 7 (`build/brief-facts/06-repeatline.json` at keel-cloud-docs f3f0d99e)
-                               "sentence": "Change the first step you ask for too: only 4 of 7 would introduce us to the "
-                                           "practice's IT supplier, and 3 did not."}},
+                                  "better, 3 of them a lot, and 6 did not."},
     # spec 086 (keel-cloud 152, `DecisionChangeCorpusTest`): the founder's Prevalence phrase is the bin's share now
     "07-mulchrun": {"line": GATE_KEY,
                     "sentence": "Not yet: Prevalence did not hold, 9 of 12 had it in the last 2 weeks against your "
@@ -205,16 +205,23 @@ def could_phrase(condition: str) -> str:
     return f"said {lowered}"
 
 
-def _expected(entry) -> dict | None:
+def _expected(entry, registry=None) -> dict | None:
     """Spec 161 FR-6, FR-8: the entry's `expected` read through keel-cloud 269 (`corpus.expected_269`: Frequency's row
-    on the five rows, Current solution not asked) -- the facts keel-cloud writes are the engine's on that read."""
-    return corpus_mod.expected_269(entry.id, entry.expected)
+    on the five rows, Current solution not asked) -- the facts keel-cloud writes are the engine's on that read. Spec 175
+    FR-2: on a registry at 9 (`registry`, else the one the entry is bound to) read through 288 too -- Commitment's
+    standing dropped, 06-repeatline's money verdict moved."""
+    return corpus_mod.expected_269(entry.id, entry.expected,
+                                   registry=registry if registry is not None else getattr(entry, "registry", None))
 
 
 #: keel-cloud 269 FR-3 (`BriefFacts.FREQUENCY_LINE`): Frequency's card line after *k of n*.
 FREQUENCY_LINE = "say most times or every time"
 #: keel-cloud 269 FR-5: not asked -- no card, no row, no fact.
 RETIRED = ("problem.current_solution_satisfaction",)
+#: Spec 175 FR-2 (keel-cloud 288 FR-17): Commitment is retired by the registry itself -- at 9 it is none of its keys, so
+#: no card, no bar and the money verdict over five follow from iterating the registry; a registry before 9 still draws
+#: its card (and its standing is kept, `_expected`).
+
 
 
 def _count(standing: dict, name: str = "inside") -> str:
@@ -428,7 +435,7 @@ def card(entry, dimension, standing: dict, *, clause: str | None = None) -> dict
 
 def cards_for(entry, registry) -> list:
     """`BriefFacts.cards[]`: one card a calibrated dimension, in registry order (twelve on B2C, thirteen on B2B)."""
-    standings = (_expected(entry) or {}).get("standings") or {}
+    standings = (_expected(entry, registry) or {}).get("standings") or {}
     return [card(entry, d, standings.get(d.key) or {}) for d in registry.calibrated(entry.b2b())
             if d.key not in RETIRED]
 
@@ -597,7 +604,7 @@ def vectors_for(entry, cards: list | None = None) -> list:
 def decision(entry, registry) -> dict:
     """`BriefFacts.decision` (§4.2 as 082 amended it), over **every** dimension (D3, 089 FR-006)."""
     verdicts = {v["vector"]: v["verdict"] for v in vectors_for(entry)}
-    standings = (_expected(entry) or {}).get("standings") or {}
+    standings = (_expected(entry, registry) or {}).get("standings") or {}
     problem = [standings.get(d.key) or {} for d in registry.calibrated_slice("PROBLEM", entry.b2b())
                if d.key not in RETIRED]
     not_tested = [v for v in VECTORS if verdicts.get(v) == "NOT_TESTED"]
@@ -643,7 +650,7 @@ def broke_of(entry, cards: list, vector: str) -> dict | None:
 
 def not_asked(entry, registry, vector: str) -> list:
     """089 FR-002's `notAsked`: left out; Ability to pay derived on B2C; Purchase friction on B2C."""
-    standings = (_expected(entry) or {}).get("standings") or {}
+    standings = (_expected(entry, registry) or {}).get("standings") or {}
     out = []
     for d in registry.slice(vector):
         if d.key in RETIRED:
