@@ -630,8 +630,11 @@ What the problem already costs them: money they spend, time it takes, or a share
   range (low above 0; a percent at most 100), the base and the unit (the founder's words, 1 to 8 words, no digits; the
   base required on a rate), and one period of six -- a day, a week, a month, a quarter, a year, each (*each time*); the
   periods never share a list with the modes. The founder's mode, measure and numbers are kept exactly: money is never a
-  count, a count never shown with %, no number rounded. Code writes the question and the belief: *What does this
-  problem cost {payer} today?* and *The problem already costs {deciders} {value}.* -- the heading's payer and the
+  count, a count never shown with %, no number rounded. Code writes the question and the belief: *How would you put
+  the cost of dealing with this issue to {payer}?* (keel-cloud 295 FR-10; *What does this problem cost {payer} today?*
+  before it, and the screen's *How would you put the cost of {the occasion}?* until then -- the occasion was never the
+  issue, the founder said: it is the pain the limitations cause) and *The problem already costs {deciders} {value}.*;
+  with no base typed the belief says *dealing with this issue* (hours) or *on this issue* (money), never the occasion. -- the heading's payer and the
   belief's {deciders} one and the same, the unit that pays, in the plural (keel-cloud 216, 227): on a business study
   the organisation the people work at, as the context names it (*hotel groups*, *venture-backed startups*); where the
   user pays, the people; never a role inside it (*operations leads*, *finance leads*, *the director*). A count is a
