@@ -88,8 +88,9 @@ def test_twelve_cards_in_the_registrys_order(registry):
 def test_a_card_is_the_text_between_its_markers_and_nothing_above_the_first():
     body = _body("solution.compatibility")
     assert body.startswith("### Compatibility · `solution.compatibility`")
-    assert _flat(body).endswith("question so the person cannot tell which way of working is meant (keel-cloud 271 "
-                                "judgement call 6).")
+    # spec 177 FR-2 (keel-cloud 293): the card ends on its section 7, the follow-up
+    assert _flat(body).endswith("*What would get in the way of {task_ing} with {name}?* A line past 20 words (a long "
+                                "job with a long name) is the fallback.")
     assert "**What a card is.**" not in body and "<!--" not in body
     assert cards.card_for(None, TEXT) is None and cards.card_for("", TEXT) is None
     assert cards.card_for("problem.no_such_row", TEXT) is None

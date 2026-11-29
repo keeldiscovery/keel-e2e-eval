@@ -29,8 +29,12 @@ CARDS_PATH = Path(__file__).resolve().parent / "readers" / "dimensions.md"
 #: 277's vendored card (*In {window}, have you encountered this issue?*, the clause noted, never refused); spec 162's
 #: digest was dbcb2196... Spec 175 FR-1 (keel-cloud 288 judgement call 12: "its card stays in the vendored
 #: dimension-cards.md; keel-e2e-eval owes its removal"): re-pinned after Commitment's card was retired (eleven cards,
-#: five of the money) and Buyer and payer's rows said at 9 words; spec 170's digest was aec2abb9...
-CARDS_SHA256 = "c8438957a2ff25551443f779533a0300e24098376dcbc2b78e97b99e62194aed"
+#: five of the money) and Buyer and payer's rows said at 9 words; spec 170's digest was aec2abb9... Spec 177 FR-2
+#: (keel-cloud 293 FR-6, D6): re-pinned after section 7 (the follow-up: the founder's wording with its placeholders, its
+#: forms, its fallback) was put on the nine rungs' cards, byte for byte as the cloud's `dimension-cards.md` carries it
+#: (sha256 a679faf0...); the cloud's copy is still the pre-162 / pre-175 vendoring with section 7 on it, so it differs
+#: from this one in `CARDS_MOVED` alone and owes the re-vendor (DRIFT #170); spec 175's digest was c8438957...
+CARDS_SHA256 = "479c10ae84654492639d4b780c19ac965323555d41fa3997428da023f27f0efb"
 #: The cards spec 162 moved; until keel-cloud vendors them its copy differs from this one in these alone. Spec 170 FR-2b:
 #: unchanged -- Prevalence (which keel-cloud 277 re-cut) now reads as the cloud's, so it never joins them.
 CARDS_MOVED_162 = ("problem.frequency", "solution.compatibility", "solution.relative_advantage",
