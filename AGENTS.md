@@ -869,6 +869,14 @@ moment asked on beat 2, `story_screens.moment_answer`, the other tasks beat 6); 
 and the money link's own opening, plate and count (`solution_surfaces.money_link_faults`); the title alone where the page
 draws one box (`vectors_script.role_from_title`), the Commitment step not walked, `purchase-steps` read
 (`corpus_scenario._read_purchase_steps`). DRIFT #156-#161.
+Spec 176 (keel-cloud 292 / keel-web 291, contract 103, 2026-11-29): the No-sayer walked -- every `transcribe` read with
+its `window` and held to 292's rule (`interviewer_fake.WINDOWS`, `window_faults`; `three_views_strangers.window_checks` on
+every orb and face walk; the harness's own dry-run and recorded-link transcribes say it), the answers block
+(`three_surfaces.follow_ups_of`, `answers_block_faults`, `timeline_faults`, `cap_faults`, `insights_quotes_faults`), the
+founder's popup read on keel-web 291's selectors (`three_views.founder_popup`), a why's rung read by its phrase
+(`three_surfaces.rung_of_why`; keel-cloud 293 fills the line), `make e2e-176` (the payroll problem on the wire, the two
+walks of 292, `runs/176/<cloud>-<web>/report.md` naming `MAX_FOLLOW_UPS` = 2); `three_views.CONTRACT` 103. DRIFT
+#162-#166.
 
 **The context walker turns two pages** (spec `097-the-context-walker-turns-two-pages`, 2026-10-30; keel-web 141,
 keel-web `1d83a28`). Where a gate is served step 1 is two screens on one route: `Corridor.context` types the four fields
