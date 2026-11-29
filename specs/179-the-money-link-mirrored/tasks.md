@@ -148,7 +148,34 @@ The main checkout's `.venv` (symlinked); the siblings the main checkouts (keel-c
 - **Base** (`f3b1c44`'s tree, 16:41-16:49 ET, 530 s): **126 failed, 6294 passed, 200 skipped** (spec 177's final was
   125 / 6303 / 192 on its siblings; the siblings moved under it -- keel-cloud 295 / 296, keel-web 293 -- which is the
   re-measure the brief asks for).
-- **Final**: (filled in below once the run lands)
+- **Final** (this tree at `efd8922`, 17:32-17:40 ET, 445 s): **126 failed, 6411 passed, 192 skipped**.
+
+Against the base, by name (`comm` over the FAILED / ERROR lines):
+
+- **New reds of this spec's: none.** Six names are red in the final run and not in the base's list, and none is this
+  spec's: `test_instruction_spoken.py`'s four (`..._marks_those_alone`, `..._ability_four...`,
+  `..._keeps_every_rule_and_nothing_is_known_apart`, `..._follows_registry_revision_13s_five_changes`),
+  `test_lock_frontier_110::test_a_record_written_after_170_keeps_every_rule` and
+  `test_haiku_5_5_121::test_the_request_matches_keel_clouds_own_record_where_the_checkout_has_it` -- each reads a
+  build output in the keel-cloud-docs checkout (`build/haiku-5-5-requests.txt` is dated 16:45:42 ET, written by a
+  gradle run in that checkout while the base run was going; the spoken record and brief facts beside it), so the base
+  run skipped them (200 skipped) and the final run meets them (192 skipped); run now on the base tree
+  (`git archive f3b1c44`, the same siblings) the same six are red the same way (17:33 ET). Owed to those files' own
+  pins against the sibling's record, not to this spec.
+- **Base reds turned green: six**, by name --
+  `test_dimension_cards_131::test_the_card_says_its_rows_meaning_word_for_word[commercial.existing_sacrifice]` (the
+  card's meaning the registry's 295 words), `test_interviewer_marks::test_the_kinds_are_keel_clouds_own` and
+  `test_the_strangers_conversation_174::test_the_kinds_and_the_player_lines_are_cloud_287s` (CHECK in the enum),
+  `test_lock_frontier_110::test_the_mirror_is_keel_clouds_seventeen_worked_cases` (the 17 fixtures' questions and
+  labels on 295's frames and 296's labels), `test_the_follow_ups_judged_177::test_the_fallbacks_forms_second_stem_and_headings_are_the_registrys`
+  (Importance's `shorter`) and `::test_section_seven_is_on_the_nine_rungs_cards_byte_for_byte_the_clouds` (the
+  cloud's cards sha pin moved).
+- **+117 passed**: the spec's 109, the six greens, and the moved pins' re-runs.
+- **The other 120 reds are the base's** (the same names), owed elsewhere: keel-web 284-293's selectors and words (154,
+  `test_interviewer_screens`, 157, 159, 075, 076, 092, 130, 172, the ladder test's keel-web pins), keel-cloud
+  289-296's contracts on the 13x / 14x mirrors and their old cards digests (`test_the_reader_digest_is_*`), 161's
+  `== CONTRACT` pin, 088, 089, 110's registry-codes pin, 121, 087, 133's Commitment example, `test_report_marks`'
+  headings.
 
 ## What keel-cloud 295 / 296 and keel-web 293 / 294 did that the spec did not foresee
 
@@ -170,7 +197,9 @@ The main checkout's `.venv` (symlinked); the siblings the main checkouts (keel-c
 | `90b69bc` | T2 | FR-2 the one-fee stem, the amortization, the floor, the askedAs words, the brief's line, the one-fee pick, `unit_of`, the chain median |
 | `1c832c4` | T3 | FR-3 the CHECK clip, WINDOW_MISSING, *those two*, `said_back`, the judge's two rules |
 | `a0c78a5` | T4 | FR-4 the two cards refreshed, the digest moved, the example pins |
-| (this commit) | T5 | the spec's tests, the moved pins, DRIFT #172-#176, this file |
+| `7906fa7` | T5 | the spec's tests, the moved pins, DRIFT #172-#176, this file |
+| `efd8922` | T5 | the 123 belief pins moved |
+| (this commit) | T5 | the final `make unit` line, this file |
 
 ## Open
 
