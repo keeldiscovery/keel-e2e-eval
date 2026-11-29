@@ -159,7 +159,9 @@ def test_the_golden_walk_is_unchanged_under_all(countly):
     """FR-1 / FR-6: an entry as written is ALL, and its script, plan and people are exactly today's."""
     assert countly.scope == "ALL" and vs.scope_vectors(countly) == vs.VECTORS
     # spec 161 (keel-cloud 269 FR-5): Current solution's redraft is gone with it -- two PROBLEM jobs, no `answer_parts`
-    assert [v for v, _ in vs.calibration_jobs(countly)] == ["PROBLEM"] * 2 + ["SOLUTION"] * 4 + ["COMMERCIAL"] * 3
+    # spec 175 FR-5 (keel-cloud 288): the Commitment step is not walked on registry 9 -- its redraft gone with it
+    money = 2 if vs.commitment_retired(countly) else 3
+    assert [v for v, _ in vs.calibration_jobs(countly)] == ["PROBLEM"] * 2 + ["SOLUTION"] * 4 + ["COMMERCIAL"] * money
     assert vs.respondent_jobs(countly) == [(1, vs.LINK_PRIMARY)]
     # spec 154 FR-0 (keel-cloud 229): Importance's draft is handed `problem_clause`, a second key set of its own
     assert set(vs.generate(countly).screens) == {"CONTEXT_INTERPRET", "PROBLEM_INTERPRET", "SOLUTION_MECHANISM",
@@ -249,7 +251,9 @@ def test_money_alone_s_expected_walk(countly):
     # spec 154: the money study's lists (Current solution is the problem's) -- the base set and its repair twin alone
     assert set(script) == {"CONTEXT_INTERPRET", "PROBLEM_INTERPRET", "SOLUTION_MECHANISM", "CALIBRATION_QUESTIONS",
                            "CALIBRATION_QUESTIONS" + vs.REPAIR_SUFFIX, "THEMES"}
-    assert [r["result"]["vector"] for r in script["CALIBRATION_QUESTIONS"]] == ["COMMERCIAL"] * 4
+    # spec 175 FR-5: Commitment's redraft not walked on registry 9
+    assert [r["result"]["vector"] for r in script["CALIBRATION_QUESTIONS"]] == \
+        ["COMMERCIAL"] * (3 if vs.commitment_retired(seed) else 4)
     assert vs.chained_out_of_scope(seed) == ()
     assert vs.respondent_jobs(seed) == [] and not vs.serves_gate(seed) and not vs.primary_link(seed)
     assert [vs.plan_keys(seed, part, vs.LINK_PRIMARY) for part in (1, 2, 3)] == [[], [], []]

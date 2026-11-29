@@ -198,15 +198,17 @@ def test_the_chain_writes_the_scope_s_calibrations_alone(tmp_path, countly, scop
 def test_money_alone_scripts_the_money_slice_and_its_redrafts_alone(countly):
     seed = _seed(countly, "COMMERCIAL")
     assert vs.calibration_jobs(seed)[0] == ("COMMERCIAL", None)
-    assert [v for v, _ in vs.calibration_jobs(seed)] == ["COMMERCIAL"] * 4
-    assert [r["result"]["vector"] for r in vs.generate(seed).screens["CALIBRATION_QUESTIONS"]] == ["COMMERCIAL"] * 4
+    # spec 175 FR-5 (keel-cloud 288): Commitment's redraft is not walked on registry 9
+    jobs = 3 if vs.commitment_retired(seed) else 4
+    assert [v for v, _ in vs.calibration_jobs(seed)] == ["COMMERCIAL"] * jobs
+    assert [r["result"]["vector"] for r in vs.generate(seed).screens["CALIBRATION_QUESTIONS"]] == ["COMMERCIAL"] * jobs
 
 
 @pytest.mark.parametrize("scope, rows", [
     ("COMMERCIAL", _rows(["PROBLEM", "SOLUTION"] + ["COMMERCIAL"] * 4)),     # DRIFT #97 as filed
     ("COMMERCIAL", _rows(["SOLUTION"] + ["COMMERCIAL"] * 4)),
     ("PROBLEM", _rows(["PROBLEM"] * 3 + ["SOLUTION"])),
-    ("COMMERCIAL", _rows(["COMMERCIAL"] * 3)),                                # a redraft missing
+    ("COMMERCIAL", _rows(["COMMERCIAL"] * 2)),                                # a redraft missing (spec 175: 3 on 288)
     ("COMMERCIAL", _rows([])),                                                # no slice for the vector in scope
     ("COMMERCIAL", _rows(["COMMERCIAL"] * 4, status="RESULT_INVALID")),
 ])
