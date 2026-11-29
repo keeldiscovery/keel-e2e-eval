@@ -490,7 +490,9 @@ def story_wire_checks(run: Run, leg: Leg, label: str, beats: dict, story: dict, 
                       rows: list[str], said: dict, view: str) -> None:
     """Spec 161 FR-1 on the wire (keel-cloud 268, contract 87): each beat read as keel-cloud 268 reads it -- beat 3's
     limitations (and its way, or the one ask where the words named none), beat 4's cost, beat 7's other tasks, beat 6
-    owed only where beat 2 named no moment -- and the story's slots after the last beat."""
+    owed only where beat 2 named no moment -- and the story's slots after the last beat. Spec 175 FR-3 (keel-cloud 288,
+    contract 99): six beats -- beat 2 asked the moment where the words named none (code's *And when does that come up
+    for them?*, staying on 2), the other tasks beat 6; 268's checks where the script still tells seven."""
     def body(n: int) -> dict:
         b = beats.get(n) or {}
         return ((b.get("way") or b.get("put") or {}).get("body") or {})
@@ -522,18 +524,39 @@ def story_wire_checks(run: Run, leg: Leg, label: str, beats: dict, story: dict, 
               4 in beats and (telling != "script" or _bare(read4.get("cost")) == _bare(cost)) and bool(read4.get("cost")),
               screen="define/story/4", view=view, detail={"cost": read4.get("cost"), "want": cost,
                                                           "readback": body(4).get("readback")}, stop=False)
-    owed = ss.moment_beat(run.readings) == ss.WHEN_BEAT
-    leg.check(run, f"{label}: beat 6 (*When does that come up?*) asked {'because beat 2 named no moment' if owed else 'never: beat 2 named the moment'}",
-              (ss.WHEN_BEAT in beats) == owed, screen="define/story/6", view=view,
-              detail={"beats": sorted(beats), "owed": owed}, stop=False)
+    tasks_beat = ss.other_tasks_beat(run.readings)
+    if ss.is_288_script(run.readings):
+        # spec 175 FR-3 (keel-cloud 288 FR-4): the moment asked on beat 2 where the words named none -- code's one ask,
+        # `next` 2, the job written; the answer read as the moment; no late when, `/turns/7` never sent
+        owed = ss.moment_asked(run.readings)
+        b2 = beats.get(2) or {}
+        first2 = ((b2.get("put") or {}).get("body") or {})
+        moment = ((((b2.get("way") or {}).get("body") or {}).get("story") or {}).get("person") or {}).get("when") \
+            if owed else None
+        leg.check(run, f"{label}: beat 2 asked the moment (*{ss.WHEN_ASK}*) "
+                       + ("because its words named none -- `next` 2 with the job written, the next words read as the "
+                          "moment (keel-cloud 288 FR-4)" if owed else "never: its words named the moment")
+                       + "; no beat past 6",
+                  ((b2.get("ask") == ss.WHEN_ASK and str(first2.get("next")) == "2"
+                    and bool((b2.get("way") or {}).get("body")) and bool(moment)) if owed
+                   else first2.get("ask") != ss.WHEN_ASK) and max(beats or [0]) <= ss.LAST_BEAT,
+                  screen="define/story/2 (the moment's ask)", view=view,
+                  detail={"ask": b2.get("ask") or first2.get("ask"), "next": first2.get("next"), "owed": owed,
+                          "when": moment, "beats": sorted(beats)}, stop=False)
+    else:
+        owed = ss.moment_beat(run.readings) == ss.WHEN_BEAT_268
+        leg.check(run, f"{label}: beat 6 (*When does that come up?*) asked {'because beat 2 named no moment' if owed else 'never: beat 2 named the moment'}",
+                  (ss.WHEN_BEAT_268 in beats) == owed, screen="define/story/6", view=view,
+                  detail={"beats": sorted(beats), "owed": owed}, stop=False)
     tasks = ss.other_tasks_read(run.readings)
-    leg.check(run, f"{label}: beat 7 reads the role's other tasks ({len(tasks)} rows; keel-cloud 268 FR-3) and the "
-                   "story is ready for the board (`next` check)",
-              [_bare(t) for t in (body(7).get("story") or {}).get("otherTasks") or []] == [_bare(t) for t in tasks]
-              and str((beats.get(7) or {}).get("next") or (body(7).get("next"))) in ("check", "8", "None"),
-              screen="define/story/7", view=view,
-              detail={"otherTasks": (body(7).get("story") or {}).get("otherTasks"), "want": tasks,
-                      "next": (beats.get(7) or {}).get("next")}, stop=False)
+    leg.check(run, f"{label}: beat {tasks_beat} reads the role's other tasks ({len(tasks)} rows; keel-cloud 268 FR-3, "
+                   "288 FR-4) and the story is ready for the board (`next` check)",
+              [_bare(t) for t in (body(tasks_beat).get("story") or {}).get("otherTasks") or []] == [_bare(t) for t in tasks]
+              and str((beats.get(tasks_beat) or {}).get("next") or (body(tasks_beat).get("next"))) in
+              ("check", str(tasks_beat + 1), "None"),
+              screen=f"define/story/{tasks_beat}", view=view,
+              detail={"otherTasks": (body(tasks_beat).get("story") or {}).get("otherTasks"), "want": tasks,
+                      "next": (beats.get(tasks_beat) or {}).get("next")}, stop=False)
     sent = {n: (((b.get("put") or {}).get("sent")) or {}).get("text") for n, b in beats.items()}
     leg.check(run, f"{label}: every beat's words sent whole and with no done word at their end (keel-web 257 FR-11)",
               all(not ss.ends_on_a_done_word(t) for t in sent.values() if t)
@@ -628,7 +651,8 @@ def tell_on_the_wire(run: Run, leg: Leg, project_id: str, label: str, *, telling
         told[0] = (1, told[0][1] + ss.LONG_WHO_SUFFIX)
     limits_only = (ss.limits_only_beat_3(run.readings), ss.way_answer(run.readings)) if telling == "limits-only" \
         else None
-    seen = wire.tell(told, words3=words3 if telling in ("long", "two-part") else None, limits_only=limits_only)
+    seen = wire.tell(told, words3=words3 if telling in ("long", "two-part") else None, limits_only=limits_only,
+                     moment=ss.moment_answer(run.readings))      # spec 175 FR-3 (keel-cloud 288 FR-4)
     said = {n: (words3 if n == 3 else w) for n, w in told}
     beats = {s["turn"]: s for s in seen}
     run.beats.append({"label": f"{label} (on the wire)", "project": project_id, "beats": [
@@ -725,14 +749,18 @@ def tell_on_screen(run: Run, leg: Leg, project_id: str, label: str, *, telling: 
         told[0] = (1, told[0][1] + ss.LONG_WHO_SUFFIX)
     seen = walk.tell(told, long3=words3 if telling == "long" else None, correction=correction,
                      two_part=ss.two_part_beat_3(run.readings) if telling == "two-part" else None,
-                     limits_only=(words3, ss.way_answer(run.readings)) if telling == "limits-only" else None)
+                     limits_only=(words3, ss.way_answer(run.readings)) if telling == "limits-only" else None,
+                     moment=ss.moment_answer(run.readings))      # spec 175 FR-3 (keel-cloud 288 FR-4)
     said = {n: (words3 if n == 3 else w) for n, w in told}
+    moment_said = ss.moment_answer(run.readings)
     beats = {s["turn"]: s for s in seen}
     run.beats.append({"label": label, "project": project_id, "beats": seen})
     # the questions, the buttons, the wire
     asked = {n: (b["asked"].get("question")) for n, b in beats.items()}
     leg.check(run, f"{label}: Keel asks each beat's question as keel-cloud 268 words it (keel-web 257 FR-1)",
-              all(asked[n] == ss.STORY_QUESTIONS[n] for n in asked), screen="define/story/1..7", detail=asked)
+              # spec 175 FR-3: keel-cloud 288's six where the script tells six, 268's seven where seven
+              all(asked[n] == (ss.STORY_QUESTIONS if ss.is_288_script(run.readings) else ss.STORY_QUESTIONS_268).get(n)
+                  for n in asked), screen="define/story/1..6", detail=asked)
     pressed = {n: sorted(set((b["asked"].get("buttons") or []) + ((b.get("readback") or {}).get("buttons") or [])
                              + ((b.get("corrected") or {}).get("buttons") or [])) - {ss.BEAT_QUESTION_FOLD_ID})
                for n, b in beats.items()}
@@ -749,9 +777,10 @@ def tell_on_screen(run: Run, leg: Leg, project_id: str, label: str, *, telling: 
     by_beat: dict[int, list[str]] = {}
     for w in answers:
         by_beat.setdefault(int(w["path"].rsplit("/", 1)[-1]), []).append((w["sent"] or {}).get("text") or "")
-    whole = all(_bare(" ".join(by_beat.get(n) or [])) == _bare(said[n] if not (n == 3 and telling == "limits-only")
-                                                                  else f"{said[3]} {ss.way_answer(run.readings)}")
-                for n in beats)
+    whole = all(_bare(" ".join(by_beat.get(n) or [])) == _bare(
+        f"{said[3]} {ss.way_answer(run.readings)}" if (n == 3 and telling == "limits-only")
+        else f"{said[2]} {moment_said}" if (n == 2 and moment_said and (beats.get(2) or {}).get("ask"))
+        else said[n]) for n in beats)
     leg.check(run, f"{label}: every beat sent as said, the words whole, every answer 200",
               whole and all((w["status"] or 0) < 400 for w in walk.writes if "/story/turns/" in w["path"]),
               screen="define/story/1..7", detail=[(w["path"].split("/story/")[-1], w["status"],
@@ -763,7 +792,7 @@ def tell_on_screen(run: Run, leg: Leg, project_id: str, label: str, *, telling: 
     closed_by = {n: (b.get("closed") or {}).get("by") for n, b in long_beats.items()}
     leg.check(run, f"{label}: every beat a long beat (keel-web 275 FR-3) -- its answer ended by *{ss.DONE_WORD}* said as "
                    "its last words, never by the quiet, and the words sent carry no done word",
-              not any(done_words.values()) and closed_by.get(3) != "the quiet" and set(long_beats) == set(ss.LONG_BEATS),
+              not any(done_words.values()) and closed_by.get(3) != "the quiet" and set(long_beats) == set(beats),
               screen="define/story/3, 4, 7", detail={"done words sent": done_words, "closed by": closed_by,
                                                       "subs": {n: (b["asked"].get("sub")) for n, b in long_beats.items()}},
               stop=False)

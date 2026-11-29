@@ -78,29 +78,70 @@ def _answers(script: dict, key: str) -> list[dict]:
     return [t for t in script.get(key) or [] if not t.get("correction")]
 
 
-#: Spec 161 FR-1 (keel-cloud 268 FR-3): the founder's seven beats in order -- 1 who, 2 what and when, 3 the way and every
-#: limitation, 4 the cost, 5 all or some, 6 the when (owed only where beat 2 named no moment), 7 the role's other tasks.
-BEATS = (1, 2, 3, 4, 5, 6, 7)
-#: keel-cloud 268 `StoryTurns`: the cost (4), all or some (5), the when (6), the other tasks (7).
-COST_BEAT, ALL_OF_THEM_BEAT, WHEN_BEAT, OTHER_TASKS_BEAT = 4, 5, 6, 7
+#: Spec 175 FR-3 (keel-cloud 288 FR-4 / FR-5, `StoryTurns`, contract 99): the founder's six beats in order -- 1 who, 2
+#: what and when (where the words named no moment, code's one ask *And when does that come up for them?* at once, the
+#: beat staying on 2), 3 the way and every limitation, 4 the cost, 5 all or some, 6 the role's other tasks. keel-cloud
+#: 268's seven (6 the when asked late, 7 the other tasks) are `BEATS_268`: a script told on seven is read by them.
+BEATS = (1, 2, 3, 4, 5, 6)
+BEATS_268 = (1, 2, 3, 4, 5, 6, 7)
+#: keel-cloud 288 `StoryTurns`: the cost (4), all or some (5), the other tasks (6); `LAST` 6 -- `/turns/7` is refused 422.
+COST_BEAT, ALL_OF_THEM_BEAT, OTHER_TASKS_BEAT = 4, 5, 6
+LAST_BEAT = 6
+#: keel-cloud 288 FR-4 (`StoryTurns.WHEN_ASK`): beat 2's one ask where the words named the job but no moment.
+WHEN_ASK = "And when does that come up for them?"
+#: keel-cloud 268's when asked late (beat 6) and its other tasks (beat 7), before contract 99 -- history.
+WHEN_BEAT_268, OTHER_TASKS_BEAT_268 = 6, 7
+#: Kept for the callers that still name it: no beat is the late when since 288 (a beat number past `LAST_BEAT`).
+WHEN_BEAT = WHEN_BEAT_268
+#: keel-cloud 288 (`fake-readings.json`): the beat-2 entry that answers code's ask is marked `answers_ask: "moment"`.
+ANSWERS_MOMENT = "moment"
+
+
+def is_288_script(script: dict) -> bool:
+    """Spec 175 FR-3: the fake readings tell the problem on keel-cloud 288's six beats (no turn 7 in the first story, or
+    a beat-2 entry that answers the moment's ask)."""
+    turns = _answers(script, "turns")
+    return any(t.get("answers_ask") == ANSWERS_MOMENT for t in turns) or not any(int(t["turn"]) == 7 for t in turns)
 
 
 def said_turns(script: dict) -> list[tuple[int, str]]:
-    """keel-cloud 268's beats as the founder says them, in order -- one answer a beat: 1 who, 2 what and when, 3 the way
-    and every limitation in one answer, 4 the cost, 5 all of them or some, 6 the when where beat 2 named no moment, and
-    7 the role's other tasks -- the script's `heard` words (a correction's entry is not a beat). The script's first story
-    only: keel-cloud 263c (`1fb1fa71`) adds more tellings after it (another who, beat 2 said several ways), where the
-    beats start again at 1. Any other order is refused by name (spec 161 FR-1)."""
+    """The beats as the founder says them, in order -- one answer a beat, the script's `heard` words (a correction's
+    entry is not a beat). Spec 175 FR-3 (keel-cloud 288): 1 who, 2 what (the moment's answer to code's ask is
+    `moment_answer`, not a beat of its own), 3 the way and every limitation in one answer, 4 the cost, 5 all of them or
+    some, 6 the role's other tasks. keel-cloud 268's seven (6 the when where beat 2 named no moment, 7 the other tasks)
+    are read as before where the script tells them. The script's first story only: keel-cloud 263c (`1fb1fa71`) adds
+    more tellings after it (another who, beat 2 said several ways), where the beats start again at 1. Any other order
+    is refused by name (spec 161 FR-1)."""
     out: list[tuple[int, str]] = []
     for t in _answers(script, "turns"):
         n = int(t["turn"])
+        if t.get("answers_ask") == ANSWERS_MOMENT and out and out[-1][0] == n:
+            continue                                  # keel-cloud 288 FR-4: the ask's answer, said on beat 2 again
         if out and n <= out[-1][0]:
             break
         out.append((n, str(t["heard"])))
     beats = [n for n, _ in out]
-    if beats not in ([1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 7]):
-        raise ValueError(f"the fake readings' beats are not keel-cloud 268's seven (1-5, 6 where owed, 7): {beats}")
+    if beats not in ([1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 7]):
+        raise ValueError(f"the fake readings' beats are neither keel-cloud 288's six (1-6) nor 268's seven (1-5, 6 where "
+                         f"owed, 7): {beats}")
     return out
+
+
+def moment_answer(script: dict) -> str | None:
+    """Spec 175 FR-3 (keel-cloud 288 FR-4): the words the script answers beat 2's ask with (*And when does that come up
+    for them?*) -- its first story's beat-2 entry marked `answers_ask: "moment"` -- or None where beat 2 named the moment
+    (or the script is 268's, whose late when is beat 6)."""
+    for t in _answers(script, "turns"):
+        if int(t["turn"]) > 2:
+            break
+        if int(t["turn"]) == 2 and t.get("answers_ask") == ANSWERS_MOMENT:
+            return str(t["heard"])
+    return None
+
+
+def other_tasks_beat(script: dict) -> int:
+    """The beat the role's other tasks are asked on: 6 since keel-cloud 288, 7 on a script told on 268's seven."""
+    return OTHER_TASKS_BEAT if is_288_script(script) else OTHER_TASKS_BEAT_268
 
 
 def reading_of(script: dict, turn: int, heard: str | None = None, *, correction: bool = False) -> dict:
@@ -112,10 +153,28 @@ def reading_of(script: dict, turn: int, heard: str | None = None, *, correction:
     raise KeyError(f"no fake reading for beat {turn}{' (a correction)' if correction else ''}")
 
 
+def moment_reading(script: dict) -> dict:
+    """The scripted reading that names the moment: beat 2's where its one answer carried it, else the answer to code's
+    ask on beat 2 (keel-cloud 288 FR-4), else 268's late when (beat 6)."""
+    first = reading_of(script, 2)
+    if first.get("circumstance"):
+        return first
+    asked = moment_answer(script)
+    if asked is not None:
+        return reading_of(script, 2, asked)
+    return reading_of(script, WHEN_BEAT_268)
+
+
 def moment_beat(script: dict) -> int:
-    """The beat whose reading names the moment: 2 where its one answer carried the when, else 6 (keel-cloud 268 FR-3;
-    263's beat 5 before it)."""
-    return 2 if reading_of(script, 2).get("circumstance") else WHEN_BEAT
+    """The beat whose reading names the moment: 2 where its one answer carried the when or, since keel-cloud 288 FR-4,
+    where code's ask was answered on beat 2; else 6 (keel-cloud 268 FR-3's late when; 263's beat 5 before it)."""
+    return 2 if reading_of(script, 2).get("circumstance") or moment_answer(script) is not None else WHEN_BEAT_268
+
+
+def moment_asked(script: dict) -> bool:
+    """Spec 175 FR-3: beat 2 owes code's ask (*And when does that come up for them?*): its first words named no moment
+    and the script answers the ask (keel-cloud 288 FR-4)."""
+    return not reading_of(script, 2).get("circumstance") and moment_answer(script) is not None
 
 
 def scripted_room(script: dict) -> str | None:
@@ -157,8 +216,9 @@ def cost_read(script: dict) -> str | None:
 
 
 def other_tasks_read(script: dict) -> list[str]:
-    """Spec 161 FR-1 (keel-cloud 268 FR-3): the role's other tasks the script reads beat 7 as."""
-    return [str(x) for x in reading_of(script, OTHER_TASKS_BEAT).get("other_tasks") or []]
+    """Spec 161 FR-1 (keel-cloud 268 FR-3): the role's other tasks the script reads beat 7 as -- beat 6 since keel-cloud
+    288 (spec 175 FR-3)."""
+    return [str(x) for x in reading_of(script, other_tasks_beat(script)).get("other_tasks") or []]
 
 
 def tasks_correction(script: dict) -> tuple[str, list[str]] | None:
@@ -176,6 +236,7 @@ def tasks_correction(script: dict) -> tuple[str, list[str]] | None:
 
 #: Spec 172 FR-1 (keel-web 275 FR-3, T2: *every beat of both boards is a long beat*): no beat closes on the quiet -- the
 #: walk ends each by saying a done word as its last words. keel-web 257's three (`LONG_BEATS_257`) are history.
+#: Spec 175 FR-3: six beats since keel-cloud 288; 268's seventh kept, so a walk on seven reads every beat long.
 LONG_BEATS = (1, 2, 3, 4, 5, 6, 7)
 LONG_BEATS_257 = (3, 4, 7)
 #: keel-web 257 FR-11 / 275 FR-3 / 274 FR-1 (`DONE_WORDS` of `handsFree.ts`): the words that close a beat when they are
@@ -376,7 +437,7 @@ def context_interpret_result(script: dict, rhythm: str) -> dict:
     answers for the story's own words -- the script's slots in the job's result shape (the window Save reads the
     context again, keel-web 241 FR-1). The when is the beat that named it (2, else 6), the condition beat 5's. `rhythm`
     is the window's (keel-cloud `Rhythm.of`)."""
-    who, when, everyone = reading_of(script, 1), reading_of(script, moment_beat(script)), \
+    who, when, everyone = reading_of(script, 1), moment_reading(script), \
         reading_of(script, ALL_OF_THEM_BEAT)
     return {"spelling": [],
             "occasion": {"noun": when.get("occasion"), "stem": when.get("occasion_stem"), "rhythm": rhythm},
@@ -451,13 +512,19 @@ STORY_CHECK = "[data-testid=story-check]"
 WINDOW_PATH = re.compile(r"/define/context/window")
 #: keel-web 257 FR-1 `lib/storyLines.ts` -- the seven beats' questions (keel-cloud 268 `StoryTurns.QUESTIONS`, verbatim)
 #: and the opening line. (keel-web 245's five, keel-cloud 263's: `STORY_QUESTIONS_263`.)
-STORY_QUESTIONS = {1: "Who has this problem?",
-                   2: "What are they trying to get done, and when does that happen?",
-                   3: "How do they do it today, and where does that fall short? Tell me all of it.",
-                   4: "And what does that cost them? What happens to them because of it?",
-                   5: "Does it happen to all of them, or just to some?",
-                   6: "When does that come up?",
-                   7: "Besides this, what else do they have to do in their role? Name two or three."}
+#: Spec 175 FR-3 (keel-cloud 288 FR-4 / FR-5, `StoryTurns.QUESTIONS`): six since contract 99 -- 268's beat 6 (*When does
+#: that come up?*) retired, the other tasks beat 6; 268's seven are `STORY_QUESTIONS_268`.
+STORY_QUESTIONS_268 = {1: "Who has this problem?",
+                       2: "What are they trying to get done, and when does that happen?",
+                       3: "How do they do it today, and where does that fall short? Tell me all of it.",
+                       4: "And what does that cost them? What happens to them because of it?",
+                       5: "Does it happen to all of them, or just to some?",
+                       6: "When does that come up?",
+                       7: "Besides this, what else do they have to do in their role? Name two or three."}
+STORY_QUESTIONS = {1: STORY_QUESTIONS_268[1], 2: STORY_QUESTIONS_268[2], 3: STORY_QUESTIONS_268[3],
+                   4: STORY_QUESTIONS_268[4], 5: STORY_QUESTIONS_268[5], 6: STORY_QUESTIONS_268[7]}
+#: keel-cloud 268's late when, retired by 288.
+WHEN_QUESTION_268 = STORY_QUESTIONS_268[6]
 STORY_QUESTIONS_263 = {1: "Who has this problem?",
                        2: "What are they trying to get done, and when does that happen?",
                        3: "While doing that, what limitations do they run into today? Tell me all of them.",
@@ -1593,15 +1660,20 @@ class StoryWalk(Conversation):
 
     def tell(self, beats: list[tuple[int, str]], *, long3: str | None = None,
              correction: str | None = None, two_part: tuple[str, str] | None = None,
-             limits_only: tuple[str, str] | None = None) -> list[dict]:
+             limits_only: tuple[str, str] | None = None, moment: str | None = None) -> list[dict]:
         """The beats in order (beat 3 the long answer where given, or in two parts, or the limitations alone and then
-        the way after code's ask; `correction` after beat 5's readback), beat 6 only where the page asks it (keel-cloud
-        268: owed only while the when is unknown), then the boxes."""
+        the way after code's ask; `correction` after beat 5's readback), then the boxes. Spec 175 FR-3 (keel-cloud 288
+        FR-4): six beats, `moment` said after code's ask on beat 2 (*And when does that come up for them?*) where the
+        page asks it; on 268's seven (a 7 among `beats`) beat 6 only where the page asks it (owed only while the when is
+        unknown)."""
         seen = []
+        late_when = any(n == OTHER_TASKS_BEAT_268 for n, _ in beats)
         for n, words in beats:
-            if n == WHEN_BEAT and not re.search(rf"/define/story/{WHEN_BEAT}$", self.page.url):
+            if late_when and n == WHEN_BEAT_268 and not re.search(rf"/define/story/{WHEN_BEAT_268}$", self.page.url):
                 continue
             kw: dict = {"correction": correction if n == ALL_OF_THEM_BEAT else None}
+            if n == 2 and moment:
+                kw["ask_answer"] = moment
             if n == 3 and two_part:
                 kw["two_part"] = two_part
             if n == 3 and limits_only:
@@ -1723,7 +1795,8 @@ class StoryWire:
             put = self._w("PUT", f"story/turns/{n}", {"text": ask_answer})
             seen["way"] = put
             body = put.get("body") or {}
-        if n in (3, OTHER_TASKS_BEAT) and body.get("next") == n and (put.get("status") or 500) < 400:
+        # spec 175 FR-3: the other tasks are beat 6 since keel-cloud 288 (7 on 268's seven)
+        if n in (3, OTHER_TASKS_BEAT, OTHER_TASKS_BEAT_268) and body.get("next") == n and (put.get("status") or 500) < 400:
             closed = self._w("PUT", f"story/turns/{n}", {"done": True})
             seen["closed"] = {"status": closed["status"], "sent": closed["sent"],
                               "next": (closed.get("body") or {}).get("next"), "by": "done: true"}
@@ -1732,16 +1805,21 @@ class StoryWire:
         return seen
 
     def tell(self, beats: list[tuple[int, str]], *, words3: str | None = None,
-             limits_only: tuple[str, str] | None = None) -> list[dict]:
+             limits_only: tuple[str, str] | None = None, moment: str | None = None) -> list[dict]:
         """The beats in order on the wire: beat 3 `words3` (the long telling, or the two parts joined) or the
-        limitations alone then the way after the ask; beat 6 only where the last answer's `next` names it."""
+        limitations alone then the way after the ask. Spec 175 FR-3 (keel-cloud 288 FR-4): beat 2's ask (*And when
+        does that come up for them?*, `next` 2) answered with `moment` on `/turns/2`; on 268's seven (a 7 among
+        `beats`) beat 6 only where the last answer's `next` names it."""
         seen: list[dict] = []
         nxt = "1"
+        late_when = any(n == OTHER_TASKS_BEAT_268 for n, _ in beats)
         for n, words in beats:
-            if n == WHEN_BEAT and nxt != str(WHEN_BEAT):
+            if late_when and n == WHEN_BEAT_268 and nxt != str(WHEN_BEAT_268):
                 continue
             if n == 3 and limits_only:
                 one = self.beat(3, limits_only[0], ask_answer=limits_only[1])
+            elif n == 2 and moment:
+                one = self.beat(2, words, ask_answer=moment)
             else:
                 one = self.beat(n, words3 if (n == 3 and words3) else words)
             seen.append(one)
@@ -3376,7 +3454,7 @@ def web_has_257(keel_web: Path) -> bool:
     """keel-web 257 is in the checkout: the seven beats and the long beats (`LONG_BEATS` in `storyLines.ts`)."""
     source = Path(keel_web) / STORY_LINES_SOURCE
     return source.exists() and "LONG_BEATS" in source.read_text(encoding="utf-8") \
-        and STORY_QUESTIONS[7] in source.read_text(encoding="utf-8")
+        and STORY_QUESTIONS[OTHER_TASKS_BEAT] in source.read_text(encoding="utf-8")
 
 
 #: keel-web 258 (DRIFT #114, `storyList.ts` `BEFORE_THE_LOCK`): a problem project a solution uses is nested under it,

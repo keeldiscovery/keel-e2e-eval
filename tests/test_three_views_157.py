@@ -41,11 +41,20 @@ def readings() -> dict:
 
 
 def test_the_beats_are_the_scripts_heard_words_in_order():
-    """Spec 161 (keel-cloud 268 FR-3; 158's 263 before it): one answer a beat, 1-5, 6 where beat 2 named no moment, 7."""
+    """Spec 161 (keel-cloud 268 FR-3; 158's 263 before it): one answer a beat, 1-5, 6 where beat 2 named no moment, 7.
+    Spec 175 FR-3 (keel-cloud 288 FR-4): six beats, 1-6, the other tasks the sixth; the moment's answer to code's ask on
+    beat 2 is `moment_answer`, not a beat of its own; 268's seven read as before."""
     script = readings()
     told = ss.said_turns(script)
-    assert [n for n, _ in told][:5] == [1, 2, 3, 4, 5] and [n for n, _ in told][-1] == 7
-    assert (6 in [n for n, _ in told]) == (ss.moment_beat(script) == 6)
+    beats = [n for n, _ in told]
+    if ss.is_288_script(script):
+        assert beats == list(ss.BEATS) and ss.other_tasks_beat(script) == 6
+        assert ss.moment_beat(script) == 2
+        if ss.moment_asked(script):
+            assert ss.moment_answer(script) and ss.moment_reading(script).get("circumstance")
+    else:
+        assert beats[:5] == [1, 2, 3, 4, 5] and beats[-1] == 7
+        assert (6 in beats) == (ss.moment_beat(script) == 6)
     assert all(words and words == words.strip() for _, words in told)
 
 
@@ -69,7 +78,7 @@ def test_the_prevalence_fixture_carries_the_four_fields():
 def test_the_context_result_is_the_scripts_slots():
     script = readings()
     result = ss.context_interpret_result(script, "DAILY")
-    who, when = ss.reading_of(script, 1), ss.reading_of(script, ss.moment_beat(script))
+    who, when = ss.reading_of(script, 1), ss.moment_reading(script)     # spec 175: the moment's answer on beat 2
     assert result["actor"] == who["actor"] and result["actor_plural"] == who["actor_plural"]
     assert result["occasion"] == {"noun": when["occasion"], "stem": when["occasion_stem"], "rhythm": "DAILY"}
     assert result["segment"] == {"core": who["segment_core"],
