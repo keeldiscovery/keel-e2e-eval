@@ -125,6 +125,13 @@ MAX_FOLLOW_UPS = 2
 #: The three PROBLEM rungs (keel-cloud 269 FR-5: Current solution gone).
 PREVALENCE, FREQUENCY, IMPORTANCE = "problem.prevalence", "problem.frequency", "problem.importance"
 CURRENT_SOLUTION = "problem.current_solution_satisfaction"
+#: Spec 176 (keel-cloud 293, registry 10): a follow-up's line is now filled per person (*You said ...*), so a why on
+#: the screen is told by the phrase its rung's wording and fallback share, never by the whole line (spec 177 mirrors
+#: the lines): Prevalence's *why doesn't this issue happen to you*, Frequency's *different on the times* / *that time.
+#: What was different*; any other why is Importance's. Read by `three_views_strangers._why_of` beside 269's lines.
+RUNG_PHRASES = {PREVALENCE: ("why doesn't this issue happen to you", "keeps this from happening to you"),
+                FREQUENCY: ("different on the times", "that time. what was different", "times it happens and the times",
+                            "tell me about that time")}
 #: keel-cloud 269 FR-4: Importance's escape on the first ask, in its own words (the orb's chip, said or tapped).
 NONE_OF_THESE = "None of these"
 #: keel-cloud 270 FR-5: the No-sayers' quotes carry the option *No*.
@@ -136,6 +143,15 @@ NO_OPTION = "No"
 def _words(text: Any) -> str:
     """Words compared as said: whitespace runs as one space, the ends stripped (case kept -- the words are the wire's)."""
     return " ".join(str(text or "").split())
+
+
+def rung_of_why(question: Any) -> str | None:
+    """Spec 176: the rung a why's line is asked on, by its phrase (`RUNG_PHRASES`); None where no phrase matches."""
+    q = " ".join(str(question or "").lower().replace("\u2019", "'").split())
+    for rung, phrases in RUNG_PHRASES.items():
+        if any(p in q for p in phrases):
+            return rung
+    return None
 
 
 def _bare(text: Any) -> str:

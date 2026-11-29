@@ -367,6 +367,10 @@ def _why_of(question: str | None) -> dict:
                              (ts.FREQUENCY, ts.NEVER_WHY)):
         if q == ts._bare(words):
             return {"dimension": dimension, "text": words}
+    # spec 176 (keel-cloud 293): a line filled per person is told by its rung's phrase, never pinned whole
+    rung = ts.rung_of_why(question)
+    if rung:
+        return {"dimension": rung, "text": question}
     return {"dimension": ts.IMPORTANCE, "text": question}
 
 

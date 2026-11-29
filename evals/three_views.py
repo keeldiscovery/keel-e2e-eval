@@ -1523,6 +1523,8 @@ def press_lock(run: Run) -> tuple[int, Any]:
     button = run.page.get_by_test_id("lock-and-record").first
     button.wait_for(state="visible", timeout=30_000)
     run.page.wait_for_function("(b) => !b.disabled", arg=button.element_handle(), timeout=30_000)
+    # spec 176: the guide's welcome (keel-web 080's scrim) over a ready page reached straight from the wire is skipped
+    ss.pass_the_welcome(run.page, wait_ms=1500)
     with run.page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/lock"),
                                   timeout=30_000) as locked:
         button.click()
@@ -1992,6 +1994,7 @@ def problem_project_on_the_wire(run: Run, leg: Leg) -> str:
     j = run.journey("176", "PROBLEM", pid)
     cs.plan_complete(j)
     run.page.goto(f"{run.web}/p/{pid}/define/ready/interviewer", wait_until="load")
+    ss.pass_the_welcome(run.page)                 # keel-web 080's welcome over the project's first screen
     lock_once(run, leg, j, pid)
     ready = (run.get(f"/v2/projects/{pid}/overview") or {}).get("questionsState")
     leg.check(run, "locked and the questions READY", ready == "READY", screen="GET overview", view="wire",
@@ -2082,6 +2085,10 @@ def founder_popup(run: Run, project_id: str, invitation: str, *, shot: str) -> d
     out["importance_rows"] = [importance.get_by_test_id(ANSWER_FOLLOW_UP).nth(i).get_attribute("data-dimension")
                               for i in range(importance.get_by_test_id(ANSWER_FOLLOW_UP).count())] \
         if importance.count() else []
+    frequency = panel.get_by_test_id(ANSWER_ITEM).filter(has_text="Frequency")
+    out["frequency_rows"] = [frequency.get_by_test_id(ANSWER_FOLLOW_UP).nth(i).get_attribute("data-dimension")
+                             for i in range(frequency.get_by_test_id(ANSWER_FOLLOW_UP).count())] \
+        if frequency.count() else []
     out["items"] = [_collapsed(panel.get_by_test_id(ANSWER_ITEM).nth(i).text_content())[:120]
                     for i in range(panel.get_by_test_id(ANSWER_ITEM).count())]
     out["story_row"] = STORY_ROW_HEADING in _collapsed(panel.text_content())
@@ -2128,12 +2135,15 @@ def one_person_walked(run: Run, leg: Leg, project_id: str, person: dict, link: d
     sent = tvs.first_response(walked)
     body = sent.get("sent") or {}
     whys = [r["follow_up"] for r in walked["rows"] if r.get("follow_up")]
-    asked = [w.get("dimension") for w in whys]
+    # the rungs asked, as the page sent them (the route's rung, never read off the line's words -- keel-cloud 293 fills
+    # the line per person); the screen's whys read by their rung's phrase beside them
+    asked = [f.get("dimension") for f in body.get("followUps") or []]
     record["asked"] = asked
+    record["screen_whys"] = [(w.get("dimension"), w.get("text")) for w in whys]
     leg.check(run, f"{who}: every follow-up asked on the orb in the walk's order ({', '.join(asked) or 'none'}), "
                    f"owed {', '.join(person['owed'])}, each answered in words; the response taken (201) with those "
                    "follow-ups", asked == person["owed"][:MAX_FOLLOW_UPS] and sent.get("status") == 201
-              and [f.get("dimension") for f in body.get("followUps") or []] == asked,
+              and len(whys) == len(asked) and [w.get("dimension") for w in whys] == asked,
               screen="the four questions (the orb)", view="orb",
               detail={"whys": whys, "status": sent.get("status"), "sent": {k: body.get(k) for k in ("recency", "story")},
                       "followUps": body.get("followUps"), "rows": record["rows_walked"]}, stop=False)
@@ -2235,10 +2245,12 @@ def one_person_walked(run: Run, leg: Leg, project_id: str, person: dict, link: d
               and [r["dimension"] for r in popup["rows"]] == asked and all(r["mark"] for r in popup["rows"])
               and ((popup["after_gate"] == ts.PREVALENCE and popup["importance_rows"] == [ts.IMPORTANCE]
                     and not popup["story_row"]) if not person["gate"]
-                   else (popup["importance_rows"] == [ts.IMPORTANCE] and popup["story_row"])),
+                   else (popup["importance_rows"] == [ts.IMPORTANCE] and popup["frequency_rows"] == [ts.FREQUENCY]
+                         and popup["story_row"])),
               screen="What they said · Answers", view="founder",
               detail={"rows": popup["rows"], "want": want_rows, "after_gate": popup["after_gate"],
-                      "importance_rows": popup["importance_rows"], "story_row": popup["story_row"],
+                      "importance_rows": popup["importance_rows"], "frequency_rows": popup.get("frequency_rows"),
+                      "story_row": popup["story_row"],
                       "marks": popup["marks"]}, stop=False)
     first_part = parts[0] if parts else {}
     pressed = popup.get("pressed") or {}
