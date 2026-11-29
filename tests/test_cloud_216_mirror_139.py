@@ -295,26 +295,28 @@ def test_the_paying_unit():
 
 
 def test_the_cost_belief_names_the_paying_unit():
-    """216 FR-4 (`theBeliefNamesThePayingUnit`): money the paying unit's, its *per {unit}* kept; 213's word where none is
-    named; a share lost on B2B the paying unit's; the hours path unchanged."""
+    """216 FR-4 (`theBeliefNamesThePayingUnit`): money the paying unit's, its *per {unit}* kept. Spec 179 FR-5 re-pin
+    (keel-cloud 295 FR-10, 216's call reversed): the people doing the task (`actor_plural`) bear the cost on every
+    path, *They* with none, and the cost is the EXTRA -- money *already spend an extra ...*, hours *... extra hours*;
+    the paying unit is no longer read."""
     money = {"mode": "MONEY", "low": 800, "high": 1000, "period": "month", "currency": "USD", "base": "the daily log",
              "unit": "site"}
     assert chain_mod.cost_belief(money, "site walk", "operations lead", "Contractor operations leads", True,
-                                 paying="US general contractors") == \
-        "US general contractors already spend about $800 to $1,000 per site a month on the daily log."
+                                 paying="US general contractors", actor_plural="construction superintendents") == \
+        "Construction superintendents already spend an extra $800 to $1,000 per site a month on the daily log."
     assert chain_mod.cost_belief(money, "site walk", "head of infrastructure", "Heads of infrastructure", True,
-                                 paying=None).startswith("Heads of infrastructure already spend about $800 to $1,000")
+                                 paying=None).startswith("They already spend an extra $800 to $1,000")
     share = {"mode": "RATE", "low": 5, "high": 5, "period": "month", "currency": "USD", "measure": "%",
              "base": "the reservation calls"}
     assert chain_mod.cost_belief(share, "x", "revenue director", "Hotel group revenue directors", True,
                                  paying="hotel groups", actor_plural="reservation agents") == \
-        "Hotel groups already lose about 5% of the reservation calls a month."
+        "Reservation agents already lose about 5% of the reservation calls a month."
     hours = {"mode": "HOURS", "low": 30, "high": 60, "period": "month", "currency": "USD", "measure": "hours",
              "base": "the daily log", "unit": "site", "rate": 60}
     assert chain_mod.cost_belief(hours, "site walk", "operations lead", "Contractor operations leads", True,
                                  actor="construction superintendent", actor_plural="construction superintendents",
                                  paying="US general contractors") == \
-        "Construction superintendents already spend 30 to 60 hours per site a month on the daily log."
+        "Construction superintendents already spend 30 to 60 extra hours per site a month on the daily log."
 
 
 def test_a_recorded_sentence_reads_with_the_paying_unit():

@@ -40,7 +40,7 @@ CARDS_PATH = Path(__file__).resolve().parent / "readers" / "dimensions.md"
 #: one ladder and the founder's `askedAs` words; keel-cloud 295 vendored spec 178's file byte for byte (`ae7f7b05...`),
 #: so its copy now differs in these two cards (`CARDS_MOVED_179`) and owes the re-vendor (DRIFT #172); spec 178's
 #: digest was ae7f7b05...
-CARDS_SHA256 = "fd586bffc08d58a1507dcf07173640ff1a56eff1a6407da00a9cf46e137fa526"
+CARDS_SHA256 = "1cd47ecb8d7f76ff826125d0ed415a4d31b1471af934491b72c47c6731891722"
 #: The cards spec 162 moved; until keel-cloud vendors them its copy differs from this one in these alone. Spec 170 FR-2b:
 #: unchanged -- Prevalence (which keel-cloud 277 re-cut) now reads as the cloud's, so it never joins them.
 CARDS_MOVED_162 = ("problem.frequency", "solution.compatibility", "solution.relative_advantage",

@@ -792,7 +792,9 @@ What the person who pays would give for it, set against what the problem already
   month, per site*) and on the Price screen (*Strangers are asked one monthly figure, not two. Your $1,000 up front
   spread over a year, plus $100 a month, is about $183 a month. That is what their answers are read against.*); the
   overview's price tile says the one figure as the standard (*about $183 a month, per site (your $1,000 up front over a
-  year, plus $100 a month)*). **One measure:** the one fee, in the founder's base, unit and period.
+  year, plus $100 a month)*). The follow-up's *{band}* is the one item's label over the fee's period (*a site a
+  month*), and below the founder's is below the one fee's floor. **One measure:** the one fee, in the founder's base,
+  unit and period.
 
 #### 3. For, against, neither
 
@@ -852,9 +854,7 @@ it.
 #### 7. The follow-up (keel-cloud 293)
 
 - **On a band below the founder's**: *You said {band}. What would make {name} worth more to you than that?* -- the band
-  as a person says it (keel-cloud 208: *about $2 to $5 a month*, a percent in words); since keel-cloud 296 the band's
-  unit and period are the one item's over the fee's period (*a site a month*), and below the founder's is below the one
-  fee's floor. **On I wouldn't pay for this**:
+  as a person says it (keel-cloud 208: *about $2 to $5 a month*, a percent in words). **On I wouldn't pay for this**:
   *You said you wouldn't pay for {name}. What would change your mind?* The pre-made clips' fallbacks: *What would make
   {name} worth more to you?* and, for the would-not-pay answer, *What would change your mind?*
 

@@ -1047,13 +1047,13 @@ def _band_words(code: str, low, high, currency) -> str:
     return one(low) + " to under " + one(high)
 
 
-def fee_labels(fee: dict | None, currency) -> list[str]:
-    """The six rungs' labels around the figure, as the wire serves them (a share's in percent)."""
+def fee_labels(fee: dict | None, currency, team: bool = True) -> list[str]:
+    """The six rungs' labels around the figure, as the wire serves them (a share's in percent); keel-cloud 129 FR-5:
+    on the person's own link (`team` False) a fee's would-not-pay rung reads *I wouldn't pay a fee*."""
     out = []
     for code, low, high in fee_bands(fee):
         if code.endswith(WOULD_NOT_PAY):
-            # keel-cloud 129 FR-5: the would-not-pay rung on a fee (a share) reads *I wouldn't pay a fee*
-            out.append(WOULD_NOT_PAY_FEE_LABEL if fee["kind"] == SHARE else WOULD_NOT_PAY_LABEL)
+            out.append(WOULD_NOT_PAY_FEE_LABEL if fee["kind"] == SHARE and not team else WOULD_NOT_PAY_LABEL)
         elif fee["kind"] == SHARE:
             out.append("Under " + cnumber(high) + "%" if low is None else cnumber(low) + "% or more" if high is None
                        else cnumber(low) + "% to under " + cnumber(high) + "%")

@@ -91,10 +91,11 @@ LINES = [
     ("problem.importance", {"{own_short}": "running an approved payroll without errors"}, {"picks": 1},
      "Why does chasing late timesheets matter more to you than running an approved payroll without errors?",
      "Why did the ones you picked matter more to you?"),
-    # two picks past the cap (23 words, the own row unnamed): the one-pick form
+    # two picks past the cap (23 words, the own row unnamed): the block's shorter form, *those two* -- spec 179 FR-3
+    # re-pin (keel-cloud 295 FR-3: 293's one-pick form that dropped a pick is gone)
     ("problem.importance", {"{own_short}": "running an approved payroll without errors",
                             "{their_pick}": "getting sign-off from busy signers"}, {"picks": 2},
-     "Why does getting sign-off from busy signers matter more to you than running an approved payroll without errors?",
+     "Why do those two matter more to you than running an approved payroll without errors?",
      "Why did the ones you picked matter more to you?"),
     ("solution.compatibility", {}, {},
      "You said no. What would get in the way of running an approved payroll without errors with Runcheck?",
@@ -242,7 +243,8 @@ def test_the_sense_checks_reasons_in_order():
     # the two-pick line past the cap falls to the one-pick form; a line with no shorter form falls to the fallback
     long_values = {**PAYROLL, "{own_short}": "running an approved payroll without errors",
                    "{their_pick}": "getting sign-off from busy signers"}
-    assert fake.shorter_of("problem.importance", 2) == fake.rung_293("problem.importance")[2]
+    # spec 179 FR-3 re-pin (keel-cloud 295 FR-3): the shorter form is the block's *those two*, never the one-pick form
+    assert fake.shorter_of("problem.importance", 2) == fake.FORMS["problem.importance"]["shorter"]
     assert fake.shorter_of("problem.importance", 1) is None and fake.shorter_of("commercial.price", 0) is None
     assert fake.compose("problem.importance", long_values, picks=2)["reason"] is None
     over = fake.compose("commercial.price", {**PAYROLL, "{band}": " ".join(["one"] * 20)})

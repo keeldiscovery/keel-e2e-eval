@@ -443,12 +443,16 @@ LOSS_CLAUSES = {"21-codyco": "rang out unanswered", "13-aircaps": "did you stop 
 LOSS_ITEMS = {
     "21-codyco": (True, "Last month, about what percent of the reservation calls per hotel did not get answered?",
                   "Last month, about what percent of the reservation calls per hotel rang out unanswered?"),
-    "13-aircaps": (True, "Last month, about how many conversations did you not keep the thread of?",
-                   "Last month, about how many conversations did you stop following the thread of?"),
+    # spec 179 FR-5 re-pin (keel-cloud 295 FR-2, `SacrificeItemNamesTheLossTest` at 6a75dbdd): a count reads no line
+    # and no clause (the frame; the writer is still asked for the brief); hours the extra hours the persona spent (no
+    # persona handed here: *your people*)
+    "13-aircaps": (True, "Last month, about how many conversations did this issue cost you?",
+                   "Last month, about how many conversations did this issue cost you?"),
     "10-palus": (True, "Last year, about what percent of the long-term reserve per company was yield you gave up?",
                  "Last year, about what percent of the long-term reserve per company went unearned at the bank?"),
     "17-expanse": (False, "Last month, about what percent of the reserved GPU hours per cluster sat idle?", None),
-    "08-fresco": (False, "Last month, about how many hours per site did your team spend on the daily log?", None),
+    "08-fresco": (False, "Last month, about how many extra hours per site did your people spend dealing with this "
+                         "issue?", None),
 }
 
 

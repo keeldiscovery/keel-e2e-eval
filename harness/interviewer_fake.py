@@ -1086,7 +1086,10 @@ def wording_of(dimension: str, picks: int, values: dict, *, also: bool = False) 
 def shorter_of(dimension: str, picks: int) -> str | None:
     """`FollowUpComposer.shorter` (keel-cloud 293 FR-4b; spec 179 FR-3, keel-cloud 295 FR-3): the shorter form a line
     past the cap falls to -- the block's `shorter` (Importance's *Why do those two matter more to you than
-    {own_short}?* on two picks; 293's one-pick form that dropped a pick is gone); None where the block has none."""
+    {own_short}?* on two picks alone, as `FollowUpComposer.wording` reads it only past the cap; 293's one-pick form
+    that dropped a pick is gone); None where the block has none."""
+    if dimension == "problem.importance" and picks < 2:
+        return None
     return (FORMS.get(dimension) or {}).get("shorter")
 
 
