@@ -52,6 +52,11 @@ THINKING_MAX_MS = 1000
 
 IDEA_NAME_REQUIRED = "IDEA_NAME_REQUIRED"
 ONE_MORE_NEEDED = "ONE_MORE_NEEDED"
+#: Spec 179 FR-3 (keel-cloud 295 FR-5, contract 106; `VectorRefusalCode.WINDOW_MISSING`, the enum's last value): `POST
+#: lock` refuses 422 on a project whose context has no `recallWindow` (the story path's window screen never answered)
+#: -- never a lock on the default seven nights nobody chose; the walker always chooses one (`three_views.window_then_ready`).
+WINDOW_MISSING = "WINDOW_MISSING"
+WINDOW_MISSING_REMEDY = "choose how far back strangers should look, then lock"
 
 
 @dataclass(frozen=True)

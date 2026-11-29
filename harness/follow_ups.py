@@ -225,7 +225,12 @@ def code_reads(heard: dict, *, answer: str | None, fallback: str | None, stored:
     sentences = [s for s in _SENTENCE_END.split(text.strip()) if s]
     longest = max((fake.words(s) for s in sentences), default=0)
     bare_answer = ts._bare(answer)
+    # spec 179 FR-3 (keel-cloud 295 FR-3): a picked option said back by its short form (*a long time* for *Yes, and
+    # it would take a long time*, `fake.said_back`), and two picks past the cap said back as *those two*
+    short = ts._bare(fake.said_back(None, answer)) if answer else ""
     said_back = bool(bare_answer) and (bare_answer in ts._bare(text)
+                                       or (bool(short) and short in ts._bare(text))
+                                       or ("those two" in ts._bare(text) and " + " in str(answer))
                                        or ts._bare(text).startswith("you said " + bare_answer.split(" ")[0]))
     clip = (heard.get("clip") or {}).get("url")
     return {"same_words": ts._words(text) == ts._words(spoken),

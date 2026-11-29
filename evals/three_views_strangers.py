@@ -530,6 +530,12 @@ def link_walk(run, page, url: str, interview: dict, *, no_on: str | None = None,
             row["key"] = "gate"
             yes_no(gate_answer(q, interview, plan, no_on=no_on))
         elif check and q == check:
+            # spec 179 FR-3 (keel-cloud 295 FR-1, keel-web 293 FR-1): the check's clip (`clips.check`) plays on the
+            # check step before its Yes / No and holds the player back as the condition's does; a lock from before 295
+            # serves none and the window opens at once
+            from evals import interviewer_leg as il    # noqa: PLC0415
+            check_ref = fake.check_ref(interview)
+            row["check_clip"] = il.wait_condition_clip(p, (check_ref or {}).get("clipId"))
             yes_no("no" if no_on == "check" else "yes")
         elif step == "story" or (gate and q == gate.get("storyPrompt")):
             how = story

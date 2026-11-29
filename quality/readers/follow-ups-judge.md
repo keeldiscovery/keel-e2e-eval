@@ -6,11 +6,16 @@ the words below are exactly what the stranger read on the screen and heard.
 Mark every follow-up on four rules, each pass or fail:
 
 1. `one_question` -- the follow-up asks exactly one thing. A statement that says the answer back followed by one
-   question is one question. Two questions joined, or a question with a second ask inside it, fails.
+   question is one question. A two-part line with one question mark, its two parts joined by a comma and "and" and
+   asked as one ("How do you run payroll, and why doesn't this issue happen to you?"; "Who, and what did they need
+   to see?"), is one question: it was decided so. Two separate questions, each with its own question mark, or a
+   question with a second ask inside it that cannot be answered in one breath, fails.
 2. `says_answer_back` -- the follow-up refers to the answer the person just gave, so they know what it is about: the
    picked option named or said back in the person's terms ("You said now and then", "You said no", "Why does chasing
-   late timesheets matter more ..."), the band or the time they picked, or -- after a No at the gate -- the job the
-   person does. A follow-up that could have followed any answer fails.
+   late timesheets matter more ..."), the band or the time they picked, a picked option by its short form ("You said
+   a long time" for "Yes, and it would take a long time"), two picks said back as "those two" ("Why do those two
+   matter more to you ..."), or -- after a No at the gate -- the job the person does. A follow-up that could have
+   followed any answer fails.
 3. `under_20_words` -- every sentence of the follow-up has fewer than 20 words (19 or fewer). Count the words of each
    sentence yourself; a contraction is one word, a figure such as $2 is one word.
 4. `makes_sense` -- read as the next thing a person would naturally ask in that conversation (what the person said
