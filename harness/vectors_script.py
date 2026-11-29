@@ -1662,10 +1662,13 @@ LOSS_WORDS = frozenset(("lose", "loses", "lost", "losing", "miss", "misses", "mi
 
 
 def loss_word(stem: str | None) -> str | None:
-    """`CommercialChain.lossWord`: the first form of *lose* or *miss* a stem says, or None."""
+    """`CommercialChain.lossWord`: the first form of *lose* or *miss* a stem says, or None. Spec 179 FR-1 (keel-cloud
+    295 FR-2): the time-gone-without frame says *miss* of the hours they went without, by the founder's word -- its
+    close (`MISSED_FRAME_TAIL`) is let through."""
     if stem is None:
         return None
-    return next((w for w in re.split(r"[^a-z']+", stem.lower()) if w in LOSS_WORDS), None)
+    said = stem[:-len(MISSED_FRAME_TAIL)] if stem.endswith(MISSED_FRAME_TAIL) else stem
+    return next((w for w in re.split(r"[^a-z']+", said.lower()) if w in LOSS_WORDS), None)
 
 
 def _held(ladder: list[str]) -> str:
@@ -2254,12 +2257,13 @@ def typed_unit(cost: dict | None) -> str | None:
 
 
 def per_unit(cost: dict, team: bool, counted) -> str:
-    """keel-cloud 239 FR-5 (`CommercialChain.perUnit`): the typed unit as the decision-maker's question says it, *" per
-    cluster"* -- once: nothing where `counted` already names it, on a consumer link, or where none was typed (or it runs
-    past three words)."""
+    """keel-cloud 239 FR-5 (`CommercialChain.perUnit`), spec 179 FR-1 (keel-cloud 295 FR-2, the final rules): the typed
+    unit as the question says it, *" per cluster"* -- on BOTH links as entered, up to three words; once: nothing where
+    `counted` already names it, where the unit is the person answering (`person_unit`: *per person*, by the word, spec
+    128 FR-3d kept), or where none was typed. `team` is no longer read (295: the consumer-link-wide drop is retired)."""
     from instructions import writers_rules as writers_mod                # noqa: PLC0415
-    unit = typed_unit(cost) if team else None
-    if unit is None or ll.words(unit) > 3:
+    unit = typed_unit(cost)
+    if unit is None or ll.words(unit) > 3 or person_unit(unit):
         return ""
     if counted is not None and set(writers_mod.roots(counted)) & set(writers_mod.roots(unit)):
         return ""
@@ -2342,59 +2346,184 @@ def framed_per(cost: dict, team: bool) -> str:
     return per_unit(cost, team, base if share else measure.strip())
 
 
-def cost_question(team: bool, occasion, job, cost: dict, loss_clause: str | None = None) -> str:
-    """`CommercialChain.costQuestion(team, circumstance, occasion, job, period, cost)` on a chain cost (spec 110 FR-3,
-    keel-cloud 170 FR-5): the stranger's cost question in their own terms, held to the spoken cap by each frame's
-    give-way ladder. HOURS *spend on* the thing (or the time gone without); RATE the founder's loss line's verb and thing
-    (`LossLine`) -- a share of the base, a count of the thing; MONEY *what did ... cost*. Spec 132 FR-9 (keel-cloud 206
-    FR-5): never *miss* -- a line whose verb is *lose*'s or *miss*'s asked by the event it names (*rang out*), a two-part
-    verb by its seen half (*never use*), a line with no verb of its own *go without* (time, money, a thing) or *fell
-    through* (a counted thing); a percent box asked *what percent of*, never *how much*. `team` is the decision-maker's
-    link (`corridor.isB2b()`).Spec 141 FR-7 (keel-cloud 222 FR-4): `loss_clause`, the writer's, framed where code's own
-    reading of the line falls to a neutral verb (`_rate_stem`); None, or a line code reads, and the question is as
-    before."""
+#: Spec 179 FR-1 (keel-cloud 295 FR-2, `CommercialChain.PERSON_UNITS`): a unit that is the person answering, never
+#: said to them.
+PERSON_UNITS = frozenset(("person", "people", "user", "users", "individual", "individuals", "employee", "employees",
+                          "respondent", "respondents", "you", "yourself", "member", "members"))
+#: keel-cloud 295 (`CommercialChain.YOUR_PEOPLE`): who spent the hours where the context names no persona, or the
+#: persona runs past the cap.
+YOUR_PEOPLE = "people"
+#: keel-cloud 295 FR-2: the five frames' closes -- the own link's hours frame, the business hours frame's verb after who
+#: spent them, the money and count frames, the share frame, the time-gone-without frame (the one place *miss* is said).
+HOURS_FRAME_TAIL = "did you spend dealing with this issue?"
+SPEND_DEALING = "spend dealing with this issue?"
+COST_FRAME_TAIL = "did this issue cost you?"
+SHARE_FRAME_TAIL = "went to this issue?"
+MISSED_FRAME_TAIL = "miss because of this issue?"
+#: keel-cloud 295 FR-2 rule 3 (`CommercialChain.NEUTRAL_READINGS`): the readings of a loss line that say nothing the
+#: person saw -- code's plain not-done of a lose verb, the neutral verbs, a free relative pasted whole -- on which the
+#: share falls to the frame.
+NEUTRAL_READINGS = ("did you not get", "did your team not get", "did you not keep", "did your team not keep",
+                    "not keep the thread", "go without", "goes without", "went without", "fell through", "see go",
+                    "were what", "was what")
+#: keel-cloud 295 FR-2 rule 1 (`CommercialChain.PERSONA_QUALIFIER`): where a persona's qualifier opens.
+_PERSONA_QUALIFIER = re.compile(r"\s+(?:at|on|in|who|with|for|from|across|of)\s+.*$", re.IGNORECASE)
+#: keel-cloud 295 FR-2 (`CommercialChain.opener`, the same on both links): the opener by the period.
+COST_OPENERS = dict(_COST_OPENERS)
+#: Spec 179 FR-1 (keel-cloud 295 FR-10, `CostEstimate.QUESTION_OPENING`): the founder's Existing sacrifice question --
+#: *How would you measure what this issue costs {actor_plural}?*, *them* with no actor; never the occasion or the job.
+COST_QUESTION_OPENING = "How would you measure what this issue costs"
+#: keel-cloud 295 FR-10 (the registry's founder guidance; keel-web 293 `CHAIN_COST_MODE_WORD`): the founder's mode words
+#: -- the cost is the EXTRA the issue causes.
+COST_MODE_WORDS = {"MONEY": "Extra money they spend", "HOURS": "Extra time they spend", "RATE": "A share they lose"}
+
+
+def founder_cost_question(actor_plural) -> str:
+    """`CostEstimate.question(b2b, deciders, actorPlural)` (keel-cloud 295 FR-10): the persona doing the task is the
+    object, on every study; *them* where the context names none."""
+    who = "them" if _blank(actor_plural) else str(actor_plural).strip()
+    return f"{COST_QUESTION_OPENING} {who}?"
+
+
+def person_unit(unit) -> bool:
+    """`CommercialChain.personUnit` (keel-cloud 295 FR-2): whether a unit names the person answering."""
+    for word in re.split(r"[^a-z'-]+", str(unit or "").lower()):
+        if re.sub(r"'s$", "", word) in PERSON_UNITS:
+            return True
+    return False
+
+
+def persona_core(actor_plural) -> str:
+    """`CommercialChain.personaCore` (keel-cloud 295 FR-2 rule 1): the persona on the business hours line --
+    `actor_plural`'s core noun phrase, cut before a qualifier (*at / on / in / who / with / for / from / across / of*:
+    *construction superintendents on commercial jobs* reads *construction superintendents*), kept at one to four
+    words; else *people*."""
+    if _blank(actor_plural):
+        return YOUR_PEOPLE
+    core = _PERSONA_QUALIFIER.sub("", str(actor_plural).strip(), count=1).strip()
+    words = 0 if not core else ll.words(core)
+    return core if 1 <= words <= 4 else YOUR_PEOPLE
+
+
+def unit_said(cost: dict, base_said, persona_said) -> str:
+    """`CommercialChain.unitSaid` (keel-cloud 295 FR-2, the final rules): the founder's unit as the line says it --
+    *" per {unit}"*, up to three words, on both links as entered -- or nothing where the line itself already names it:
+    the person answering (`PERSON_UNITS`), the persona beside it on the decision-maker's hours line (*per engineer*
+    beside *your engineers*), or the base on a line that says the base (*the practice's collections per practice*; the
+    hours they went without). Roots by `writers_rules.roots`."""
+    from instructions import writers_rules as writers_mod                # noqa: PLC0415
+    unit = typed_unit(cost)
+    if unit is None or ll.words(unit) > 3 or person_unit(unit):
+        return ""
+    named: set = set()
+    if base_said is not None:
+        named |= set(writers_mod.roots(base_said))
+    if persona_said is not None:
+        named |= set(writers_mod.roots(persona_said))
+    return "" if set(writers_mod.roots(unit)) & named else " per " + unit
+
+
+def _framed(ladder: list[str]) -> str:
+    """`CommercialChain.framed` (keel-cloud 295 FR-2): the first frame of a give-way ladder within the spoken cap,
+    else its last."""
+    return next((frame for frame in ladder if ll.words(frame) <= STEM_MAX_WORDS), ladder[-1])
+
+
+def loss_line_read(opening: str, team: bool, base, cost: dict, loss_clause) -> str | None:
+    """`CommercialChain.lossLineRead` (keel-cloud 295 FR-2 rule 3): a share's loss line as specs 170, 222 and 239 read it
+    -- the line's own verb, the writer's clause where it was wanted and landed, else code's plain not-done or the
+    founder's line said to the person -- where that reading says no neutral verb (`NEUTRAL_READINGS`, `banned_word`),
+    names the percent and holds the cap; None where no loss line was typed or none reads. No occasion is handed over:
+    the opener is the same on both links (no consumer-only *On your last* rung)."""
+    if _blank(cost.get("lossPhrase")):
+        return None
+    served, wanted, _, _, _, per = _rate_stem(opening, None, team, base, cost)
+    written = loss_clause_question(opening, loss_clause, base, None, per) if wanted else None
+    today = written if written is not None else served
+    if today is None or "percent" not in today or ll.words(today) > STEM_MAX_WORDS or banned_word(today) is not None:
+        return None
+    lower = " " + re.sub(r"[^a-z' ]+", " ", today.lower()) + " "
+    if any(" " + neutral + " " in lower for neutral in NEUTRAL_READINGS):
+        return None
+    return today
+
+
+def cost_question(team: bool, occasion, job, cost: dict, loss_clause: str | None = None,
+                  actor_plural: str | None = None) -> str:
+    """`CommercialChain.costQuestion(team, occasion, period, cost, actorPlural, lossClause)` -- spec 179 FR-1
+    (keel-cloud 295 FR-2, the founder's final rules of 2026-11-29 ~16:10 ET; the founder: *"too convoluted ... use what
+    people normally speak in the US"*): one plain frame per measure, the issue the film showed as its object. The two
+    links differ by one thing -- on the person's own link the hours lines say *you*, on the decision-maker's (someone
+    else pays for the persona's work) *your {persona}* (`persona_core`); everything else is the same on both:
+
+    - hours: *{Opener}, about how many extra hours{ per unit} did you | your {persona} spend dealing with this issue?*
+    - hours whose base is time gone without (`gone_without`): *{Opener}, about how many hours of {thing}{ per unit}
+      did you | your {persona} miss because of this issue?*
+    - money: *{Opener}, about how much extra money{ per unit} did this issue cost you?* (both links)
+    - a count: *{Opener}, about how many {measure}{ per unit} did this issue cost you?* (both; the loss line never read)
+    - a share: the loss line as today's reading says it where that says no neutral verb (`loss_line_read`), else
+      *{Opener}, about what percent of {base}{ per unit} went to this issue?*; no base: *about what percent went to
+      this issue?* -- the base in the second person on the own link, as typed on the decision-maker's.
+
+    *{Opener}* by the period, the same on both links (`COST_OPENERS`); on EACH with an occasion *On your last
+    {occasion}* on both. The unit as entered on both links where the line does not already name it (`unit_said`). The
+    give-way under the cap: the persona's form, *your people*, the unit, the thing, the plain line. `job` is no longer
+    read (specs 128, 170, 206, 222 and 239's ladders retire from the question; `loss_clause` stays read on a share's
+    loss line alone). `team` is the decision-maker's link (`corridor.isB2b()`)."""
+    cost = cost or {}
     over = cost.get("period") if cost.get("period") in _COST_OPENERS else "month"
-    opening = _COST_OPENERS[over]
-    base = None if _blank(cost.get("base")) else _said(str(cost["base"]), team)
-    if cost.get("mode") == "RATE" and asked_base(cost) is not None:
-        base = _said(asked_base(cost), team)          # spec 148 FR-3 (keel-cloud 239 FR-4): the line's base
     noun = ll.occasion_noun(occasion)
-    doing = None if _blank(job) else _said(str(job).strip(), team)
-    unit = str(cost["unit"]).strip() if team and not _blank(cost.get("unit")) else None
+    # the opener by the period, the same on both links; on EACH with an occasion the person's last one, on both
+    opening = f"On your last {noun}" if over == "each" and noun is not None else _COST_OPENERS[over]
+    persona = persona_core(actor_plural)
+    base = None if _blank(cost.get("base")) else str(cost["base"]).strip()
     ladder: list[str] = []
     if cost.get("mode") == "HOURS":
-        missed = None if cost.get("base") is None else gone_without(cost.get("base"))
+        missed = None if base is None else gone_without(base)
+        # the two links differ by one thing: who spent the hours -- you, or your {persona}
+        who = "your " + persona if team else "you"
+        people = "your " + YOUR_PEOPLE if team else "you"
         if missed is not None:
-            # spec 148 FR-3 (keel-cloud 239 FR-2): never *go without* served -- the plain not-done
-            ladder.append(f"{opening}, about how many hours of {_said(missed, team)} did {_who(team, missed)} "
-                          "not get?")
-        elif base is not None or noun is not None:
-            thing = base if base is not None else ll.plural(noun)
-            if unit is not None and ll.words(unit) <= 2:
-                ladder.append(f"{opening}, about how many hours per {unit} did {_who(team, thing)} spend on {thing}?")
-            ladder.append(f"{opening}, about how many hours did {_who(team, thing)} spend on {thing}?")
-        if doing is not None:
-            ladder.append(f"{opening}, about how many hours did it take {_who(team, doing)} to {doing}?")
-        ladder.append(f"{opening}, about how many hours did {_who(team, None)} spend on this?")
-        return _held(ladder)
+            # the thing they went without, missed because of the issue -- the one frame that says "miss"; the line
+            # names the thing and (on the decision-maker's) the persona, so a unit either names is said once
+            per = unit_said(cost, base, persona if team else None)
+            thing = _said(missed, team)
+            ladder.append(f"{opening}, about how many hours of {thing}{per} did {who} {MISSED_FRAME_TAIL}")
+            ladder.append(f"{opening}, about how many hours of {thing} did {who} {MISSED_FRAME_TAIL}")
+            ladder.append(f"{opening}, about how many hours of {thing} did {people} {MISSED_FRAME_TAIL}")
+            return _framed(ladder)
+        per = unit_said(cost, None, persona if team else None)
+        ladder.append(f"{opening}, about how many extra hours{per} did {who} {SPEND_DEALING}")
+        ladder.append(f"{opening}, about how many extra hours{per} did {people} {SPEND_DEALING}")
+        ladder.append(f"{opening}, about how many extra hours did {people} {SPEND_DEALING}")
+        return _framed(ladder)
+    # money and a count name neither the base nor the persona: the unit stays, said to the one who pays
+    per = unit_said(cost, None, None)
     if cost.get("mode") == "RATE":
-        # spec 141 FR-7 (keel-cloud 222 FR-1, FR-4): where code's own reading of the line falls to a neutral verb, the
-        # writer's clause in its place (`loss_clause_question`); everywhere else the ladder's own stem, word for word
-        served, wanted, share, measure, _, per = _rate_stem(opening, noun, team, base, cost)
-        written = loss_clause_question(opening, loss_clause, base if share else None, None if share else measure,
-                                       per) if wanted else None
-        return written if written is not None else served
-    if over == "each" and noun is not None:
-        thing = base if base is not None else "it"
-        ladder.append(f"On your last {noun}, what did {thing} cost" + ("" if unit is None else f" per {unit}") + "?")
-    if base is not None:
-        ladder.append(f"{opening}, what did {base} cost {_who(team, base)}?")
-    if noun is not None:
-        ladder.append(f"{opening}, what did {ll.plural(noun)} cost {_who(team, None)}?")
-    if doing is not None:
-        ladder.append(f"{opening}, what did it cost {_who(team, doing)} to {doing}?")
-    ladder.append(f"{opening}, what did it cost {_who(team, None)}?")
-    return _held(ladder)
+        measure = cost_measure(cost)
+        share = measure is None or measure.strip() == "%"
+        if not share:
+            counted = measure.strip()
+            ladder.append(f"{opening}, about how many {counted}{per} {COST_FRAME_TAIL}")
+            ladder.append(f"{opening}, about how many {counted} {COST_FRAME_TAIL}")
+            return _framed(ladder)
+        # spec 239 FR-4 stands: the base the loss line names where it names one, else the typed base -- in the second
+        # person on the person's own link, as typed on the decision-maker's
+        asked = None if asked_base(cost) is None else _said(asked_base(cost), team)
+        # rule 3: the loss line read as today where it reads without a neutral verb, on both links
+        today = loss_line_read(opening, team, asked, cost, loss_clause)
+        if today is not None:
+            ladder.append(today)
+        if asked is not None:
+            # the line names the base: a unit the base names is said once ("the practice's collections per practice")
+            base_per = unit_said(cost, asked_base(cost), None)
+            ladder.append(f"{opening}, about {PERCENT_OF}{asked}{base_per} {SHARE_FRAME_TAIL}")
+            ladder.append(f"{opening}, about {PERCENT_OF}{asked} {SHARE_FRAME_TAIL}")
+        ladder.append(f"{opening}, about what percent {SHARE_FRAME_TAIL}")
+        return _framed(ladder)
+    ladder.append(f"{opening}, about how much extra money{per} {COST_FRAME_TAIL}")
+    ladder.append(f"{opening}, about how much extra money {COST_FRAME_TAIL}")
+    return _framed(ladder)
 
 
 def _label_time(period, unit) -> str:
@@ -2412,12 +2541,25 @@ def _without_possessive(base: str) -> str:
     return m.group(1) if m else base.strip()
 
 
+def label_unit(cost: dict) -> str | None:
+    """`CommercialChain.labelUnit` (keel-cloud 296, the 295 follow-up): the unit a consumer's value-box label names --
+    the founder's unit as entered (up to three words), as `per_unit` says it in the question; none where it is the
+    person answering."""
+    unit = typed_unit(cost)
+    if unit is None or ll.words(unit) > 3 or person_unit(unit):
+        return None
+    return unit
+
+
 def stranger_cost_label(cost: dict, occasion, role_word, team: bool) -> str:
     """`CommercialChain.strangerCostLabel` (keel-cloud 170 FR-5): the label after the stranger's value box, one plain
     phrase -- *hours per site last month*, *conversations last month*, *% of GPU hours last month*, a consumer's share
-    *% of the rupees you move to dollars*, money *of the pole inspections per pole*."""
+    *% of the rupees you move to dollars*, money *of the pole inspections per pole*. Spec 179 FR-1 (keel-cloud 296, the
+    295 follow-up carried there): the label names the unit on both links as the question does (*A number of
+    conversations per team last month.*), dropped only where the question drops it -- a unit that is the person
+    answering, on their own link (`label_unit`); a consumer's share label gains `per_unit` too."""
     unit = (str(cost["unit"]).strip() if not _blank(cost.get("unit"))
-            else None if _blank(role_word) else str(role_word).strip()) if team else None
+            else None if _blank(role_word) else str(role_word).strip()) if team else label_unit(cost)
     period = cost.get("period")
     when = _label_time(period, unit)
     if cost.get("mode") == "HOURS":
@@ -2430,7 +2572,8 @@ def stranger_cost_label(cost: dict, occasion, role_word, team: bool) -> str:
         base = asked_base(cost) if asked_base(cost) is not None else \
             str(cost["base"]).strip() if not _blank(cost.get("base")) else ll.occasion_noun(occasion)
         if not team:
-            return ("% " + ("" if base is None else "of " + _said(base, False))).strip()
+            of_said = None if base is None else _said(base, False)
+            return ("% " + ("" if base is None else "of " + of_said + per_unit(cost, False, of_said))).strip()
         of = "" if base is None else _without_possessive(base)
         return ("% " + ("" if base is None else "of " + of + per_unit(cost, True, of) + " ")
                 + _label_time(period, None)).strip()
@@ -2452,7 +2595,9 @@ def cost_item(entry) -> dict | None:
     role_word = (entry.decision_maker_role() if team else None) or ctx.get("actor")
     label = stranger_cost_label(cost, entry.occasion(), role_word, team)
     # spec 141 FR-7 (keel-cloud 222 FR-2): the writer's clause off the scripted part-1 result, where it carries one
-    return {"question": cost_question(team, entry.occasion(), ctx.get("job"), cost, scripted_loss_clause(entry)),
+    # spec 179 FR-1 (keel-cloud 295 FR-2): the persona on the decision-maker's hours line is the context's people
+    return {"question": cost_question(team, entry.occasion(), ctx.get("job"), cost, scripted_loss_clause(entry),
+                                      ctx.get("actor_plural")),
             "label": label,
             "nothing": {"code": "NOTHING", "label": VALUE_BOX_LABELS["NOTHING"]},
             "chips": [{"code": c, "label": VALUE_BOX_LABELS[c]} for c in value_box_escapes(not team)],

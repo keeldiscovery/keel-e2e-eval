@@ -408,46 +408,50 @@ def own_noun(unit, actor, actor_plural) -> bool:
     return head is not None and " " not in u and (head == u or head == plural_of(u))
 
 
+def extra_hours(cost: dict, lo, hi) -> str:
+    """`CommercialChain.extraHours` (keel-cloud 295 FR-10): the hours figure as the extra -- *4 to 10 extra hours*,
+    *30 extra hours*; a figure not in hours as it is."""
+    said = figure(cost, lo, hi)
+    return said[:-len(" hours")] + " extra hours" if said.endswith(" hours") else said
+
+
+#: keel-cloud 295 FR-10 (`CommercialChain.DEALING_WITH_THIS_ISSUE` / `ON_THIS_ISSUE`): the belief's words for an hours
+#: or a money cost with no typed base -- never the occasion.
+DEALING_WITH_THIS_ISSUE = "dealing with this issue"
+ON_THIS_ISSUE = "on this issue"
+
+
 def cost_belief(cost: dict, occasion, role_word, deciders_words=None, b2b: bool = True, *, actor=None,
                 actor_plural=None, paying=None) -> str:
     """keel-cloud 180 FR-2 (`CommercialChain.costBelief(cost, slots, roleWord, deciders, b2b)`, corpus revision 20):
     the belief names who pays in the founder's word, never *the payer*; *They* with no word; no unit where the user
     pays (`b2b` False); a period of *each* closes its own clause, so the base goes before it.
 
-    Spec 123 FR-1 (keel-cloud 193 FR-1, revision 22 amended in place): the sentence names who really spends --
-    **money** is the deciders' (*{Deciders} already spend about {figure} {per} on {base}.*, unchanged); **hours** are
-    spent by the context's `actor_plural` (capitalised; *They* with none), the *per {unit}* dropped where the unit is
-    their own noun (`own_noun`), and a base that is the lack itself (`LACK`) drops *on {base}*; **a rate with a loss
-    phrase** is said of its base, by nobody -- *About {figure} of {base} {per} {loss}.* where the loss opens with a verb
-    (`loss_predicate`), else *About {figure} of {base} {per}: {loss}.* (consumer studies too); without a loss phrase,
-    *{Actor plural} already lose about {figure} of {base} {per}.* A count whose base names its own measure says the
-    number once; the loss line is dropped where it only repeats the base.
+    Spec 123 FR-1 (keel-cloud 193 FR-1, revision 22 amended in place): **hours** are spent by the context's
+    `actor_plural` (capitalised; *They* with none), the *per {unit}* dropped where the unit is their own noun
+    (`own_noun`), and a base that is the lack itself (`LACK`) drops *on {base}*; **a rate with a loss phrase** is said
+    of its base, by nobody -- *About {figure} of {base} {per} {loss}.* where the loss opens with a verb
+    (`loss_predicate`), else *About {figure} of {base} {per}: {loss}.*. Spec 141 FR-7 (keel-cloud 227 FR-2, FR-3): a
+    count is a count -- *... already lose about {n} {measure} per {unit} {period}: {loss}.* (no *of {base}*, never a
+    %); the unit is the founder's (`typed_unit`), kept beside a percent of a named base and where the user pays,
+    dropped where it is the people's own noun when they are the subject.
 
-    Spec 139 FR-2 (keel-cloud 216 FR-4): a money cost is spent by the unit that pays (`paying`, `paying_unit`: the
-    organisation on B2B, the people where the user pays) -- never a deciding or working role; `deciders_words` is read
-    only where the context names no payer. A share lost with no loss line on B2B is the paying unit's. The hours path
-    is unchanged.
-
-    Spec 141 FR-7 (keel-cloud 227 FR-2, FR-3): a count is a count -- *{Payer} already lose about {n} {measure} per
-    {unit} {period}: {loss}.* (no *of {base}*, never a %); the unit is the founder's (`typed_unit`, `role_word` read no
-    more), kept beside a percent of a named base and where the user pays, dropped where it is the people's own noun when
-    they are the subject. The count's *a base naming its measure says the number once* read is retired with it."""
-    if paying and str(paying).strip():
-        who = _upper(str(paying).strip())
-    else:
-        who = "They" if not deciders_words or not str(deciders_words).strip() else _upper(str(deciders_words).strip())
+    **Spec 179 FR-1 (keel-cloud 295 FR-10; spec 216's call reversed):** the people doing the task (`actor_plural`)
+    bear the cost on every path -- money and a share with no loss line too, never the paying organisation (`paying`
+    and `deciders_words` are kept for the callers and no longer read) -- and the cost is the EXTRA the issue causes:
+    hours *{Actors} already spend 4 to 10 extra hours per company a week dealing with this issue.* (`extra_hours`),
+    money *{Actors} already spend an extra $500 to $900 per site a month on this issue.*; with no typed base the
+    belief says *dealing with this issue* / *on this issue*, never the occasion (the typed base still goes in as
+    today: *... 30 to 60 extra hours per site a month on the daily log*); a share unchanged."""
     actors = "They" if not actor_plural or not str(actor_plural).strip() else _upper(str(actor_plural).strip())
     of = base_of(cost, occasion)
-    # keel-cloud 199 FR-10: the base said once -- no *per cluster* after *the cluster's GPU hours*. Spec 141 FR-7
-    # (keel-cloud 227 FR-3): the unit as the founder typed it, never the role word; kept beside a percent of a named base
-    # (213 FR-2b's drop retired) and where the user pays (180's drop retired) -- the people's own noun is no unit where
-    # they are the subject
+    # keel-cloud 199 FR-10: the base said once -- no *per cluster* after *the cluster's GPU hours*; keel-cloud 227
+    # FR-3: the unit as the founder typed it, the people's own noun no unit where they are the subject
     unit = unit_beside(typed_unit(cost), of, cost["period"])
     people_unit = None if own_noun(unit, actor, actor_plural) else unit
     lo, hi = dec(cost["low"]), dec(cost["high"])
     words = per(unit if b2b else people_unit, cost["period"])
     tail = "" if not words else " " + words
-    paid = bool(paying and str(paying).strip())
     if cost["mode"] == "RATE":
         loss_text = cost.get("lossPhrase")
         loss = None
@@ -457,27 +461,31 @@ def cost_belief(cost: dict, occasion, role_word, deciders_words=None, b2b: bool 
                 loss = loss[:-1].strip()
             loss = _lower_first(loss)
         if count_rate(cost):
-            # keel-cloud 227 FR-2: a count is a count -- the payer loses the count itself, per the founder's unit, no
-            # *of {base}* and never a %; the loss line after a colon; the paying unit, else the people who lose it
+            # keel-cloud 227 FR-2: a count is a count -- the people lose the count itself, per the founder's unit, no
+            # *of {base}* and never a %; the loss line after a colon
             count_unit = typed_unit(cost)
             count_per = per(count_unit if b2b or not own_noun(count_unit, actor, actor_plural) else None,
                             cost["period"])
-            return ((who if paid else actors) + " already lose about " + figure(cost, lo, hi)
+            return (actors + " already lose about " + figure(cost, lo, hi)
                     + ("" if not count_per else " " + count_per) + ("" if loss is None else ": " + loss) + ".")
         said = "about " + figure(cost, lo, hi) + ("" if of is None else " of " + of) + tail
         if loss is None:
-            # keel-cloud 216 (FR-4, judgement call 5): a share lost is the paying unit's on B2B
-            return (who if b2b and paid else actors) + " already lose " + said + "."
+            # keel-cloud 295 FR-10 (216's call reversed): the people doing the task lose the share, on every study
+            return actors + " already lose " + said + "."
         return _upper(said) + (" " + loss if loss_predicate(loss) else ": " + loss) + "."
     each = cost.get("period") == "each"
+    # keel-cloud 295 FR-10: the base the founder typed, else the issue itself -- never the occasion
+    typed_base = None if not isinstance(cost.get("base"), str) or not cost["base"].strip() else cost["base"].strip()
     if cost["mode"] == "HOURS":
         hours_words = per(people_unit, cost["period"])
         hours_tail = "" if not hours_words else " " + hours_words
-        on = "" if of is None or LACK.search(of) else " on " + of
-        return actors + " already spend " + figure(cost, lo, hi) + (on + hours_tail if each else hours_tail + on) + "."
-    on = "" if of is None else " on " + of
+        on = " " + DEALING_WITH_THIS_ISSUE if typed_base is None else "" if LACK.search(typed_base) \
+            else " on " + typed_base
+        return actors + " already spend " + extra_hours(cost, lo, hi) + (on + hours_tail if each else hours_tail + on) \
+            + "."
+    on = " " + ON_THIS_ISSUE if typed_base is None else " on " + typed_base
     spent = on + tail if each else tail + on
-    return who + " already spend about " + figure(cost, lo, hi) + spent + "."
+    return actors + " already spend an extra " + figure(cost, lo, hi) + spent + "."
 
 
 def price_figure(price: dict, lo, hi) -> str:

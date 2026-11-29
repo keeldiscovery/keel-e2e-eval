@@ -1369,6 +1369,40 @@ def spec227_cost(recorded, cost, paying, actor, actor_plural, b2b: bool, phrase:
     return recorded
 
 
+def spec295_extra(recorded, cost, actor_plural):
+    """keel-cloud 295 FR-10 (`VectorCorpusFixture.spec295Extra`; spec 179 FR-1): an Existing sacrifice sentence as
+    revision 25 records it, read by 295's rules until a revision records the new words (295 moved no corpus revision)
+    -- hours say the extra (*30 to 60 hours* reads *30 to 60 extra hours*); money is the people's and the extra
+    (*{Payer} already spend about $...* reads *{Actors} already spend an extra $...*); a count, and a share with no
+    loss line, are the people's (*{Payer} already lose ...* reads *{Actors} already lose ...*). Any other words as
+    recorded."""
+    if not isinstance(recorded, str) or not isinstance(cost, dict):
+        return recorded
+    actors = "They" if not actor_plural or not str(actor_plural).strip() else \
+        str(actor_plural).strip()[:1].upper() + str(actor_plural).strip()[1:]
+    out = recorded
+    mode = cost.get("mode")
+    if mode == "HOURS":
+        fig = chain_mod.figure(cost, chain_mod.dec(cost["low"]), chain_mod.dec(cost["high"]))
+        at = out.find(fig)
+        if at >= 0 and fig.endswith(" hours"):
+            out = out[:at] + fig[:-len(" hours")] + " extra hours" + out[at + len(fig):]
+        return out
+    if chain_mod.is_money(cost):
+        at = out.find(" already spend about ")
+        if at >= 0:
+            out = actors + " already spend an extra " + out[at + len(" already spend about "):]
+        return out
+    base = cost.get("base")
+    loss = bool(cost.get("lossPhrase")) and str(cost["lossPhrase"]).strip() != "" \
+        and not chain_mod._same_words(cost["lossPhrase"], base)
+    if mode == "RATE" and (chain_mod.count_rate(cost) or not loss):
+        at = out.find(" already lose ")
+        if at >= 0:
+            out = actors + out[at:]
+    return out
+
+
 def _lower_first(text: str) -> str:
     """`BeliefSentence.lower`: a leading capital lowered unless the second letter is a capital too (an acronym)."""
     return text[:1].lower() + text[1:] if len(text) > 1 and text[0].isupper() and not text[1].isupper() else text
@@ -1465,6 +1499,9 @@ def _check_chain(raw: dict, entry_id, path: Path) -> bool:
                              actor_plural if cost.get("mode") == "RATE" else None)
     # spec 141 FR-7 (keel-cloud 227): a count is a count, the typed unit kept -- read until a revision records it
     recorded = spec227_cost(recorded, cost, paying, ctx.get("actor"), actor_plural, b2b, False)
+    # spec 179 FR-1 (keel-cloud 295 FR-10): the extra the issue causes, the people doing the task on every path --
+    # read on the record by 295's rule until a revision records it (`spec295_extra`)
+    recorded = spec295_extra(recorded, cost, actor_plural)
     if recorded != want:
         raise fault(f"{where}: belief sentence {sacrifice.get('belief_sentence')!r}, the engine's {want!r}")
     want = chain_mod.cost_said(cost, occasion, role_word)
