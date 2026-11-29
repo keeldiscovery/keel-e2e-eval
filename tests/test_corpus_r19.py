@@ -551,7 +551,8 @@ def test_a_follow_up_names_its_rung_and_the_reader_keeps_it(tmp_path):
 
 
 @pytest.mark.parametrize("value, why", [
-    ({"dimension": "problem.frequency", "text": "Twice a week."}, "which is asked no follow-up"),
+    # spec 177 (keel-cloud 270 / 293): Frequency is a rung since 270; Existing sacrifice is the dimension with no why
+    ({"dimension": "commercial.existing_sacrifice", "text": "Twice a week."}, "which is asked no follow-up"),
     ({"dimension": "commercial.commitment", "text": "  "}, "carries no words"),
     ({"dimension": "commercial.commitment"}, "it is {dimension, text}"),
     (["a list"], "it is {dimension, text}"),

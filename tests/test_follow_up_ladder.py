@@ -43,17 +43,13 @@ def _registry() -> dict:
     return registry
 
 
-def _registry_at_154() -> dict:
-    """Spec 086 FR-5: the harness's LADDER is keel-cloud 154's (every rung names the thing); a keel-cloud checkout from
-    before 154's merge (`ba71504a`; the gate's snapshot at 152's `21395ab0` is one) serves the old rows and skips by name
-    -- as `_registry` skips one before 103."""
+def _registry_at_293() -> dict:
+    """Spec 177 FR-1: the ladder of record is keel-cloud 293's (`fake.LADDER_293`, registry 10); a keel-cloud checkout
+    before 293 skips by name (spec 086's `_registry_at_154` read 154's rows the same way until 269 / 288 retired two of
+    them and the predicate skipped every registry since)."""
     registry = _registry()
-    current = next((e.get("follow_up") or {} for e in registry["dimensions"]
-                    if e["key"] == "problem.current_solution_satisfaction"), {})
-    # spec 093 FR-2: keel-cloud 161 moved this rung from 154's `{job}` to `{phrase}`; either names the thing (a
-    # registry at 161 skipped here by mistake until this read both)
-    if not {"{job}", "{phrase}"} & set(re.findall(r"\{[a-z_]+\}", str(current.get("text") or ""))):
-        pytest.skip("keel-cloud predates spec 154 (its follow-up rows do not name the thing)")
+    if int(registry.get("version") or 0) < 10:
+        pytest.skip(f"keel-cloud's registry is at {registry.get('version')}, before 293's 10")
     return registry
 
 
@@ -61,18 +57,19 @@ def _registry_at_154() -> dict:
 
 def test_the_ladder_is_the_registrys_own():
     """Every rung, in the registry's order (vector, then `order`), with its `against` set (or `lock_rule`), its text
-    and its spoken wording, exactly; the five without a block are NO_FOLLOW_UP. Since keel-cloud 154 (spec 086 FR-5)."""
-    registry = _registry_at_154()
+    and its spoken wording, exactly; the two without a block are NO_FOLLOW_UP. Since keel-cloud 293 (spec 177 FR-1) the
+    ladder of record is `LADDER_293`: text = spoken, filled per person; `LADDER` is the pre-293 walk's table."""
+    registry = _registry_at_293()
     vectors = ("PROBLEM", "SOLUTION", "COMMERCIAL")
     entries = sorted(registry["dimensions"], key=lambda e: (vectors.index(e["vector"]), e["order"]))
     theirs = [(e["key"], e["follow_up"]["against"] if e["follow_up"]["against"] == fake.LOCK_RULE
                else tuple(e["follow_up"]["against"]), e["follow_up"]["text"], e["follow_up"]["spoken"])
               for e in entries if e.get("follow_up")]
-    assert list(fake.LADDER) == theirs
+    assert list(fake.LADDER_293) == theirs
     assert tuple(e["key"] for e in entries if not e.get("follow_up")) == fake.NO_FOLLOW_UP
     checks = registry.get("checks", {}).get("9_follow_up") or {}
-    assert tuple(checks.get("rungs") or ()) == fake.RUNGS and tuple(checks.get("without") or ()) == fake.NO_FOLLOW_UP
-    assert sorted(checks.get("lock_rule") or ()) == sorted(r[0] for r in fake.LADDER if r[1] == fake.LOCK_RULE)
+    assert tuple(checks.get("rungs") or ()) == fake.RUNGS_293 and tuple(checks.get("without") or ()) == fake.NO_FOLLOW_UP
+    assert sorted(checks.get("lock_rule") or ()) == sorted(r[0] for r in fake.LADDER_293 if r[1] == fake.LOCK_RULE)
 
 
 #: keel-cloud 154 FR-1 (`FollowUpBlock.SPOKEN_PLACEHOLDERS`): the project's words a spoken line may hold -- never a
@@ -82,19 +79,21 @@ SPOKEN_PLACEHOLDERS = {"{job}", "{solution_name}", "{occasion}", "{founder_item}
 
 
 def test_each_texts_placeholders_are_the_registrys_and_fill_knows_them():
-    """Spec 086 FR-5 (keel-cloud 154 invariant 9, `spoken_known`): a spoken line holds only the project's words, each one
-    the fake's fill knows; the second stems' too; the ALSO copy is the registry's."""
-    for e in _registry_at_154()["dimensions"]:
+    """Spec 086 FR-5 (keel-cloud 154 invariant 9, `spoken_known`): every placeholder a wording holds the fake's fill
+    knows; since keel-cloud 293 (spec 177 FR-1) `spoken` is the filled line (the person's words in it) and the FALLBACK
+    holds only the project's words (`SPOKEN_PLACEHOLDERS`); the second stems' too; the ALSO copy is the registry's."""
+    for e in _registry_at_293()["dimensions"]:
         block = e.get("follow_up")
         if block:
             assert re.findall(r"\{[a-z_]+\}", block["text"]) == block["placeholders"], e["key"]
             assert all(p in fake.FILL_DEFAULTS for p in block["placeholders"]), e["key"]
-            spoken = set(re.findall(r"\{[a-z_]+\}", block["spoken"]))
-            assert spoken <= SPOKEN_PLACEHOLDERS and spoken <= set(fake.FILL_DEFAULTS), e["key"]
+            assert block["spoken"] == block["text"], e["key"]
+            fallback = set(re.findall(r"\{[a-z_]+\}", block["fallback"]))
+            assert fallback <= set(fake.SPOKEN_PLACEHOLDERS) and fallback <= set(fake.FILL_DEFAULTS), e["key"]
             also = block.get("also")
             if also:
-                assert (tuple(also["on"]), also["text"], also["spoken"]) == fake.ALSO[e["key"]][:3], e["key"]
-                assert set(re.findall(r"\{[a-z_]+\}", also["spoken"])) <= SPOKEN_PLACEHOLDERS, e["key"]
+                assert (tuple(also["on"]), also["text"], also["spoken"]) == fake.ALSO_293[e["key"]][:3], e["key"]
+                assert set(re.findall(r"\{[a-z_]+\}", also["fallback"])) <= set(fake.SPOKEN_PLACEHOLDERS), e["key"]
 
 
 def test_the_composers_defaults_and_its_one_more_thing():
@@ -107,7 +106,9 @@ def test_the_composers_defaults_and_its_one_more_thing():
     pairs = dict(re.findall(r'"(\{[a-z_]+\})",\s*"([^"]*)"', body))
     assert pairs == fake.FILL_DEFAULTS
     assert f'WOULD_NOT_PAY_BAND = "{fake.WOULD_NOT_PAY_BAND}"' in composer
-    assert f'WORTH_MORE = "{fake.WORTH_MORE}"' in composer and f'NO_NAME = "{fake.NO_NAME}"' in composer
+    # spec 177 (keel-cloud 293): Price's said-back form and WORTH_MORE retired; the would-not-pay line's own fallback
+    assert "WORTH_MORE =" not in composer and f'NO_NAME = "{fake.NO_NAME}"' in composer
+    assert f'WOULD_NOT_PAY_FALLBACK = "{fake.WOULD_NOT_PAY_FALLBACK}"' in composer
     passages = _cloud("src/main/java/com/keeldiscovery/cloud/application/interviewer/PassageComposer.java")
     # keel-cloud 144 FR-2 (spec 075 FR-5): the lead-in is *One more thing.*; *One last thing.* is the retired one
     assert f'ONE_MORE_THING = "{fake.ONE_MORE_THING} "' in passages
