@@ -1,0 +1,43 @@
+{
+ "story": {
+  "prompt": "Think of the most recent time in the last 2 weeks when you collected lien waivers for a payment run. Tell me how you did it, what got in your way, and what it cost you.",
+  "text": "Same as always, I send the waiver out with the pay app by email and chase. This month the drywall guy sent it back with the retainage amount wrong, so round two. The other hold-up was the unconditional has to be notarised in this state and his notary was on vacation. We got the run out about four days late."
+ },
+ "board": {
+  "steps": [
+   "Email each sub the waiver template with the pay application",
+   "Chase the sub for a signed waiver",
+   "Check the waiver amount against the sub's invoice",
+   "Release the payment once the waiver is in"
+  ],
+  "act": "emailing each sub a waiver template and chasing the signature",
+  "limits": [
+   {
+    "k": 0,
+    "limit": "The waiver amount does not match the invoice"
+   },
+   {
+    "k": 1,
+    "limit": "The sub's signer is out on site and does not check email"
+   },
+   {
+    "k": 2,
+    "limit": "Every general contractor wants a different waiver form"
+   }
+  ],
+  "cost": "The payment run slips a week and the subs call asking where the money is",
+  "costs": [
+   {
+    "k": 0,
+    "cost": "The payment run slips a week and the subs call asking where the money is"
+   }
+  ]
+ },
+ "follow_ups": [],
+ "answers": [
+  {
+   "question": "In the last 2 weeks, have you encountered this issue?",
+   "answer": "Yes"
+  }
+ ]
+}

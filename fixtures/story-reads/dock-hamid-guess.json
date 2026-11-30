@@ -1,0 +1,47 @@
+{
+ "story": {
+  "prompt": "Think of the most recent time in the last 5 working days when a shipment was billed under its true size. Tell me how you did it, what got in your way, and what it cost you.",
+  "text": "Oh, it's most days, I'd guess. Too much freight and not enough time to run it. I cover three terminals, so I couldn't tell you one particular pro off the top of my head, it's just... it's always something, you know? Most days. Probably."
+ },
+ "board": {
+  "steps": [
+   "Pick the shipments that look off or are shipper-loads",
+   "Run that sample through the dimensioning station",
+   "Send corrections to billing on the ones that come back over",
+   "Bill the rest at the paperwork size"
+  ],
+  "act": "sending a sample of shipments through the dimensioning station",
+  "limits": [
+   {
+    "k": 0,
+    "limit": "Only a sample of shipments gets measured"
+   },
+   {
+    "k": 1,
+    "limit": "Billing relies on the size the shipper writes"
+   },
+   {
+    "k": 2,
+    "limit": "Roughly 10% of checked shipments are bigger than declared"
+   },
+   {
+    "k": 3,
+    "limit": "The dimensioning station adds forklift travel and dock congestion"
+   }
+  ],
+  "cost": "Oversized shipments are billed short",
+  "costs": [
+   {
+    "k": 0,
+    "cost": "Oversized shipments are billed short"
+   }
+  ]
+ },
+ "follow_ups": [],
+ "answers": [
+  {
+   "question": "In the last 5 working days, have you encountered this issue?",
+   "answer": "Yes"
+  }
+ ]
+}

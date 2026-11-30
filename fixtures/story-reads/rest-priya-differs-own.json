@@ -1,0 +1,43 @@
+{
+ "story": {
+  "prompt": "Think of the most recent time in the last 2 weeks when you did the stock count. Tell me how you did it, what got in your way, and what it cost you.",
+  "text": "We moved to MarginEdge last year, so I don't do the clipboard anymore. We photograph every invoice as it comes in, it reads the prices, and the count's on the tablet, you walk the walk-in and tap. I had food cost for last week by Tuesday morning, thirty-one and change. What got in the way, the app rejected four of the invoice photos because the driver's copy was smudged, so I keyed those in by hand. An hour I didn't have."
+ },
+ "board": {
+  "steps": [
+   "Count the walk-in and the dry store on the clipboard sheet after close",
+   "Type the counts into the spreadsheet",
+   "Enter the week's invoices by hand",
+   "Compare the count with the invoices to work out the food cost"
+  ],
+  "act": "counting stock on a clipboard sheet and typing it into a spreadsheet",
+  "limits": [
+   {
+    "k": 0,
+    "limit": "The count takes the whole evening after close"
+   },
+   {
+    "k": 1,
+    "limit": "Invoice prices change and the sheet keeps last month's prices"
+   },
+   {
+    "k": 2,
+    "limit": "Waste and staff meals are never written down, so the count never matches"
+   }
+  ],
+  "cost": "Food cost is a guess until the accountant closes the month",
+  "costs": [
+   {
+    "k": 0,
+    "cost": "Food cost is a guess until the accountant closes the month"
+   }
+  ]
+ },
+ "follow_ups": [],
+ "answers": [
+  {
+   "question": "In the last 2 weeks, have you encountered this issue?",
+   "answer": "Yes"
+  }
+ ]
+}

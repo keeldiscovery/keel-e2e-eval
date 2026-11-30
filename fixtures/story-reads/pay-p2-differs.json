@@ -1,0 +1,43 @@
+{
+ "story": {
+  "prompt": "Think of the most recent pay period when you were running payroll. Tell me how you did it, what got in your way, and what it cost you.",
+  "text": "We're on Workday now, so the system runs a variance report the morning after the input cutoff. It flags anyone whose gross moved more than ten percent and tells you why, new hire, leaver, rate change, back pay. I just open the flagged ones, maybe eight or nine, and sign them off. The whole check is about forty minutes. Last period the only thing that held me up was one manager who hadn't approved his team's timesheets, so I was waiting on him till lunchtime."
+ },
+ "board": {
+  "steps": [
+   "Take the latest payroll register",
+   "Compare it with the previous one",
+   "Check each employee's pay difference",
+   "Work out each big difference by hand"
+  ],
+  "act": "comparing the latest payroll register with the previous one by hand",
+  "limits": [
+   {
+    "k": 0,
+    "limit": "Errors are very hard to find"
+   },
+   {
+    "k": 1,
+    "limit": "Each difference could be seasonality or an error"
+   },
+   {
+    "k": 2,
+    "limit": "Nobody flags what actually changed since the last run"
+   }
+  ],
+  "cost": "The payroll run waits while each big difference is worked out by hand",
+  "costs": [
+   {
+    "k": 0,
+    "cost": "The payroll run waits while each big difference is worked out by hand"
+   }
+  ]
+ },
+ "follow_ups": [],
+ "answers": [
+  {
+   "question": "In the last 5 working days, have you encountered this issue?",
+   "answer": "Yes"
+  }
+ ]
+}

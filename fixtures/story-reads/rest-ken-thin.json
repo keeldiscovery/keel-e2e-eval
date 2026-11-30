@@ -1,0 +1,43 @@
+{
+ "story": {
+  "prompt": "Think of the most recent time in the last 2 weeks when you did the stock count. Tell me how you did it, what got in your way, and what it cost you.",
+  "text": "Yeah, we did it Sunday like usual. It was fine, took a while."
+ },
+ "board": {
+  "steps": [
+   "Count the walk-in and the dry store on the clipboard sheet after close",
+   "Type the counts into the spreadsheet",
+   "Enter the week's invoices by hand",
+   "Compare the count with the invoices to work out the food cost"
+  ],
+  "act": "counting stock on a clipboard sheet and typing it into a spreadsheet",
+  "limits": [
+   {
+    "k": 0,
+    "limit": "The count takes the whole evening after close"
+   },
+   {
+    "k": 1,
+    "limit": "Invoice prices change and the sheet keeps last month's prices"
+   },
+   {
+    "k": 2,
+    "limit": "Waste and staff meals are never written down, so the count never matches"
+   }
+  ],
+  "cost": "Food cost is a guess until the accountant closes the month",
+  "costs": [
+   {
+    "k": 0,
+    "cost": "Food cost is a guess until the accountant closes the month"
+   }
+  ]
+ },
+ "follow_ups": [],
+ "answers": [
+  {
+   "question": "In the last 2 weeks, have you encountered this issue?",
+   "answer": "Yes"
+  }
+ ]
+}

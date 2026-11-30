@@ -443,14 +443,22 @@ STORY_COST = "What did it cost you?"
 STORY_FIXED = {"way": STORY_WAY, "limit": STORY_LIMIT, "cost": STORY_COST}
 #: keel-cloud 287 FR-4 (`StoryFollowUps.MAX`, keel-web 283 `MAX_STORY_FOLLOW_UPS`): at most three follow-ups a story.
 MAX_STORY_FOLLOW_UPS = 3
-#: The plan's order (`StoryFollowUps.plan`): every pending board limitation in the board's order, then the way, then
-#: every pain not said.
-STORY_FOLLOW_UP_ORDER = ("limit", "way", "cost")
-#: The two frames the reading writes inside and code holds (287's *How do you handle ...?* / *And ..., how much does
-#: that cost you?*); the stack's fake reading (`FakeStoryReadings.experienceRead`) fills them with the board's own words:
-#: *How do you handle it when {limitation}?* and *And {pain}, how much does that cost you?*.
+#: The plan's order (`StoryFollowUps.plan`, keel-cloud 298 FR-1; spec 180 FR-4): the way first -- ALONE on the story's
+#: answer where the story did not tell it, nothing else until it is answered -- then the limitations (the board's
+#: pending ones in the board's order on the founder's way; the way question on another way), then every pain not
+#: said. Across the story's answer and the second round after the way (the way's `story_follow_up` window's reply
+#: carries `storyFollowUps` numbered on) the cap is `MAX_STORY_FOLLOW_UPS` in all. 287's order (the limitations, then
+#: the way, then the pains) is gone: a way served beside a limitation is a fault.
+STORY_FOLLOW_UP_ORDER = ("way", "limit", "cost")
+#: The frames the reading writes inside and code holds (287's *How do you handle ...?* / *And ..., how much does that
+#: cost you?*; 298's *When you ..., what gets in your way?* -- the way question, their way said back, served as kind
+#: `limit` with no `limitK` where the way is another and nothing of their own got in its way); the stack's fake
+#: reading (`FakeStoryReadings.experienceRead`) fills the first two with the board's own words -- *How do you handle it
+#: when {limitation}?* and *And {pain}, how much does that cost you?* -- and writes `way_question` null (its way is the
+#: board's or nothing, never another: keel-cloud 298 judgement call 4), so the fake stack never serves the third.
 LIMIT_FRAME = re.compile(r"^How do you handle (?P<subject>.+)\?$")
 COST_FRAME = re.compile(r"^And (?P<subject>.+), how much does that cost you\?$")
+WAY_FRAME = re.compile(r"^When you (?P<subject>.+), what gets in your way\?$")
 
 
 def _stop(text: str | None) -> str:
@@ -473,11 +481,12 @@ def fake_cost_question(cost: str | None) -> str:
 
 def story_follow_up_kind(text: str | None) -> str | None:
     """Which slot a follow-up the sheet asks is, by its words (the page draws the question, not its kind): the way's
-    fixed line, a limitation's (the frame or the fixed line), a pain's (the frame or the fixed line); None otherwise."""
+    fixed line, a limitation's (the frame, the fixed line, or -- 298 -- the way question, a `limit` on the wire), a
+    pain's (the frame or the fixed line); None otherwise."""
     t = " ".join(str(text or "").split())
     if t == STORY_WAY:
         return "way"
-    if t == STORY_LIMIT or LIMIT_FRAME.match(t):
+    if t == STORY_LIMIT or LIMIT_FRAME.match(t) or WAY_FRAME.match(t):
         return "limit"
     if t == STORY_COST or COST_FRAME.match(t):
         return "cost"
@@ -504,6 +513,10 @@ def follow_up_answer(question: str | None, scripted=None, n: int = 0) -> str:
         if str(said or "").strip():
             return str(said).strip()
     if kind == "limit":
+        way = _subject(question or "", WAY_FRAME)
+        if way:
+            # 298's way question: their way said back -- the answer names it and what gets in its way
+            return f"When I {way}, the hold-up is waiting on someone else to get back to me."
         subject = _subject(question or "", LIMIT_FRAME)
         if subject and subject.lower().startswith("it when "):
             return f"When {subject[len('it when '):]}, I sort it out by hand, one at a time."
@@ -535,24 +548,27 @@ def _board_costs(board: dict | None) -> list[str]:
 
 def story_follow_up_faults(served, asked=None, board: dict | None = None, *, story_item: str | None = None,
                            full: bool = False, fake_reading: bool = False) -> list[str]:
-    """Spec 174 FR-3: the story's follow-ups (`Transcript.storyFollowUps` as the story's window served them) held to
-    keel-cloud 287's plan -- at most three; limitations first, then the way, then the pains; each on its own `itemId`
-    (never the story's); the way's words the fixed line; a limitation's or a pain's the frame or its slot's fixed line
-    (a fixed line names no `limitK` / `costK`); `spoken` the same as `text`; the limitations' `limitK` in the board's
-    order. `board` (`{limits, cost}` as `film_told.board_of` reads the film's story): every `limitK` / `costK` on it,
-    and (`fake_reading`, the stack's `FakeStoryReadings`) each composed question the board's own words. `full`: the walk
-    told every limitation, the way and the pain -- none is owed. `asked`: the questions the page asked, one window
-    each, in the served order. The faults, by name; none is right."""
+    """Spec 174 FR-3 / spec 180 FR-4: the story's follow-ups (`Transcript.storyFollowUps` as the story's window served
+    them and, keel-cloud 298, as the way's window served the second round, numbered on) held to keel-cloud 298's plan --
+    at most three across both rounds; the way first (alone on the story's answer where it was unknown), then the
+    limitations (or the way question), then the pains; each on its own `itemId` (never the story's); the way's words
+    the fixed line; a limitation's the frame, the way question's frame (no `limitK`) or the fixed line, a pain's the
+    frame or its fixed line (a fixed line names no `limitK` / `costK`); `spoken` the same as `text`; the limitations'
+    `limitK` in the board's order. `board` (`{limits, cost}` as `film_told.board_of` reads the film's story): every
+    `limitK` / `costK` on it, and (`fake_reading`, the stack's `FakeStoryReadings`) each composed question the board's
+    own words. `full`: the walk told every limitation, the way and the pain -- none is owed. `asked`: the questions
+    the page asked, one window each, in the served order. The faults, by name; none is right."""
     served = [f for f in (served or []) if isinstance(f, dict)]
     faults: list[str] = []
     if len(served) > MAX_STORY_FOLLOW_UPS:
-        faults.append(f"{len(served)} follow-ups served, past the cap of {MAX_STORY_FOLLOW_UPS}")
+        faults.append(f"{len(served)} follow-ups served, past the cap of {MAX_STORY_FOLLOW_UPS} across both rounds")
     kinds = [f.get("kind") for f in served]
     unknown = [k for k in kinds if k not in STORY_FOLLOW_UP_ORDER]
     if unknown:
         faults.append(f"a follow-up of no known kind: {unknown}")
     elif [STORY_FOLLOW_UP_ORDER.index(k) for k in kinds] != sorted(STORY_FOLLOW_UP_ORDER.index(k) for k in kinds):
-        faults.append(f"the follow-ups out of 287's order (the limitations, the way, the pains): {kinds}")
+        faults.append(f"the follow-ups out of 298's order (the way, the limitations or the way question, the pains): "
+                      f"{kinds}")
     if kinds.count("way") > 1:
         faults.append("the way asked twice")
     ids = [f.get("itemId") for f in served]
@@ -576,6 +592,12 @@ def story_follow_up_faults(served, asked=None, board: dict | None = None, *, sto
             if text == fixed:
                 if f.get(key) is not None:
                     faults.append(f"the fixed *{fixed}* names {key} {f.get(key)}")
+            elif slot == "limit" and WAY_FRAME.match(text):
+                # 298: the way question -- their way said back, served as a limit with no k
+                if f.get(key) is not None:
+                    faults.append(f"the way question names {key} {f.get(key)}: {text!r}")
+                if fake_reading:
+                    faults.append(f"the fake reading writes no way question, yet one was served: {text!r}")
             elif not frame.match(text):
                 faults.append(f"a {slot} follow-up outside 287's frame: {text!r}")
             elif rows and not (isinstance(f.get(key), int) and 0 <= f[key] < len(rows)):

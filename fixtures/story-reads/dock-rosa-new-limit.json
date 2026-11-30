@@ -1,0 +1,47 @@
+{
+ "story": {
+  "prompt": "Think of the most recent time in the last 5 working days when a shipment was billed under its true size. Tell me how you did it, what got in your way, and what it cost you.",
+  "text": "Okay, Thursday night. A six-pallet shipper-load came in declared forty-eight by forty by forty-eight, and the dimensioner had it at fifty-eight high on four of the six. So that one got an inspection correction. We crossed about a hundred and sixty pros that night and ran maybe thirty through the dimensioner; the rest bills off the BOL dims like everywhere, and most nights we catch at least one that's over. Running them across to the station ties up a forklift, and the doors behind it just... sit there. And then after that, we send the correction to billing, the shipper disputes it, and it sits with billing for weeks. And while it's disputed, the correction's on hold, so that pro bills at the declared dims anyway. What I'd want is corrections that stick, photos and dims attached to the W and I. The inspection's the easy part."
+ },
+ "board": {
+  "steps": [
+   "Pick the shipments that look off or are shipper-loads",
+   "Run that sample through the dimensioning station",
+   "Send corrections to billing on the ones that come back over",
+   "Bill the rest at the paperwork size"
+  ],
+  "act": "sending a sample of shipments through the dimensioning station",
+  "limits": [
+   {
+    "k": 0,
+    "limit": "Only a sample of shipments gets measured"
+   },
+   {
+    "k": 1,
+    "limit": "Billing relies on the size the shipper writes"
+   },
+   {
+    "k": 2,
+    "limit": "Roughly 10% of checked shipments are bigger than declared"
+   },
+   {
+    "k": 3,
+    "limit": "The dimensioning station adds forklift travel and dock congestion"
+   }
+  ],
+  "cost": "Oversized shipments are billed short",
+  "costs": [
+   {
+    "k": 0,
+    "cost": "Oversized shipments are billed short"
+   }
+  ]
+ },
+ "follow_ups": [],
+ "answers": [
+  {
+   "question": "In the last 5 working days, have you encountered this issue?",
+   "answer": "Yes"
+  }
+ ]
+}

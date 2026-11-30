@@ -1,0 +1,43 @@
+{
+ "story": {
+  "prompt": "Think of the most recent pay period when you were running payroll. Tell me how you did it, what got in your way, and what it cost you.",
+  "text": "Same as every month. I export both registers and compare them in Excel, line by line. What really gets me is the export comes out as a PDF so I'm retyping half of it before I can even start comparing. Then anything that looks big I go and check by hand. Errors are a nightmare to spot in there. It took me the best part of two days this time."
+ },
+ "board": {
+  "steps": [
+   "Take the latest payroll register",
+   "Compare it with the previous one",
+   "Check each employee's pay difference",
+   "Work out each big difference by hand"
+  ],
+  "act": "comparing the latest payroll register with the previous one by hand",
+  "limits": [
+   {
+    "k": 0,
+    "limit": "Errors are very hard to find"
+   },
+   {
+    "k": 1,
+    "limit": "Each difference could be seasonality or an error"
+   },
+   {
+    "k": 2,
+    "limit": "Nobody flags what actually changed since the last run"
+   }
+  ],
+  "cost": "The payroll run waits while each big difference is worked out by hand",
+  "costs": [
+   {
+    "k": 0,
+    "cost": "The payroll run waits while each big difference is worked out by hand"
+   }
+  ]
+ },
+ "follow_ups": [],
+ "answers": [
+  {
+   "question": "In the last 5 working days, have you encountered this issue?",
+   "answer": "Yes"
+  }
+ ]
+}

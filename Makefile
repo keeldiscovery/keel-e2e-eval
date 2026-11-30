@@ -6,7 +6,7 @@ PLAYWRIGHT := $(VENV)/bin/playwright
 .PHONY: up down eval eval-live eval-all report venv unit instruction-eval instruction-screen acceptance oidc-image \
         matrix-check keels-ai sample backtest gallery noise-check copilot-bench copilot-prototype read-screens read-table \
         quality-walk quality-advise quality-accept quality-due remote e2e-157 e2e-176 follow-ups-judge \
-        film-walk film-leg read-films read-film-table film-advise
+        film-walk film-leg read-films read-film-table film-advise story-reads
 
 # Idempotent: safe to depend on from every other target. Re-run costs a few seconds once the
 # venv already exists (pip/playwright no-op when nothing changed).
@@ -363,6 +363,20 @@ film-leg:
 read-films: venv
 	PYTHONPATH=. $(PY) -m quality.film_reader --run "$(RUN)" $(if $(DRY),--dry-run,) $(if $(ENTRY),--entry "$(ENTRY)",) \
 	  $(if $(filter 0 off,$(FOUNDER)),--no-founder,) $(if $(filter 0 off,$(TOLD)),--no-told,) $(if $(KIND),--kind "$(KIND)",)
+
+# make story-reads (PAID: 27 stories x N=3 reads on Sonnet 5.5 at medium through the Anthropic API, about $2 at list;
+# spec 180 FR-2, FR-5; keel-cloud 298) reads every fixture of fixtures/story-reads/ the way keel-cloud reads a story --
+# the request built by the cloud's OWN classes (evals/tools/story_read_request/StoryReadRequest.java, compiled against
+# ../keel-cloud-docs/build/classes/java/main: `./gradlew --offline compileJava` there first) -- scores each read against
+# expected.json, plans the follow-ups as 298 would (harness/story_plan.py) and holds them to the RULES; the sheet is
+# runs/<stamp>-story-reads/story-reads.md and a FAIL names the case and the rule. K=<needle> narrows the cases, N= the
+# reads per case (3), DRY=1 builds and prints every request and calls nothing (nothing paid). The key:
+#
+#   ANTHROPIC_API_KEY=$$(security find-generic-password -s keel-anthropic-api-key -w) make story-reads
+#
+# inline from the keychain, never echoed, never written. One run is the spec's acceptance; nothing else here is paid.
+story-reads: venv
+	PYTHONPATH=. $(PY) -m evals.story_reads $(if $(DRY),--dry-run,) $(if $(K),--k "$(K)",) $(if $(N),--n $(N),)
 
 # make read-film-table (FREE): quality/FILM-TABLE.md and quality/cycles/<yyyymmdd>-<cloud7>-film.md -- one row an
 # entry (F1..F8, film_pct, flagged, founder_pct, §A, §B, the dollars), the bar ([film] film_bar_pct), the weak

@@ -1,0 +1,43 @@
+{
+ "story": {
+  "prompt": "Think of the most recent time in the last 2 weeks when you collected lien waivers for a payment run. Tell me how you did it, what got in your way, and what it cost you.",
+  "text": "Pay app went in on the twenty-fifth, so I emailed all eleven subs the waiver with their amounts. Three came back with the wrong amount, they'd put the full contract instead of this draw. The electrician's guy who signs is out on the job all day and doesn't look at email till the weekend, so I'm texting him. And this owner wants their own form, not the standard, so I redid two that came in on the AIA one. We paid a week late and I had two of them calling me."
+ },
+ "board": {
+  "steps": [
+   "Email each sub the waiver template with the pay application",
+   "Chase the sub for a signed waiver",
+   "Check the waiver amount against the sub's invoice",
+   "Release the payment once the waiver is in"
+  ],
+  "act": "emailing each sub a waiver template and chasing the signature",
+  "limits": [
+   {
+    "k": 0,
+    "limit": "The waiver amount does not match the invoice"
+   },
+   {
+    "k": 1,
+    "limit": "The sub's signer is out on site and does not check email"
+   },
+   {
+    "k": 2,
+    "limit": "Every general contractor wants a different waiver form"
+   }
+  ],
+  "cost": "The payment run slips a week and the subs call asking where the money is",
+  "costs": [
+   {
+    "k": 0,
+    "cost": "The payment run slips a week and the subs call asking where the money is"
+   }
+  ]
+ },
+ "follow_ups": [],
+ "answers": [
+  {
+   "question": "In the last 2 weeks, have you encountered this issue?",
+   "answer": "Yes"
+  }
+ ]
+}
