@@ -1278,10 +1278,20 @@ class Player:
 
     def served_follow_ups(self, story_item: str | None = None) -> list[dict]:
         """keel-web 283 FR-3: the story's follow-ups as the story's window last served them -- the last reply on the
-        story's item (`story_item`, else the last reply that carries `storyFollowUps`) -- [] where none."""
-        rows = [t for t in self.transcripts() if t.get("storyFollowUps") is not None
+        story's item (`story_item`, else the last reply that carries `storyFollowUps`) -- and, keel-cloud 298 FR-3
+        (spec 180 FR-4), the second round the way's own `story_follow_up` window served after it (a later reply
+        carrying `storyFollowUps` on a served item), appended in order; [] where none."""
+        transcripts = self.transcripts()
+        rows = [t for t in transcripts if t.get("storyFollowUps") is not None
                 and (story_item is None or t.get("itemId") == story_item)]
-        return list((rows[-1].get("storyFollowUps") if rows else None) or [])
+        if not rows:
+            return []
+        served = list(rows[-1].get("storyFollowUps") or [])
+        after = transcripts.index(rows[-1]) + 1
+        for t in transcripts[after:]:
+            if t.get("storyFollowUps") and t.get("itemId") in {f.get("itemId") for f in served}:
+                served += list(t["storyFollowUps"])
+        return served
 
     # ---- arriving
     def open(self, url: str) -> dict:

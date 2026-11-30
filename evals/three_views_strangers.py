@@ -1299,7 +1299,8 @@ def conversation_checks(run, leg, walked: dict, interview: dict, *, view: str) -
     v = conversation_verdict(walked, interview, board=board, fake_reading=not run.remote)
     leg.check(run, "the stranger's conversation (keel-cloud 287, keel-web 283): the opening heard once, the story "
                    f"prompt's *{fake.STORY_ASK}*, the story closed by the stop, its follow-ups asked one by one in "
-                   "287's order (the limitations, the way, the pains) and each stopped, *Got it* after the last, the "
+                   "298's order (the way first, alone where unknown; its window's second round numbered on; the limitations "
+                   "or the way question; the pains) and each stopped, *Got it* after the last, the "
                    f"mark *{fake.MARK}*", v["ok"], screen="the story -> its follow-ups", view=view,
               detail=v, stop=False)
     leg.notes.append(f"{view}: {TOLD_FOLLOWED_SKIP}")

@@ -232,6 +232,10 @@ def code_reads(heard: dict, *, answer: str | None, fallback: str | None, stored:
                                        or (bool(short) and short in ts._bare(text))
                                        or ("those two" in ts._bare(text) and " + " in str(answer))
                                        or ts._bare(text).startswith("you said " + bare_answer.split(" ")[0]))
+    if fake.WAY_FRAME.match(" ".join(text.split())):
+        # spec 180 FR-4 (keel-cloud 298 FR-2): the story's way question says THEIR WAY back -- the frame's subject
+        # names what they told (its content words in the answer, the story)
+        said_back = way_said_back(text, answer)
     clip = (heard.get("clip") or {}).get("url")
     return {"same_words": ts._words(text) == ts._words(spoken),
             "one_question_mark": text.endswith("?") and text.count("?") == 1,
@@ -240,6 +244,23 @@ def code_reads(heard: dict, *, answer: str | None, fallback: str | None, stored:
             "is_fallback": bool(fallback) and ts._bare(text) == ts._bare(fallback),
             "clip": bool(clip) and "/v2/clips/" in str(clip),
             "stored_question": None if stored is None else (ts._words(stored) == ts._words(text))}
+
+
+_WAY_STOP = frozenset("the a an and or of to in on at by for with from it its that this then when you your we our "
+                      "they their them just".split())
+
+
+def way_said_back(question: str, answer: str | None) -> bool:
+    """Spec 180 FR-4 (keel-cloud 298): whether the way question (*When you {their way}, what gets in your way?*) says
+    the way the person told back -- at least two of the frame's content words (one where it has only one) are in what
+    they said. The judge's rule 2 on the way question; code's read beside it."""
+    m = fake.WAY_FRAME.match(" ".join(str(question or "").split()))
+    if not m:
+        return False
+    content = [w for w in ts._bare(m.group("subject")).split() if len(w) > 2 and w not in _WAY_STOP]
+    said = set(ts._bare(answer).split()) if answer else set()
+    hits = sum(1 for w in content if w in said or w.rstrip("s") in said or w + "s" in said)
+    return bool(content) and hits >= min(2, len(content))
 
 
 def code_faults(read: dict, dimension: str) -> list[str]:

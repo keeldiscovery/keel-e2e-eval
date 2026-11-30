@@ -91,10 +91,11 @@ def test_the_fake_readings_frames_are_keel_clouds():
     assert fake.fake_limit_question("The two systems never match.") == "How do you handle it when the two systems never match?"
     assert fake.fake_cost_question("A whole afternoon lost!") == "And a whole afternoon lost, how much does that cost you?"
     assert fake.LIMIT_FRAME.match(fake.fake_limit_question("X")) and fake.COST_FRAME.match(fake.fake_cost_question("Y"))
-    plan = _java("application/story/StoryFollowUps.java") if (JAVA / "application/story/StoryFollowUps.java").exists() \
-        else ""
-    if plan:
-        assert re.search(r"MAX = 3;", plan), "the plan's cap"
+    # spec 180 FR-4: the plan lives at application/StoryFollowUps.java (keel-cloud 287, 298); its cap and 298's frame
+    plan = _java("application/StoryFollowUps.java")
+    assert re.search(r"MAX = 3;", plan), "the plan's cap"
+    assert 'WAY_OPENS = "When you "' in plan and 'WAY_CLOSES = ", what gets in your way?"' in plan
+    assert fake.WAY_FRAME.match("When you cube every pallet at the door, what gets in your way?")
 
 
 def test_the_kinds_and_the_player_lines_are_cloud_287s():
@@ -142,16 +143,25 @@ BOARD = {"limits": ["The two systems never match.", "Seasonal workers are entere
          "cost": "A whole afternoon every run"}
 
 
-def test_a_plan_by_287s_order_holds_and_each_break_is_named():
-    good = [_f("limit", "s1", fake.fake_limit_question(BOARD["limits"][1]), limitK=1),
-            _f("way", "s2", fake.STORY_WAY),
+def test_a_plan_by_298s_order_holds_and_each_break_is_named():
+    """Spec 174 FR-3, re-cut by spec 180 FR-4 to keel-cloud 298's plan: the way first (alone on the story's answer),
+    then the limitations or the way question, then the pains; the cap of three across both rounds. `good` is the two
+    rounds as the page saw them: the way served alone, then its window's second round numbered on."""
+    good = [_f("way", "s1", fake.STORY_WAY),
+            _f("limit", "s2", fake.fake_limit_question(BOARD["limits"][1]), limitK=1),
             _f("cost", "s3", fake.fake_cost_question(BOARD["cost"]), costK=0)]
     asked = [{"question": f["text"]} for f in good]
     assert fake.story_follow_up_faults(good, asked, BOARD, story_item="g", fake_reading=True) == []
     assert fake.story_follow_up_faults([], [], BOARD, full=True) == []
+    assert fake.story_follow_up_faults(good[:1], asked[:1], BOARD, story_item="g", fake_reading=True) == []
+    # 298: the way question -- their way said back, a limit with no k -- on a live reading (never the fake's)
+    wayq = _f("limit", "s2", "When you cube every pallet at the door, what gets in your way?")
+    assert fake.story_follow_up_faults([wayq, good[2]], None, BOARD, story_item="g") == []
+    assert any("names limitK" in f for f in fake.story_follow_up_faults([dict(wayq, limitK=0)], None, BOARD))
+    assert any("no way question" in f for f in fake.story_follow_up_faults([wayq], None, BOARD, fake_reading=True))
     named = {
         "past the cap": good + [_f("cost", "s4", fake.STORY_COST)],
-        "287's order": [good[1], good[0]],
+        "298's order": [good[1], good[0]],
         "own items": [good[0], dict(good[1], itemId="s1")],
         "not *How did you do it": [_f("way", "s2", "How was it?")],
         "outside 287's frame": [_f("limit", "s1", "Tell me more?", limitK=0)],
@@ -160,6 +170,7 @@ def test_a_plan_by_287s_order_holds_and_each_break_is_named():
         "the board's words": [_f("limit", "s1", fake.fake_limit_question("Something else."), limitK=0)],
         "told everything": good[:1],
         "said and written differ": [dict(good[1], spoken="How?")],
+        "asked twice": [good[0], dict(good[0], itemId="s9")],
     }
     for why, served in named.items():
         faults = fake.story_follow_up_faults(served, None, BOARD, story_item="g", fake_reading=True,
@@ -233,6 +244,7 @@ async function stop() {
     body: JSON.stringify({ itemId, maxSeconds: 120 }) });
   const j = await r.json();
   if (ask === 'story') { plan = j.storyFollowUps || []; n = 0; }
+  else if (j.storyFollowUps) { plan = plan.concat(j.storyFollowUps); }   // keel-cloud 298: the way's window's second round
   if (n < plan.length) {
     const f = plan[n++];
     sheet().setAttribute('data-ask', 'storyFollowUp'); document.querySelector('.iv-q').textContent = f.text;
@@ -253,14 +265,18 @@ SERVED = [_f("limit", "su-1", fake.fake_limit_question(BOARD["limits"][1]), limi
           _f("cost", "su-2", fake.STORY_COST)]
 
 
-def _player_page(browser, follow_ups):
+def _player_page(browser, follow_ups, second_round: dict | None = None):
+    """The stub stack: the story's window (`gate-1`) serves `follow_ups`; spec 180 FR-4 (keel-cloud 298 FR-3), a
+    `story_follow_up` window on an item named in `second_round` serves that round (the way's window, numbered on)."""
     page = browser.new_page()
     page.route(f"{BASE}/**", lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8",
                                                  body=f"<!doctype html><html><body>{PLAYER_283}</body></html>"))
 
     def transcribe(route):
         body = route.request.post_data_json or {}
-        reply = {"text": "words", **({"storyFollowUps": follow_ups} if body.get("itemId") == "gate-1" else {})}
+        item = body.get("itemId")
+        reply = {"text": "words", **({"storyFollowUps": follow_ups} if item == "gate-1" else {}),
+                 **({"storyFollowUps": second_round[item]} if second_round and item in second_round else {})}
         route.fulfill(status=200, content_type="application/json", body=json.dumps(reply))
 
     page.route("**/interview/transcribe", transcribe)
@@ -320,6 +336,49 @@ def test_a_story_with_no_follow_up_is_acknowledged_at_once(browser, tmp_path):
     assert il.dry_run_written_down(drawn, "g", il.DRY_RUN_STORY) == []
     drawn["transcribed"][1]["storyFollowUps"] = SERVED
     assert any("served the story's follow-ups" in f for f in il.dry_run_written_down(drawn, "g", il.DRY_RUN_STORY))
+
+
+#: Spec 180 FR-4 (keel-cloud 298 FR-3): the way served alone on the story's answer; its own window's reply carries the
+#: second round, numbered on (su-2, su-3) -- a limitation and the pain.
+WAY_ALONE = [_f("way", "su-1", fake.STORY_WAY)]
+SECOND_ROUND = {"su-1": [_f("limit", "su-2", fake.fake_limit_question(BOARD["limits"][0]), limitK=0),
+                         _f("cost", "su-3", fake.STORY_COST)]}
+
+
+def test_the_ways_window_serves_a_second_round_answered_on_its_own_windows(browser, tmp_path):
+    """Spec 180 FR-4: the stub stack serves the way alone, then the second round on the way's `story_follow_up` window;
+    the player answers all three on their own windows (the cap of three across both rounds), `served_follow_ups`
+    reads both rounds in order, and the plan's faults are none."""
+    page = _player_page(browser, WAY_ALONE, SECOND_ROUND)
+    try:
+        p = ivs.Player(page, Recorder(tmp_path), patience=0.3)
+        assert p.stop_drawn() and p.wait_story_window(timeout_s=2) == ivs.RECORD_LINE
+        told = p.say_story("It was late again.", parts=1,
+                           answer_for=lambda q, n: fake.follow_up_answer(q, ["By hand, line by line."], n))
+        windows = page.evaluate("() => window.__windows")
+        transcripts = p.transcripts()
+        served = p.served_follow_ups("gate-1")
+    finally:
+        page.close()
+    both = WAY_ALONE + SECOND_ROUND["su-1"]
+    assert [a["question"] for a in told["follow_ups"]] == [f["text"] for f in both]
+    assert told["follow_ups"][0]["said"] == "By hand, line by line." and told["ack"] == ivs.LONG_GOT_IT
+    assert [w[0] for w in windows] == ["story", "storyFollowUp", "storyFollowUp", "storyFollowUp"]
+    assert [t["itemId"] for t in transcripts] == ["gate-1", "su-1", "su-2", "su-3"]
+    assert transcripts[1]["storyFollowUps"] == SECOND_ROUND["su-1"] and transcripts[2]["storyFollowUps"] is None
+    assert served == both
+    assert fake.story_follow_up_faults(served, told["follow_ups"], BOARD, story_item="gate-1", fake_reading=True) == []
+    walked = {"rows": [{"story": "said", "told": told}], "served_follow_ups": served, "transcripts": transcripts,
+              "plays": [[1, "", False, "op-1"]]}
+    interview = {"gate": {"itemId": "gate-1", "storyPrompt": f"Think of the last time. {fake.STORY_ASK}"},
+                 "interviewer": {"mark": fake.MARK, "clips": {"opening": {"clipId": "op-1"}}}}
+    assert tvs.conversation_verdict(walked, interview, board=BOARD, fake_reading=True)["ok"]
+    # the window's faults: every story_follow_up window on an item one of the two rounds served
+    wire = [{"itemId": "gate-1", "window": None, "maxSeconds": None, "status": 200, "text": "mic"}] + \
+        [{"itemId": t["itemId"], "window": "story" if t["itemId"] == "gate-1" else "story_follow_up",
+          "maxSeconds": 120, "status": 200, "text": "words"} for t in transcripts]
+    assert fake.window_faults(wire, gate_item="gate-1", story_follow_up_items=[f["itemId"] for f in served],
+                              story_told=True) == []
 
 
 #: A number's window on keel-web 283: the record control, no quiet close -- the stop sends it.
