@@ -1,0 +1,47 @@
+{
+ "story": {
+  "prompt": "Think of the most recent time in the last 5 working days when a shipment was billed under its true size. Tell me how you did it, what got in your way, and what it cost you.",
+  "text": "Tuesday, second shift. We crossed, I don't know, two hundred and ten pros, something like that. We ran maybe forty of them through the dimensioner, the ones that looked off, or the shipper-loads. Two of those came back over. One was a crated pump skid, declared forty-eight by forty by forty-eight, cubed out at sixty-two high. So I sent the W and I corrections to billing on both. The other hundred and seventy went out at whatever dims were on the bill of lading. And the dimensioner lane's clear across the dock, so every pro we run over there is an extra forklift trip, and when the city pickups hit at seven, the doors behind it back up. What we didn't run, went out at the BOL dims. Can't tell you which of those were over. That's just how it goes."
+ },
+ "board": {
+  "steps": [
+   "Pick the shipments that look off or are shipper-loads",
+   "Run that sample through the dimensioning station",
+   "Send corrections to billing on the ones that come back over",
+   "Bill the rest at the paperwork size"
+  ],
+  "act": "sending a sample of shipments through the dimensioning station",
+  "limits": [
+   {
+    "k": 0,
+    "limit": "Only a sample of shipments gets measured"
+   },
+   {
+    "k": 1,
+    "limit": "Billing relies on the size the shipper writes"
+   },
+   {
+    "k": 2,
+    "limit": "Roughly 10% of checked shipments are bigger than declared"
+   },
+   {
+    "k": 3,
+    "limit": "The dimensioning station adds forklift travel and dock congestion"
+   }
+  ],
+  "cost": "Oversized shipments are billed short",
+  "costs": [
+   {
+    "k": 0,
+    "cost": "Oversized shipments are billed short"
+   }
+  ]
+ },
+ "follow_ups": [],
+ "answers": [
+  {
+   "question": "In the last 5 working days, have you encountered this issue?",
+   "answer": "Yes"
+  }
+ ]
+}

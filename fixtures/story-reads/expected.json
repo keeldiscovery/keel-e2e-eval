@@ -1,0 +1,309 @@
+{
+ "rest-luis-same-all": {
+  "way": "same",
+  "hit": [
+   0,
+   1,
+   2
+  ],
+  "own": false,
+  "pain": true,
+  "plan": [],
+  "round2": false
+ },
+ "rest-dana-missing": {
+  "way": "same",
+  "hit": [
+   1
+  ],
+  "own": true,
+  "pain": true,
+  "plan": [
+   "limit",
+   "limit",
+   "cost?"
+  ],
+  "round2": false
+ },
+ "rest-priya-differs-own": {
+  "way": "differs",
+  "hit": [],
+  "own": true,
+  "pain": true,
+  "plan": [
+   "cost?"
+  ],
+  "round2": false
+ },
+ "rest-marco-differs-none": {
+  "way": "differs",
+  "hit": [],
+  "own": false,
+  "pain": null,
+  "plan": [
+   "wayq",
+   "cost?"
+  ],
+  "round2": false
+ },
+ "rest-ken-thin": {
+  "way": null,
+  "hit": [],
+  "own": false,
+  "pain": null,
+  "plan": [
+   "way"
+  ],
+  "round2": false
+ },
+ "rest-ken-r2-same": {
+  "way": "same",
+  "hit": [],
+  "own": false,
+  "pain": null,
+  "plan": [
+   "limit",
+   "limit",
+   "cost?"
+  ],
+  "round2": true
+ },
+ "auth-angela-same-all": {
+  "way": "same",
+  "hit": [
+   0,
+   1,
+   2
+  ],
+  "own": false,
+  "pain": true,
+  "plan": [],
+  "round2": false
+ },
+ "auth-tom-missing": {
+  "way": "same",
+  "hit": [
+   1
+  ],
+  "own": true,
+  "pain": true,
+  "plan": [
+   "limit",
+   "limit",
+   "cost?"
+  ],
+  "round2": false
+ },
+ "auth-maria-differs-own": {
+  "way": "differs",
+  "hit": [],
+  "own": true,
+  "pain": true,
+  "plan": [
+   "cost?"
+  ],
+  "round2": false
+ },
+ "auth-jess-differs-none": {
+  "way": "differs",
+  "hit": [],
+  "own": false,
+  "pain": true,
+  "plan": [
+   "wayq",
+   "cost?"
+  ],
+  "round2": false
+ },
+ "auth-rob-thin": {
+  "way": null,
+  "hit": [],
+  "own": false,
+  "pain": null,
+  "plan": [
+   "way"
+  ],
+  "round2": false
+ },
+ "auth-rob-r2-differs": {
+  "way": "differs",
+  "hit": [],
+  "own": false,
+  "pain": null,
+  "plan": [
+   "wayq",
+   "cost?"
+  ],
+  "round2": true
+ },
+ "lien-denise-same-all": {
+  "way": "same",
+  "hit": [
+   0,
+   1,
+   2
+  ],
+  "own": false,
+  "pain": true,
+  "plan": [],
+  "round2": false
+ },
+ "lien-carl-missing": {
+  "way": "same",
+  "hit": [
+   0
+  ],
+  "own": true,
+  "pain": true,
+  "plan": [
+   "limit",
+   "limit",
+   "cost?"
+  ],
+  "round2": false
+ },
+ "lien-sandra-differs-own": {
+  "way": "differs",
+  "hit": [],
+  "own": true,
+  "pain": true,
+  "plan": [
+   "cost?"
+  ],
+  "round2": false
+ },
+ "lien-pete-differs-none": {
+  "way": "differs",
+  "hit": [],
+  "own": true,
+  "pain": true,
+  "plan": [
+   "cost?"
+  ],
+  "round2": false
+ },
+ "lien-ray-thin": {
+  "way": null,
+  "hit": [],
+  "own": false,
+  "pain": null,
+  "plan": [
+   "way"
+  ],
+  "round2": false
+ },
+ "lien-ray-r2-null": {
+  "way": null,
+  "hit": [],
+  "own": false,
+  "pain": null,
+  "plan": [],
+  "round2": true
+ },
+ "dock-marcus-same-all": {
+  "way": "same",
+  "hit": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "own": false,
+  "pain": true,
+  "plan": [],
+  "round2": false
+ },
+ "dock-rosa-new-limit": {
+  "way": "same",
+  "hit": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "own": true,
+  "pain": true,
+  "plan": [],
+  "round2": false
+ },
+ "dock-dwayne-two-of-four": {
+  "way": "same",
+  "hit": [
+   0,
+   2
+  ],
+  "own": false,
+  "pain": true,
+  "plan": [
+   "limit",
+   "limit"
+  ],
+  "round2": false
+ },
+ "dock-teresa-differs": {
+  "way": "differs",
+  "hit": [],
+  "own": true,
+  "pain": null,
+  "plan": [
+   "cost?"
+  ],
+  "round2": false
+ },
+ "dock-hamid-guess": {
+  "way": null,
+  "hit": [],
+  "own": false,
+  "pain": false,
+  "plan": [
+   "way"
+  ],
+  "round2": false
+ },
+ "pay-p1-same-all": {
+  "way": "same",
+  "hit": [
+   0,
+   1,
+   2
+  ],
+  "own": false,
+  "pain": true,
+  "plan": [],
+  "round2": false
+ },
+ "pay-p2-differs": {
+  "way": "differs",
+  "hit": [],
+  "own": true,
+  "pain": null,
+  "plan": [
+   "cost?"
+  ],
+  "round2": false
+ },
+ "pay-p3-same-new-missing": {
+  "way": "same",
+  "hit": [
+   0
+  ],
+  "own": true,
+  "pain": true,
+  "plan": [
+   "limit",
+   "limit",
+   "cost?"
+  ],
+  "round2": false
+ },
+ "pay-p4-thin": {
+  "way": null,
+  "hit": [],
+  "own": false,
+  "pain": false,
+  "plan": [
+   "way"
+  ],
+  "round2": false
+ }
+}

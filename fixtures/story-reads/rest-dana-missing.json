@@ -1,0 +1,43 @@
+{
+ "story": {
+  "prompt": "Think of the most recent time in the last 2 weeks when you did the stock count. Tell me how you did it, what got in your way, and what it cost you.",
+  "text": "I do the count myself on Sundays with the clipboard, walk-in first then the shelves, and I put it in the spreadsheet Monday morning with the invoices. What killed me this week was the produce delivery turned up halfway through so I had to start the walk-in over. And a couple of the invoices I keyed in had a different price from what was in my sheet, so I went back and fixed those lines. By the time I had a number it was Wednesday and I'd already placed the order."
+ },
+ "board": {
+  "steps": [
+   "Count the walk-in and the dry store on the clipboard sheet after close",
+   "Type the counts into the spreadsheet",
+   "Enter the week's invoices by hand",
+   "Compare the count with the invoices to work out the food cost"
+  ],
+  "act": "counting stock on a clipboard sheet and typing it into a spreadsheet",
+  "limits": [
+   {
+    "k": 0,
+    "limit": "The count takes the whole evening after close"
+   },
+   {
+    "k": 1,
+    "limit": "Invoice prices change and the sheet keeps last month's prices"
+   },
+   {
+    "k": 2,
+    "limit": "Waste and staff meals are never written down, so the count never matches"
+   }
+  ],
+  "cost": "Food cost is a guess until the accountant closes the month",
+  "costs": [
+   {
+    "k": 0,
+    "cost": "Food cost is a guess until the accountant closes the month"
+   }
+  ]
+ },
+ "follow_ups": [],
+ "answers": [
+  {
+   "question": "In the last 2 weeks, have you encountered this issue?",
+   "answer": "Yes"
+  }
+ ]
+}

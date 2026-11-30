@@ -1,0 +1,43 @@
+{
+ "story": {
+  "prompt": "Think of the most recent time in the last 5 working days when a prior authorisation held up a patient. Tell me how you did it, what got in your way, and what it cost you.",
+  "text": "We're on Epic and the auth goes electronically now, the system sends it straight to the payer with the notes attached and you watch the status in the work queue. Most come back in a day or two. Last week the thing that got me was imaging still goes through a separate vendor, eviCore, and that one you still do on their site by hand, and it sat there three days. We moved one CT by a day."
+ },
+ "board": {
+  "steps": [
+   "Fill in the payer's prior authorisation form",
+   "Fax it over with the clinical notes",
+   "Call the payer to check on the status",
+   "Reschedule the patient if it is not back in time"
+  ],
+  "act": "faxing the payer's form and calling to check on it",
+  "limits": [
+   {
+    "k": 0,
+    "limit": "An hour on hold with the payer"
+   },
+   {
+    "k": 1,
+    "limit": "The payer asks for notes that were already sent"
+   },
+   {
+    "k": 2,
+    "limit": "Nobody knows the status until the denial letter arrives"
+   }
+  ],
+  "cost": "The patient's appointment is rescheduled, sometimes twice",
+  "costs": [
+   {
+    "k": 0,
+    "cost": "The patient's appointment is rescheduled, sometimes twice"
+   }
+  ]
+ },
+ "follow_ups": [],
+ "answers": [
+  {
+   "question": "In the last 5 working days, have you encountered this issue?",
+   "answer": "Yes"
+  }
+ ]
+}
