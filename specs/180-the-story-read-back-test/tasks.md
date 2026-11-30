@@ -96,9 +96,13 @@ for keel-cloud, below).
 - The base (`a227542`, the pristine worktree before any edit, 18:16-18:24 ET): **126 failed, 6411 passed, 192 skipped**
   (the same 126 as spec 179's final: keel-web source pins in `test_cloud_245_250_248_web_186_190_mirror_154`,
   `test_interviewer_screens`, `test_three_views_157` and friends, none of this spec's).
-- The branch (`UNIT_AFTER_SHA`, UNIT_AFTER_TIME ET): **UNIT_AFTER_LINE**.
+- The branch (`dc28ecb` + DRIFT, 18:34-18:42 ET): **126 failed, 6427 passed, 192 skipped in 7m 39s** -- the same 126 reds
+  as the base by name (0 new, 0 gone), +16 green: the 13 of `test_the_story_read_back_test_180.py`, the re-cut
+  `test_a_plan_by_298s_order_holds_and_each_break_is_named`, `test_the_ways_window_serves_a_second_round_answered_on_its_own_windows`.
 
 ## DRIFT
+
+`runs/DRIFT.md` #177 (the finding) and #178 (a-g, the not-foreseen), restated:
 
 - **#177 (finding, keel-cloud 298 / spec 123's `StrangerGrammar` Y1)**: the guard refuses a cost question whose pain
   names a third party's possession -- *And the payment run slipping and subs calling about their money, how much does
@@ -107,7 +111,7 @@ for keel-cloud, below).
   the cloud's own guard, where the sheet of 2026-11-30 counted 1 because its `score2.py` guard had no grammar check).
   The plan's kinds do not move (the fixed line is the cost's slot), so no rule and no mark is scored around it; the
   cloud's call whether Y1 should spare a *their* that is not the stranger's.
-- **Contract 108 had no pin in the harness** (spec 179's is 107; keel-cloud 297 was mirrored by no eval spec): the
+- **#178 (a) Contract 108 had no pin in the harness** (spec 179's is 107; keel-cloud 297 was mirrored by no eval spec): the
   spec's *109 pinned where 108 is* is met by the new `CONTRACT_180 = 109` in `tests/test_the_story_read_back_test_180.py`
   (`>=`, as 179 pins); no existing pin moved.
 - **The sheet's folder** is `runs/<stamp>-story-reads/story-reads.md` (the repository's `runs/<stamp>-<slug>` shape,
@@ -128,7 +132,7 @@ for keel-cloud, below).
 | `18849b4` | T1 the 27 fixtures and expected.json |
 | `acbed76` | T2 story_plan.py, story_reads.py, make story-reads, the dump class |
 | `bd99bf9` | T3 the mirror of 298, test_the_story_read_back_test_180.py |
-| `T4_SHA` | T4 the paid run's sheet, tasks.md |
-| `T5_SHA` | T5 the final make unit, tasks.md closed |
+| `dc28ecb` | T4 the paid run's sheet, tasks.md |
+| (this) | T5 the final make unit, DRIFT #177 / #178, tasks.md closed |
 
 Tasks: 6 of 6 `[x]`.
