@@ -230,6 +230,12 @@ def test_the_atoms_leg_runs_the_beat_its_repair_and_scores_the_rows(seam, tmp_pa
     assert [c["row"] for c in row["cost_rows"]] == ["They work out each big difference by hand and the payroll run waits"]
     assert row["costs"] == ["Payroll processing takes a long time"]
     assert row["split"] == [[0], [1]]
+    # a row that holds no atom sorts beside the others (the run of 2026-12-02 20:04 ET fell on it)
+    replies2 = iter([{"limits": ["Something nobody expected", "Errors are very hard to find"], "steps": ["s"],
+                      "act": "a", "statement": "s", "offer_name": "a check"}])
+    row = tp.atoms_once("payroll", PAYROLL, 2, seam, tp.Caller(seam, "k", post=_stub(lambda *a: next(replies2)),
+                                                               folder=tmp_path))
+    assert row["split"] == [[-1], [0]] and row["unmatched"] == ["Something nobody expected"]
 
 
 def test_the_topics_leg_checks_repairs_and_falls_back(seam, tmp_path):

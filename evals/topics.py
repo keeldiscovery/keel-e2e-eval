@@ -422,7 +422,8 @@ def atoms_once(case_name: str, case: dict, run: int, seam, call) -> dict:
         per_row.append({"row": row, "atoms": [i for i in ids if rows[i]["tag"] == "limit"],
                         "cost": holds_cost(row, case)})
     clause = seam("clause_faults", limits=limits, agreed=[]) if limits else []
-    split = sorted(tuple(r["atoms"]) or ("?",) for r in per_row)
+    # a row holding no atom is -1 (never a str beside the ints: sorted together)
+    split = sorted(tuple(r["atoms"]) or (-1,) for r in per_row)
     return {"leg": "atoms", "case": case_name, "run": run, "secs": secs, "error": error,
             "repaired": len(verdicts) > 1, "first_faults": (verdicts[0].get("clauses") or []) if verdicts else [],
             "limits": limits, "costs": costs, "rows": per_row, "clause_faults": clause,
@@ -732,7 +733,7 @@ def _rows_atoms(rows: list[dict]) -> list[str]:
     if not rows:
         return []
     out = ["## atoms -- every case, every run", "",
-           "The rows read after the repair turn, each with the atoms of `rows_expected` it holds (`?` none, two = fused) "
+           "The rows read after the repair turn, each with the atoms of `rows_expected` it holds (`?` / `-1` none, two = fused) "
            "and any cost it holds; the costs heard; the clause faults (code's, after the repair).", "",
            "| case | run | s | rows / want | repaired | rows read (atoms) | costs heard | faults |", "|---|---|---|---|---|---|---|---|"]
     for r in sorted(rows, key=lambda r: (r["case"], r["run"])):
@@ -894,8 +895,9 @@ def _legs(seam, caller, cases, legs, runs, others, meta) -> list[dict]:
             stop.set()
             meta["stopped"] = str(exc)
             return None
-        except SeamError as exc:
-            base = {"leg": leg, "case": name, "run": run, "error": f"seam: {exc}", "secs": []}
+        except Exception as exc:                                         # noqa: BLE001 - a row in error, never a crash
+            base = {"leg": leg, "case": name, "run": run, "secs": [],
+                    "error": f"seam: {exc}" if isinstance(exc, SeamError) else f"{type(exc).__name__}: {exc}"}
             if leg == "atoms":
                 return base | {"limits": [], "costs": [], "rows": [], "clause_faults": [], "count": 0,
                                "count_want": len(limit_rows(cases[name])), "count_ok": False, "cost_rows": [],
