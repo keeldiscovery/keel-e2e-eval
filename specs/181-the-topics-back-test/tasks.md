@@ -138,7 +138,7 @@ keel-e2e-eval `cba63b7`, 10 cases x N=3 x 3 legs, 408 calls in 286 s, 2,869,203 
 - The branch (`fe7c364`, `KEEL_CLOUD_DIR` = the 308 worktree so 181's seam tests run; 20:02-20:10 ET): **127 failed,
   6452 passed, 192 skipped** -- the same 127 by name (0 new, 0 gone), +26 green (`tests/test_the_topics_back_test_181.py`
   24 at that commit, the re-cut 180 / 174 / film suites green). Without `KEEL_CLOUD_DIR` (master `14d61fef`, contract
-  113) the 181 seam tests skip by name. The final run after `cba63b7` / this commit: below in DRIFT #180's last line.
+  113) the 181 seam tests skip by name. The final run on `ab5cacd` (20:27-20:35 ET, `KEEL_CLOUD_DIR` set): **127 failed, 6452 passed, 192 skipped in 7m 56s** -- the base's 127 by name, 0 new, 0 gone.
 
 ## Judgement calls
 
