@@ -18,10 +18,10 @@
   "Bill everything else by the size on the bill of lading"
  ],
  "founder": {
-  "short_answer": "Today the terminal runs a sample through the dimensioning station, the big camera frame down by door one, and bills everything else by the size on the paperwork. Where it falls short, only a sample gets measured, maybe one pallet in ten on a good night, and the billing goes off the size the shipper writes on the bill of lading, and shippers round down, and getting a pallet to the station means a forklift hauling it all the way across the dock and back so the doors back up while it's gone, and because of that haul, on a busy night the crew just stops sending freight to the station at all, and like I said, most of what crosses the dock never sees the frame.",
+  "short_answer": "Today the terminal runs a sample through the dimensioning station, the big camera frame down by door one, and bills everything else by the size on the paperwork. Where it falls short, only a sample gets measured, maybe one pallet in ten on a good night, and the billing goes off the size the shipper writes on the bill of lading, rounded down half the time, and getting a pallet to the station means a forklift hauling it all the way across the dock and back so the doors back up while it's gone, and because of that haul, on a busy night the crew just stops sending freight to the station at all, and like I said, most of what crosses the dock never sees the frame.",
   "rows_expected": [
    {"tag": "limit", "text": "Only a sample gets measured", "match": ["sample", "one pallet in ten", "never sees the frame", "sees the frame"]},
-   {"tag": "limit", "text": "The billing goes off the size the shipper writes on the bill of lading", "match": ["bill of lading", "paperwork", "shipper writes", "round down", "declared"]},
+   {"tag": "limit", "text": "The billing goes off the size the shipper writes on the bill of lading", "match": ["bill of lading", "paperwork", "shipper writes", "round down", "declared", "rounded down"]},
    {"tag": "limit", "text": "Getting a pallet to the station means a forklift hauling it across the dock and back", "match": ["across the dock and back", "hauling it", "hauling a pallet", "forklift hauling", "forklift has to"]},
    {"tag": "limit", "text": "On a busy night the crew stops sending freight to the station", "match": ["busy night", "stops sending", "stop sending"]},
    {"tag": "cost", "text": "The doors back up while the forklift is gone", "match": ["back up", "backs up", "backed up"]}

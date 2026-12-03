@@ -19,7 +19,7 @@
   "Book the ones who answer"
  ],
  "founder": {
-  "short_answer": "Today we call, text and fax the patients on the list in between front desk and intake, across three or four systems that don't talk to each other. Where it falls short, the same MA is covering the front desk and intake, so the calls only get made in the gaps, and every patient has to be keyed in again in each system, and because the systems don't talk, a patient booked in one is still sitting on the list in the other, and like I said, nobody gets a stretch of time to just work the list, and nobody has time for the second and third try when it goes to voicemail, so a lot of the patients who are due never get booked.",
+  "short_answer": "Today we call, text and fax the patients on the list in between front desk and intake, across three or four systems that don't talk to each other. Where it falls short, the calls only get made in the gaps between front desk and intake, because the same MA is covering both, and every patient has to be keyed in again in each system, and because the systems don't talk, a patient booked in one is still sitting on the list in the other, and like I said, nobody gets a stretch of time to just work the list, and nobody has time for the second and third try when it goes to voicemail, so a lot of the patients who are due never get booked.",
   "rows_expected": [
    {"tag": "limit", "text": "The calls only get made in the gaps between front desk and intake", "match": ["gaps", "stretch of time", "covering the front desk", "same ma", "work the list"]},
    {"tag": "limit", "text": "Every patient has to be keyed in again in each system", "match": ["keyed in", "each system", "every system", "entered again"]},
