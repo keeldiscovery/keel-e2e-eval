@@ -6,7 +6,7 @@ PLAYWRIGHT := $(VENV)/bin/playwright
 .PHONY: up down eval eval-live eval-all report venv unit instruction-eval instruction-screen acceptance oidc-image \
         matrix-check keels-ai sample backtest gallery noise-check copilot-bench copilot-prototype read-screens read-table \
         quality-walk quality-advise quality-accept quality-due remote e2e-157 e2e-176 follow-ups-judge \
-        film-walk film-leg read-films read-film-table film-advise story-reads
+        film-walk film-leg read-films read-film-table film-advise story-reads topics
 
 # Idempotent: safe to depend on from every other target. Re-run costs a few seconds once the
 # venv already exists (pip/playwright no-op when nothing changed).
@@ -377,6 +377,24 @@ read-films: venv
 # inline from the keychain, never echoed, never written. One run is the spec's acceptance; nothing else here is paid.
 story-reads: venv
 	PYTHONPATH=. $(PY) -m evals.story_reads $(if $(DRY),--dry-run,) $(if $(K),--k "$(K)",) $(if $(N),--n $(N),)
+
+# make topics (PAID: 10 cases x N=3 x three legs, about 400 small calls on Sonnet 5.5 at medium through the Anthropic
+# API, about $6-8 at list; spec 181 FR-2, FR-3, FR-6; keel-cloud 307 / 308) -- the topics back-test over
+# fixtures/topics/ (the nine holdout entries and payroll's 29 Nov words): LEG=atoms (beat 3 on the founder's answer, the
+# clause faults and the one repair turn), LEG=topics (STORY_TOPICS on the expected atoms, the check, the repair, the
+# fallback), LEG=match (EXPERIENCE_READ on each stranger against the board of topics, EXPERIENCE_CODE twice and a third
+# on a difference); LEG unset or all runs the three. Every request, context, check and settle is keel-cloud's own code
+# (evals/tools/topics_request/TopicsSeam.java, compiled against the sibling's build/classes/java/main). CLOUD=<path>
+# names the keel-cloud checkout (else $$KEEL_CLOUD_DIR, else stack.toml's); it must carry contract 114 or later.
+# K=<needle>, N= runs (3), DRY=1 builds and prints every request and calls nothing; MAX_USD= stops the calls (15).
+# The sheet: runs/<stamp>-topics/topics.md; a FAIL names the case, the leg and the rule. The key:
+#
+#   ANTHROPIC_API_KEY=$$(security find-generic-password -s keel-anthropic-api-key -w) make topics CLOUD=../keel-cloud-308
+#
+# inline from the keychain, never echoed, never written. One run is the spec's acceptance; nothing else here is paid.
+topics: venv
+	PYTHONPATH=. $(PY) -m evals.topics $(if $(DRY),--dry-run,) $(if $(K),--k "$(K)",) $(if $(N),--n $(N),) \
+	  $(if $(LEG),--leg "$(LEG)",) $(if $(CLOUD),--cloud "$(CLOUD)",) $(if $(MAX_USD),--max-usd $(MAX_USD),)
 
 # make read-film-table (FREE): quality/FILM-TABLE.md and quality/cycles/<yyyymmdd>-<cloud7>-film.md -- one row an
 # entry (F1..F8, film_pct, flagged, founder_pct, §A, §B, the dollars), the bar ([film] film_bar_pct), the weak
