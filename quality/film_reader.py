@@ -360,6 +360,24 @@ def fit(handed: list[dict], ceiling: int = MAX_REQUEST_BYTES) -> tuple[list[dict
     return kept, dropped
 
 
+def topics_block(story: dict | None) -> str:
+    """Spec 181 FR-5: the founder's topics as the problem film's story serves them (`StoryView.topics`, keel-cloud
+    307) -- each topic's heading, the excerpt the film speaks for it and the limitation rows it holds -- and the costs,
+    so F4 can see one scene a topic, its line, no mechanism said twice and no cost spoken as a limitation."""
+    story = story or {}
+    limits = [x for x in story.get("limits") or []]
+    topics = [t for t in story.get("topics") or [] if isinstance(t, dict) and not t.get("theirs")]
+    lines = ["The founder's topics (the limitations read by mechanism; the film draws one scene a topic and speaks its "
+             "excerpt):"]
+    for i, t in enumerate(topics, 1):
+        rows = [limits[k] for k in t.get("rows") or [] if isinstance(k, int) and 0 <= k < len(limits)]
+        lines.append(f"  {i}. {t.get('heading')} -- the line: \"{t.get('excerpt')}\"")
+        lines += [f"       row: {r}" for r in rows]
+    costs = [c for c in story.get("costs") or ([story["cost"]] if story.get("cost") else []) if c]
+    lines.append("  what it costs them (never a limitation): " + ("; ".join(costs) if costs else "(not served)"))
+    return "\n".join(lines)
+
+
 def problem_block(problem_story: dict | None) -> str:
     """Spec 166 FR-4: the problem's limitations and cost, from the problem film's served story (`story.json`)."""
     story = problem_story or {}
@@ -432,6 +450,9 @@ def build_request(folder: Path, film: dict, story: dict, prompts: dict, entry: d
     values = {"persona": persona_card(entry["yaml"]), "lines": lines_block(story), "setting": setting_block(prompts),
               "prompts": prompts_block(prompts), "rubric": fr.prompt_of(kind),
               "criteria": ", ".join(fr.KINDS[kind])}
+    if kind == "problem" and fr.has_topics(story):
+        # spec 181 FR-5 (keel-cloud 307 / 308): F4 on the topics -- the reader handed them with the persona card
+        values |= {"persona": values["persona"] + "\n\n" + topics_block(story), "rubric": fr.prompt_problem_topics()}
     if kind == "solution":
         values |= {"problem": problem_block(problem_story), "board": board_block(idea), "plate": plate_block(story),
                    "plan": plan_block(prompts), "dropped": said_dropped}

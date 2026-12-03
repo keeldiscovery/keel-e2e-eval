@@ -507,3 +507,54 @@ def test_the_instructions_308_changed_are_the_ones_the_legs_read():
     groups = (folder / "experience-groups.md").read_text(encoding="utf-8")
     assert "\"ways\"" in groups and "\"pains\"" in groups and "\"limits\"" not in groups
     assert set(tp.INSTRUCTION_FILES) <= {p.name for p in folder.glob("*.md")}
+
+
+# ----------------------------------------------------------------------------- FR-5 the film judge's F4 on topics
+
+from quality import film_reader as fread                  # noqa: E402
+from quality import film_rubric as fr                     # noqa: E402
+
+FIX_163 = Path(__file__).resolve().parent / "fixtures" / "film_163"
+
+
+def test_f4_reads_every_topic_where_the_story_has_topics_and_nothing_else_moves():
+    plain, topics = fr.prompt_problem(), fr.prompt_problem_topics()
+    changed = [(a, b) for a, b in zip(plain.splitlines(), topics.splitlines()) if a != b]
+    assert len(plain.splitlines()) == len(topics.splitlines()) and len(changed) == 1
+    old, new = changed[0]
+    assert old.startswith("| F4 | **Every limitation.**") and new.startswith("| F4 | **Every topic.**")
+    assert "no two scenes saying one mechanism" in new and "no scene speaking a cost" in new
+    assert len(new.split("|")) == len(old.split("|"))                   # the 2-1-0 anchors kept, in place
+    assert [r["id"] for r in fr.criteria("problem")] == list(fr.F_CRITERIA)
+    assert fr.FILM_RUBRIC_VERSION == fr.file_version() == 1
+    assert fr.has_topics({"topics": [{"heading": "h", "theirs": False}]})
+    assert not fr.has_topics({"topics": [{"heading": "h", "theirs": True}]}) and not fr.has_topics({"limits": ["a"]})
+
+
+def _problem_request(tmp_path, story):
+    folder = tmp_path / "film" / "fixture-film"
+    folder.mkdir(parents=True)
+    film = {"entry": {"id": "fixture-film", "path": str(FIX_163 / "entry.yaml")}, "frames": [], "pictures": []}
+    card = fread.load_entry_card(film)
+    request = fread.build_request(folder, film, story, {}, card, fread.load_film_reader(), kind="problem")
+    return "\n".join(b.get("text", "") for b in request["body"]["messages"][0]["content"] if b.get("type") == "text")
+
+
+def test_the_film_reader_is_handed_the_topics_and_f4_on_topics_only_where_the_story_has_them(tmp_path):
+    rows = ["The hours come from systems that don't agree", "Nobody tells them when a rate changes",
+            "Rates change without notice"]
+    story = {"act": "checking the run by hand", "limits": rows, "cost": "A pay run checked twice",
+             "costs": ["A pay run checked twice"],
+             "topics": [{"id": "a", "heading": "Hours that never agree", "definition": "d.", "rows": [0],
+                         "excerpt": "The hours come from systems that don't agree.", "theirs": False, "tellers": 0},
+                        {"id": "b", "heading": "Rate changes nobody flags", "definition": "d.", "rows": [1, 2],
+                         "excerpt": "Nobody tells you when a rate changes.", "theirs": False, "tellers": 0}],
+             "build": {"story": {"scenes": []}}}
+    text = _problem_request(tmp_path / "t", story)
+    assert "The founder's topics" in text and '2. Rate changes nobody flags -- the line: "Nobody tells you when a' in text
+    assert "row: Rates change without notice" in text and "never a limitation): A pay run checked twice" in text
+    assert "**Every topic.**" in text and "**Every limitation.**" not in text
+    before = dict(story)
+    before.pop("topics")
+    text = _problem_request(tmp_path / "r", before)
+    assert "The founder's topics" not in text and "**Every limitation.**" in text and "**Every topic.**" not in text

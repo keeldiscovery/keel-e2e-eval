@@ -97,6 +97,30 @@ def prompt_problem(text: str | None = None) -> str:
     return _part(_MARKERS["problem"], text)
 
 
+#: Spec 181 FR-5: F4's row on a problem film whose story carries the founder's topics (keel-cloud 307 / 308).
+F4_TOPICS_MARKER = "film-problem-f4-topics"
+
+
+def has_topics(story: dict | None) -> bool:
+    """Spec 181 FR-5: whether a problem film's served story carries the founder's topics (`StoryView.topics` with
+    `theirs` false) -- then F4 reads *Every topic*; a story without them (every film before keel-cloud 307) as before."""
+    return any(isinstance(t, dict) and not t.get("theirs") for t in (story or {}).get("topics") or [])
+
+
+def prompt_problem_topics(text: str | None = None) -> str:
+    """Spec 181 FR-5: the problem film's part with F4's row replaced by the topics' row (`film-problem-f4-topics`) --
+    the card's wording changes for that criterion alone; every other row, anchor and paragraph as `prompt_problem`."""
+    text = text if text is not None else rubric_text()
+    part = prompt_problem(text)
+    row = _part(F4_TOPICS_MARKER, text)
+    lines = part.splitlines()
+    at = [i for i, line in enumerate(lines) if line.startswith("| F4 |")]
+    if len(at) != 1 or not row.startswith("| F4 |"):
+        raise FilmRubricError("FILM-RUBRIC.md must carry one F4 row in the problem table and one in the topics block")
+    lines[at[0]] = row
+    return "\n".join(lines)
+
+
 def prompt_solution(text: str | None = None) -> str:
     """The solution film's part (the other way around): everything between the `film-solution` markers."""
     return _part(_MARKERS["solution"], text)

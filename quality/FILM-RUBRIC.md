@@ -49,6 +49,18 @@ task, today's way, the cost) the film does not show. Empty when nothing is missi
 person's words (the scene and the line). None for a criterion scored 2.
 <!-- film-problem:end -->
 
+### F4 on a story with topics (spec 181 FR-5; keel-cloud 307 / 308)
+
+Where the problem film's story carries the founder's topics (`StoryView.topics`, keel-cloud 307: the limitation rows
+read by mechanism at the boxes' yes, the film drawn one frame per topic and speaking each topic's excerpt), the film
+reader is handed the topics with the persona card and F4's row above is replaced by this one -- the card's wording
+changes for that criterion alone. A film whose story has no topics (every film before 307) is judged by the row above,
+as before.
+
+<!-- film-problem-f4-topics:begin -->
+| F4 | **Every topic.** Does each of the founder's topics have its own scene that shows it, its spoken line the topic's excerpt -- none missing, none invented, no two scenes saying one mechanism (one limitation said twice in other words), and no scene speaking a cost (a wait, a delay, time or money lost) as a limitation? | every topic its own scene, its excerpt said, no mechanism twice, no cost as a limitation | one topic missing or its line not its excerpt, or one mechanism said in two scenes | two or more topics missing, a cost spoken as a limitation, or a scene invented |
+<!-- film-problem-f4-topics:end -->
+
 <!-- film-solution:begin -->
 ## The solution film's criteria (the other way around)
 
@@ -159,3 +171,8 @@ T1, T2, T3, T4 over the entries whose problem film's score file carries them.
   version (`told.version` 1); the weak rule extended to T1-T4. F, S, R, their anchors and `film_pct` are unchanged, so
   `FILM_RUBRIC_VERSION` stays 1 and a score file without `told` (every one before this) tables beside one with it --
   its `told` column reads `--`.
+- **1, F4 on topics** (spec 181, 2026-12-02): on a problem film whose story carries the founder's topics (keel-cloud
+  307), F4 reads *Every topic* (one scene a topic, its excerpt the line, no mechanism twice, no cost spoken as a
+  limitation) and the reader is handed the topics; its anchors keep F4's 2-1-0 and its place, and every other
+  criterion, `film_pct` and the weak rule are unchanged, so `FILM_RUBRIC_VERSION` stays 1. A film without topics is
+  judged as before. No paid film walk was run for it (spec 181 FR-5).
