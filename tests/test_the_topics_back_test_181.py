@@ -336,3 +336,174 @@ def test_a_whole_run_on_stubs_writes_the_sheet_by_leg_and_rule(seam, tmp_path):
     match = verdict["verdict"]["legs"]["match"]
     assert match["checks"][tp.M_COST]["ok"] and match["checks"][tp.M_NONE]["ok"], match
     assert code == (0 if verdict["verdict"]["pass"] else 1)
+
+
+# ------------------------------------------------------------------------- FR-4 the mirror of contracts 113 and 114
+
+from evals import story_reads as sr                        # noqa: E402
+from harness import film_told as ftold                     # noqa: E402
+from harness import interviewer_fake as fake               # noqa: E402
+from harness import story_plan as sp                       # noqa: E402
+from harness import story_screens as ss                    # noqa: E402
+
+#: FR-4: keel-cloud 308's contract (the nineteen pins moved 113 -> 114 there; the harness had no pin at 112 or 113 --
+#: 180's is 109), and its canon's sha256 as 308's tasks.md records it.
+CONTRACT_181 = 114
+OPENAPI_SHA_114 = "6c3cf1b27b8b274a3335ed8b5a3ffb55b6ebe0eff62ac1df5b571d4f0148edac"
+TOPIC_BOARD = {"steps": ["Pull the register"], "act": "checking by hand",
+               "limits": [{"k": 0, "heading": "Errors hard to find", "definition": "d.", "excerpt": "Errors are very hard to find."},
+                          {"k": 1, "heading": "Changes nobody flags", "definition": "d.",
+                           "excerpt": "Nobody flags what changed since your last run."}],
+               "cost": "The run waits", "costs": [{"k": 0, "cost": "The run waits"}]}
+CONFIRMED = {"act": "checking by hand", "steps": ["Pull the register"], "cost": "The run waits",
+             "limits": ["Errors are very hard to find", "Nobody flags what changed since the last run"]}
+
+
+def _read(**over):
+    base = {"way": "pulled the register", "way_match": "same", "limits_hit": [], "own_limits": [], "pain": None,
+            "pain_match": None, "pain_count": None, "way_question": None, "cost_questions": [],
+            "limit_questions": [{"k": 0, "question": "How do you handle errors hiding?"},
+                                {"k": 1, "question": "How do you handle changes nobody flags?"}]}
+    base.update(over)
+    return base
+
+
+def test_the_plan_asks_the_topics_not_hit_by_k_and_never_a_topic_asked():
+    """keel-cloud 308 FR-2 (`StoryFollowUps.plan`): on a board of topics `limits` are the headings, `limitK` the topic's
+    index; a topic already asked on the story (a limit follow-up with its k) is never asked again."""
+    assert sp.board_limits(TOPIC_BOARD) == ["Errors hard to find", "Changes nobody flags"]
+    planned = sp.plan(_read(), TOPIC_BOARD, None, "a story")
+    assert [(p.kind, p.limitK) for p in planned] == [("limit", 0), ("limit", 1), ("cost", None)]
+    planned = sp.plan(_read(), TOPIC_BOARD, None, "a story", [{"kind": "limit", "k": 0}])
+    assert [(p.kind, p.limitK) for p in planned] == [("limit", 1), ("cost", None)]
+    # a fixed line asked (no k) holds no topic back; the rows board as before
+    assert [(p.kind, p.limitK) for p in sp.plan(_read(), TOPIC_BOARD, None, "s", [{"kind": "limit", "k": None}])][:2] \
+        == [("limit", 0), ("limit", 1)]
+    java = CLOUD / "src/main/java/com/keeldiscovery/cloud/application/StoryFollowUps.java"
+    if java.is_file() and "askedKs" in java.read_text(encoding="utf-8"):
+        assert "hit.contains(k) || askedKs.contains(k)" in java.read_text(encoding="utf-8")
+
+
+def test_the_story_reads_are_read_on_the_board_by_topic_where_the_cloud_carries_308(tmp_path):
+    """FR-4: the 27 cases' boards gain topics, one a row, `k` kept, the person beside them -- expectations unchanged."""
+    boards = json.loads(sr.TOPICS.read_text(encoding="utf-8"))
+    cases = sr.load_cases()
+    assert len(cases) == 27 and "topics" not in cases
+    for name, context in cases.items():
+        spec = boards[name.split("-")[0]]
+        assert len(spec["topics"]) == len(context["board"]["limits"]), name
+        for t in spec["topics"]:
+            assert tp.spoken_faults(t["excerpt"], " ".join(l["limit"] for l in context["board"]["limits"])) == [], t
+    cloud = _cloud_or_skip()
+    built = sr.build_requests(cloud, {k: v for k, v in cases.items() if k.startswith(("pay-p1", "lien-sandra"))},
+                              tmp_path)
+    sent = built["pay-p1-same-all"]["context"]
+    assert list(sent) == ["story", "person", "board", "follow_ups", "answers"]
+    assert [l["heading"] for l in sent["board"]["limits"]] == [t["heading"] for t in boards["pay"]["topics"]]
+    assert sent["person"]["actor"] == "payroll practitioner"
+    assert "Errors hard to find" in built["pay-p1-same-all"]["prompt"]
+
+
+def test_the_fake_asks_a_topic_from_its_excerpt_and_the_board_reads_the_served_topics():
+    """keel-cloud 308 judgement call 16: the stack's fake reading writes a topic's question from its excerpt; the board
+    (`film_told.board_of`) reads `StoryView.topics` -- headings by k, excerpts as the lines, the strangers' after."""
+    story = dict(CONFIRMED, topics=ss.fake_story_topics(CONFIRMED["limits"]) + [
+        {"id": "t-9", "heading": "Bank file rejected", "definition": "d.", "excerpt": "The bank file is rejected.",
+         "rows": [], "theirs": True, "tellers": 2}])
+    board = ftold.board_of(story)
+    assert board["limits"] == ["Errors are very hard to", "Nobody flags what changed since", "Bank file rejected"]
+    assert board["lines"][0] == "Errors are very hard to find."
+    good = [{"kind": "limit", "itemId": "s1", "limitK": 1, "text": fake.fake_limit_question(board["lines"][1])}]
+    assert fake.story_follow_up_faults(good, None, board, story_item="g", fake_reading=True) == []
+    by_heading = [{"kind": "limit", "itemId": "s1", "limitK": 1, "text": fake.fake_limit_question(board["limits"][1])}]
+    assert any("not the board's words" in f
+               for f in fake.story_follow_up_faults(by_heading, None, board, story_item="g", fake_reading=True))
+    assert ss.story_topics_faults(story) == []
+    assert ftold.board_of(CONFIRMED)["limits"] == CONFIRMED["limits"]     # a story before 307: the rows
+
+
+def test_the_stub_storys_topics_are_the_fakes_and_the_view_is_held_to_contract_114():
+    topics = ss.fake_story_topics(["Errors are very hard to find", "Errors are very hard to find, again",
+                                   "Pay 10 people $5 more"])
+    assert [t["heading"] for t in topics] == ["Errors are very hard to", "Errors are very hard to too",
+                                              "Pay people more"]
+    assert topics[2]["excerpt"] == "Pay 10 people $5 more." and all(t["rows"] == [k] for k, t in enumerate(topics))
+    view = {"limits": ["a", "b", "c"], "topics": topics}
+    assert ss.story_topics_faults(view) == []
+    assert ss.story_topics_faults({"limits": []}) == ["StoryView.topics is missing (contract 113 serves it, [] before the yes)"]
+    bad = {"limits": ["a"], "topics": [dict(topics[0], theirs=True, tellers=1),
+                                       dict(topics[1], rows=[0]), dict(topics[2], rows=[0]),
+                                       {"id": "x", "heading": "h"}]}
+    faults = ss.story_topics_faults(bad)
+    assert any("is the strangers' and holds rows" in f for f in faults)
+    assert any("the founder's after a strangers' topic" in f for f in faults)
+    assert any("has no" in f for f in faults) and any("under two topics" in f for f in faults)
+
+
+def test_the_told_card_by_topic_and_the_strangers_topics_are_read():
+    story = dict(CONFIRMED, topics=ss.fake_story_topics(CONFIRMED["limits"]))
+    told = {"limits": {
+        "yours": [{"k": k, "count": 1, "band": "SOME", "topicId": t["id"], "heading": t["heading"],
+                   "phrasings": ["couldn't tell"], "unsure": 0} for k, t in enumerate(story["topics"])],
+        "theirs": [{"topicId": "t-9", "heading": "Bank file rejected", "definition": "d.", "count": 3,
+                    "phrasings": ["bank kicked it back", "file bounced"]},
+                   {"topicId": "t-8", "heading": "Approver away", "definition": None, "count": 2,
+                    "phrasings": ["approver off"]}],
+        "candidates": [{"words": "printer jammed", "count": 1}]}}
+    assert ftold.told_by_topic_faults(told, story) == []
+    rows = ftold.theirs_rows({"wire": {"told": told}})
+    assert [(r["label"], r["words"]) for r in rows] == [("Bank file rejected", ["bank kicked it back", "file bounced"]),
+                                                       ("Approver away", ["approver off"])]
+    old = {"limits": {"yours": told["limits"]["yours"], "theirs": [{"label": "x", "count": 2, "words": ["a"]}],
+                      "candidates": []}}
+    faults = ftold.told_by_topic_faults(old, story)
+    assert any("is not a strangers' topic" in f for f in faults)
+    swapped = {"limits": dict(told["limits"], theirs=list(reversed(told["limits"]["theirs"])))}
+    assert any("most tellers first" in f for f in ftold.told_by_topic_faults(swapped, story))
+    assert any("a topic's fields on a story without topics" in f for f in ftold.told_by_topic_faults(told, CONFIRMED))
+
+
+def test_the_founders_change_on_topics_is_posted_as_the_route_takes_it():
+    calls = []
+    wire = ss.StoryWire(lambda m, p, b: (calls.append((m, p, b)) or (200, {"topics": []})), "p-1")
+    wire.change_topics("merge", keep="t-1", into="t-2")
+    wire.change_topics("split", topicId="t-1", rows=[1])
+    wire.change_topics("rename", topicId="t-1", heading="Rates nobody flags")
+    assert calls == [("POST", "/v2/projects/p-1/story/topics", {"op": "merge", "keep": "t-1", "into": "t-2"}),
+                     ("POST", "/v2/projects/p-1/story/topics", {"op": "split", "topicId": "t-1", "rows": [1]}),
+                     ("POST", "/v2/projects/p-1/story/topics", {"op": "rename", "topicId": "t-1",
+                                                               "heading": "Rates nobody flags"})]
+    with pytest.raises(ValueError):
+        wire.change_topics("delete", topicId="t-1")
+
+
+def test_contract_114_the_topics_the_told_card_and_the_route():
+    cloud = _cloud_or_skip()
+    contract, sha = tp.contract_of(cloud)
+    assert contract >= CONTRACT_181
+    if contract == CONTRACT_181:
+        assert sha == OPENAPI_SHA_114
+    doc = (cloud / tp.OPENAPI).read_text(encoding="utf-8")
+    assert "/v2/projects/{projectId}/story/topics:" in doc and "StoryTopicsRequest:" in doc
+    topic = doc.split("\n    StoryTopic:\n", 1)[1].split("\n    StoryTopicsRequest:", 1)[0]
+    assert "required: [id, heading, definition, excerpt, rows, theirs, tellers]" in topic
+    told = doc.split("\n    ExperienceToldTopic:\n", 1)[1][:400]
+    assert "required: [topicId, heading, definition, count, phrasings]" in told
+    assert "required: [k, count, band, topicId, heading, phrasings, unsure]" in doc
+    assert set(ss.STORY_TOPIC_FIELDS) == {"id", "heading", "definition", "excerpt", "rows", "theirs", "tellers"}
+
+
+def test_the_instructions_308_changed_are_the_ones_the_legs_read():
+    """`Eval 181 must mirror` (keel-cloud 308's tasks.md): the instructions 308 changed or added, read from the sibling
+    at the sha the sheet names (their sha256 in the sheet's head) -- never a copy that could drift."""
+    cloud = _cloud_or_skip()
+    folder = cloud / tp.INSTRUCTIONS
+    code = (folder / "experience-code.md").read_text(encoding="utf-8")
+    assert "`atoms` -- `[{n, words}]`" in code and "`codes` -- `[{n, topic}]`" in code
+    read = (folder / "experience-read.md").read_text(encoding="utf-8")
+    assert "`hits` -- `[{k, words}]`" in read and "at most four" in read and "*How do you handle*" in read
+    assert "`rules`" in (folder / "story-topics.md").read_text(encoding="utf-8")
+    assert "candidates" in (folder / "topic-candidates.md").read_text(encoding="utf-8")
+    groups = (folder / "experience-groups.md").read_text(encoding="utf-8")
+    assert "\"ways\"" in groups and "\"pains\"" in groups and "\"limits\"" not in groups
+    assert set(tp.INSTRUCTION_FILES) <= {p.name for p in folder.glob("*.md")}

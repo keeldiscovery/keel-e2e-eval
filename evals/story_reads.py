@@ -46,7 +46,12 @@ from stack.config import REPO_ROOT, load_config
 
 FIXTURES = REPO_ROOT / "fixtures" / "story-reads"
 EXPECTED = FIXTURES / "expected.json"
+#: Spec 181 FR-4 (keel-cloud 308 FR-1): the boards by topic -- one topic per row of each board, the person beside it.
+TOPICS = FIXTURES / "topics.json"
 DUMP_SOURCE = REPO_ROOT / "evals" / "tools" / "story_read_request" / "StoryReadRequest.java"
+#: Spec 181: the board by topic, compiled beside the dump class only against a keel-cloud carrying `TOPICS_CONTRACT`.
+TOPICS_SOURCE = REPO_ROOT / "evals" / "tools" / "story_read_request" / "StoryReadTopics.java"
+TOPICS_CONTRACT = 114
 DUMP_CLASS = "keel.eval.story.StoryReadRequest"
 #: Where keel-cloud keeps the instruction and its compiled classes (`./gradlew --offline compileJava`).
 INSTRUCTION = Path("src/main/resources/keel/inference-instructions/experience-read.md")
@@ -55,6 +60,15 @@ PLAN_CLASS = CLASSES / "com/keeldiscovery/cloud/application/StoryFollowUps.class
 #: The jars the cloud's prompt classes need beside its own classes (Jackson, from the Gradle cache).
 JACKSON = ("jackson-annotations", "jackson-core", "jackson-databind")
 GRADLE_CACHE = Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "com.fasterxml.jackson.core"
+#: Spec 181: the board by topic loads `ExperienceReading`, whose registry needs the cloud's resources and these jars too
+#: (the newest of each in the Gradle cache).
+MORE_JARS = (("tools.jackson.core", "jackson-core"), ("tools.jackson.core", "jackson-databind"),
+             ("org.slf4j", "slf4j-api"), ("org.springframework", "spring-core"),
+             ("org.springframework", "spring-beans"), ("org.springframework", "spring-context"))
+RESOURCES = Path("src/main/resources")
+JAVA_SOURCES = Path("src/main/java")
+#: Spec 181: `CLOUD=` / `--cloud`, else this variable, else stack.toml's keel-cloud.
+CLOUD_ENV = "KEEL_CLOUD_DIR"
 
 #: The reading's rung (keel-cloud's `reading` class on Sonnet 5.5 at medium: the executor's shape).
 MODEL = "claude-sonnet-5-5"
@@ -98,7 +112,7 @@ def load_cases(needle: str | None = None) -> dict[str, dict]:
     """The 27 contexts by case id (FR-1), narrowed to those whose id holds `needle`."""
     cases = {}
     for path in sorted(FIXTURES.glob("*.json")):
-        if path.name == EXPECTED.name:
+        if path.name in (EXPECTED.name, TOPICS.name):
             continue
         if needle and needle not in path.stem:
             continue
@@ -130,19 +144,47 @@ def _version(text: str) -> tuple:
 
 
 def cloud_classes(keel_cloud: Path) -> Path:
-    """The sibling's compiled main classes, current with its HEAD (a class older than the commit is stale: refused by
-    name, so a run never measures a prompt the cloud no longer sends)."""
+    """The sibling's compiled main classes, current with its sources (a source newer than the newest class is a stale
+    build: refused by name, so a run never measures a prompt the cloud no longer sends). Spec 181: the sources, not
+    the HEAD commit's time, are the measure -- a commit made after the build that changed no source (a tasks.md, an
+    AGENTS.md) leaves the classes current."""
     classes = keel_cloud / CLASSES
     plan_class = keel_cloud / PLAN_CLASS
     if not plan_class.is_file():
         raise Refused(f"make story-reads refuses: no {plan_class} -- run `./gradlew --offline compileJava` in "
                       f"{keel_cloud} (a read-only build)")
-    committed = subprocess.run(["git", "-C", str(keel_cloud), "log", "-1", "--format=%ct"], capture_output=True,
-                               text=True, timeout=10).stdout.strip()
-    if committed.isdigit() and plan_class.stat().st_mtime < int(committed):
-        raise Refused(f"make story-reads refuses: {plan_class.name} is older than keel-cloud's HEAD commit -- run "
-                      f"`./gradlew --offline compileJava` in {keel_cloud} first")
+    if sources_newer(keel_cloud):
+        raise Refused(f"make story-reads refuses: a source under {keel_cloud / JAVA_SOURCES} is newer than its classes "
+                      f"-- run `./gradlew --offline compileJava` in {keel_cloud} first")
     return classes
+
+
+def sources_newer(keel_cloud: Path) -> bool:
+    """Whether a source under `src/main/java` is newer than the newest compiled class (a stale build)."""
+    classes = list((keel_cloud / CLASSES).rglob("*.class"))
+    if not classes:
+        return True
+    newest_class = max(p.stat().st_mtime for p in classes)
+    return any(p.stat().st_mtime > newest_class for p in (keel_cloud / JAVA_SOURCES).rglob("*.java"))
+
+
+def newest_jar(group: str, artifact: str) -> Path:
+    cache = GRADLE_CACHE.parent / group / artifact
+    found = [Path(p) for p in glob.glob(str(cache / "*" / "*" / f"{artifact}-*.jar"))
+             if not p.endswith(("-sources.jar", "-javadoc.jar"))]
+    if not found:
+        raise Refused(f"make story-reads refuses: no {group}:{artifact} jar under {GRADLE_CACHE.parent} -- build "
+                      "keel-cloud once (`./gradlew --offline compileJava`) so the Gradle cache holds it")
+    return max(found, key=lambda p: _version(p.parent.parent.name))
+
+
+def cloud_path(arg: str | None, env) -> Path:
+    """Spec 181: the keel-cloud checkout -- `--cloud`, else `$KEEL_CLOUD_DIR`, else stack.toml's."""
+    if arg:
+        return Path(arg).expanduser().resolve()
+    if (env.get(CLOUD_ENV) or "").strip():
+        return Path(env[CLOUD_ENV]).expanduser().resolve()
+    return Path(load_config(validate=False).keel_cloud)
 
 
 def build_requests(keel_cloud: Path, cases: dict[str, dict], work: Path) -> dict[str, dict]:
@@ -155,16 +197,20 @@ def build_requests(keel_cloud: Path, cases: dict[str, dict], work: Path) -> dict
     javac, java = shutil.which("javac"), shutil.which("java")
     if not javac or not java:
         raise Refused("make story-reads refuses: no javac/java on PATH (JDK 21, the cloud's)")
-    cp = os.pathsep.join([str(classes)] + [str(j) for j in jackson_jars()])
+    cp = os.pathsep.join([str(classes), str(keel_cloud / RESOURCES)] + [str(j) for j in jackson_jars()]
+                         + [str(newest_jar(g, a)) for g, a in MORE_JARS])
     out = work / "classes"
     out.mkdir(parents=True, exist_ok=True)
-    done = subprocess.run([javac, "-cp", cp, "-d", str(out), str(DUMP_SOURCE)], capture_output=True, text=True,
+    by_topic = TOPICS.is_file() and (contract_of(keel_cloud) or 0) >= TOPICS_CONTRACT
+    sources = [str(DUMP_SOURCE)] + ([str(TOPICS_SOURCE)] if by_topic else [])
+    done = subprocess.run([javac, "-cp", cp, "-d", str(out)] + sources, capture_output=True, text=True,
                           timeout=120)
     if done.returncode != 0:
         raise Refused(f"make story-reads refuses: the dump class did not compile against {classes}: "
                       f"{done.stderr.strip()[-600:]}")
     files = [str(FIXTURES / f"{case}.json") for case in cases]
-    done = subprocess.run([java, "-cp", f"{cp}{os.pathsep}{out}", DUMP_CLASS, str(instruction)] + files,
+    topics = ["--topics", str(TOPICS)] if by_topic else []
+    done = subprocess.run([java, "-cp", f"{cp}{os.pathsep}{out}", DUMP_CLASS] + topics + [str(instruction)] + files,
                           capture_output=True, text=True, timeout=300)
     if done.returncode != 0:
         raise Refused(f"make story-reads refuses: the dump class failed: {done.stderr.strip()[-600:]}")
@@ -173,6 +219,15 @@ def build_requests(keel_cloud: Path, cases: dict[str, dict], work: Path) -> dict
     if missing:
         raise Refused(f"make story-reads refuses: no request built for {missing}")
     return requests
+
+
+def contract_of(keel_cloud: Path) -> int | None:
+    """The contract the sibling's `canon/openapi-v2.yaml` carries (`x-keel-contract`), or None."""
+    openapi = keel_cloud / "canon" / "openapi-v2.yaml"
+    if not openapi.is_file():
+        return None
+    m = re.search(r"x-keel-contract: (\d+)", openapi.read_text(encoding="utf-8"))
+    return int(m.group(1)) if m else None
 
 
 def body_of(request: dict) -> dict:
@@ -272,7 +327,8 @@ def score(case: str, run: int, context: dict, want: dict, read: dict) -> dict:
     expected kinds, the rule checks."""
     result = ((read.get("envelope") or {}).get("result") or {}) if isinstance(read.get("envelope"), dict) else {}
     story = (context.get("story") or {}).get("text")
-    asked = [{"kind": f.get("kind")} for f in context.get("follow_ups") or []]
+    # spec 181 (keel-cloud 308 FR-2): an asked limitation names its k -- a topic asked is never asked again
+    asked = [{"kind": f.get("kind"), "k": f.get("k")} for f in context.get("follow_ups") or []]
     refused: list = []
     planned = sp.plan(result or None, context.get("board"), None, story, asked, refused) if result else []
     kinds = kinds_of(planned, result.get("way_match"))
@@ -343,6 +399,7 @@ def sheet_markdown(meta: dict, rows: list[dict], v: dict) -> str:
            f"`{meta.get('eval')}`; {meta.get('cases')} cases x {meta.get('runs')} reads on `{MODEL}` at `{EFFORT}` "
            f"through the Messages API in the executor's shape ({TOOL_NAME} offered, tool_choice unset, adaptive "
            f"thinking, {TIMEOUT_S} s); {meta.get('seconds')} s; bundle `{meta.get('bundle')}`.", "",
+           f"The board: {meta.get('board') or 'the rows (spec 180)'}.", "",
            f"The baseline of 2026-11-30 (the reference): {BASELINE}.", ""]
     if meta.get("dry"):
         out += ["**DRY: every request built and printed, nothing called, nothing paid.**", ""]
@@ -390,6 +447,7 @@ def main(argv=None, *, post=None, env=None) -> int:
     parser.add_argument("--n", type=int, default=RUNS, help="reads per case")
     parser.add_argument("--dry-run", action="store_true", help="build and print every request, call nothing")
     parser.add_argument("--out", default=None, help="the run folder (default runs/<stamp>-story-reads)")
+    parser.add_argument("--cloud", default=None, help="the keel-cloud checkout (else $KEEL_CLOUD_DIR, else stack.toml)")
     args = parser.parse_args(argv)
     env = os.environ if env is None else env
     try:
@@ -400,8 +458,7 @@ def main(argv=None, *, post=None, env=None) -> int:
 
 
 def _run(args, *, post, env) -> int:
-    config = load_config(validate=False)
-    keel_cloud = Path(config.keel_cloud)
+    keel_cloud = cloud_path(getattr(args, "cloud", None), env)
     cases = load_cases(args.k)
     if not cases:
         raise Refused(f"make story-reads refuses: no case in {FIXTURES} holds {args.k!r}")
@@ -420,15 +477,14 @@ def _run(args, *, post, env) -> int:
     started = time.monotonic()
     cloud = _git_info(keel_cloud)
     instruction_text = (keel_cloud / INSTRUCTION).read_text(encoding="utf-8")
-    contract = None
-    openapi = keel_cloud / "canon" / "openapi-v2.yaml"
-    if openapi.is_file():
-        m = re.search(r"x-keel-contract: (\d+)", openapi.read_text(encoding="utf-8"))
-        contract = int(m.group(1)) if m else None
+    contract = contract_of(keel_cloud)
     meta = {"started": stamp, "cloud": str(cloud.get("commit") or "unknown")[:8], "cloud_dirty": cloud.get("dirty"),
             "eval": str((_git_info(REPO_ROOT).get("commit") or "unknown"))[:7], "contract": contract,
             "instruction_sha": hashlib.sha256(instruction_text.encode("utf-8")).hexdigest()[:16],
-            "cases": len(cases), "runs": args.n, "bundle": str(bundle), "dry": args.dry_run}
+            "cases": len(cases), "runs": args.n, "bundle": str(bundle), "dry": args.dry_run,
+            "board": ("by topic (spec 181 FR-4, keel-cloud 308 FR-1): one topic per row of each board, the person beside "
+                      f"it -- `{TOPICS.relative_to(REPO_ROOT)}`"
+                      if TOPICS.is_file() and (contract or 0) >= TOPICS_CONTRACT else None)}
     requests_built = build_requests(keel_cloud, cases, bundle / "work")
     (bundle / "requests").mkdir(exist_ok=True)
     for case, request in requests_built.items():
@@ -451,7 +507,8 @@ def _run(args, *, post, env) -> int:
 
     def one(case: str, i: int) -> dict:
         read = read_once(body_of(requests_built[case]), key, post=post)
-        row = score(case, i, cases[case], expected[case], read)
+        # spec 181: scored against the context as sent (the board by topic where topics.json names the case's board)
+        row = score(case, i, requests_built[case].get("context") or cases[case], expected[case], read)
         (bundle / "reads" / f"{case}.{i}.json").write_text(
             json.dumps({"case": case, "run": i, "read": {k: v for k, v in read.items()}, "scored": row},
                        indent=1, ensure_ascii=False, default=str), encoding="utf-8")

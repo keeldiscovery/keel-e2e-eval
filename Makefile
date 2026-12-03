@@ -376,7 +376,8 @@ read-films: venv
 #
 # inline from the keychain, never echoed, never written. One run is the spec's acceptance; nothing else here is paid.
 story-reads: venv
-	PYTHONPATH=. $(PY) -m evals.story_reads $(if $(DRY),--dry-run,) $(if $(K),--k "$(K)",) $(if $(N),--n $(N),)
+	PYTHONPATH=. $(PY) -m evals.story_reads $(if $(DRY),--dry-run,) $(if $(K),--k "$(K)",) $(if $(N),--n $(N),) \
+	  $(if $(CLOUD),--cloud "$(CLOUD)",)
 
 # make topics (PAID: 10 cases x N=3 x three legs, about 400 small calls on Sonnet 5.5 at medium through the Anthropic
 # API, about $6-8 at list; spec 181 FR-2, FR-3, FR-6; keel-cloud 307 / 308) -- the topics back-test over

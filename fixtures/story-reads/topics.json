@@ -1,0 +1,44 @@
+{
+ "_about": "Spec 181 FR-4: the 27 stories of spec 180 read on the board by topic (keel-cloud 308 FR-1). One topic per row of each board -- the rows' k kept, so expected.json stands unchanged -- the heading, the definition and the excerpt written from the row in the trade's words (the excerpt the row said to the stranger as you; a row that also carries its consequence keeps the limitation alone), and the person 307 hands (StoryTopics.person). Keyed by the case's prefix (the board it is read on).",
+ "dock": {
+  "person": {"actor": "dock supervisor", "actor_plural": "dock supervisors at LTL cross-dock terminals", "job": "get every shipment billed at its true size", "occasion": "dock shift", "circumstance": "a shipment is billed under its true size", "domain": "LTL freight cross-docking", "titles": ["Dock supervisor"]},
+  "topics": [
+   {"heading": "Only a sample measured", "definition": "Only a sample of the shipments goes through the dimensioning station, so the rest are never measured.", "excerpt": "Only a sample of your shipments gets measured."},
+   {"heading": "Billing on the shipper's size", "definition": "Billing relies on the size the shipper writes on the paperwork, never on the freight itself.", "excerpt": "Your billing relies on the size the shipper writes."},
+   {"heading": "Freight bigger than declared", "definition": "Roughly 10% of the shipments checked turn out bigger than the size declared.", "excerpt": "Roughly 10% of the shipments you check are bigger than declared."},
+   {"heading": "Forklift travel to the station", "definition": "Sending freight to the dimensioning station adds forklift travel and congestion on the dock.", "excerpt": "The dimensioning station adds forklift travel and dock congestion."}
+  ]
+ },
+ "pay": {
+  "person": {"actor": "payroll practitioner", "actor_plural": "payroll practitioners", "job": "run and approve payroll without errors", "occasion": "pay period", "circumstance": "running payroll", "domain": "payroll", "titles": ["Payroll practitioner"]},
+  "topics": [
+   {"heading": "Errors hard to find", "definition": "Errors in the register are very hard to find among all the pay differences.", "excerpt": "Errors are very hard to find."},
+   {"heading": "Seasonality or an error", "definition": "Each pay difference could be seasonality or an error, and the register does not say which.", "excerpt": "Each difference could be seasonality or an error."},
+   {"heading": "Changes nobody flags", "definition": "Nobody flags what actually changed since the last run, so every change is found by hand.", "excerpt": "Nobody flags what actually changed since your last run."}
+  ]
+ },
+ "rest": {
+  "person": {"actor": "kitchen manager", "actor_plural": "kitchen managers at independent restaurants", "job": "know the week's food cost", "occasion": "stock count", "circumstance": "the stock has to be counted after close", "domain": "restaurant kitchen", "titles": ["Kitchen manager", "Chef"]},
+  "topics": [
+   {"heading": "The count takes the evening", "definition": "Counting the walk-in and the dry store on a clipboard takes the whole evening after close.", "excerpt": "The count takes your whole evening after close."},
+   {"heading": "The sheet keeps last month's prices", "definition": "Invoice prices change but the costing sheet keeps last month's prices, so the food cost is off.", "excerpt": "Invoice prices change and your sheet keeps last month's prices."},
+   {"heading": "Waste and staff meals not written down", "definition": "Nobody writes down waste or staff meals, so the count never matches the invoices.", "excerpt": "Waste and staff meals are never written down."}
+  ]
+ },
+ "auth": {
+  "person": {"actor": "prior authorization coordinator", "actor_plural": "prior authorization coordinators at outpatient clinics", "job": "get each prior authorization approved before the patient's appointment", "occasion": "prior authorization", "circumstance": "a prior authorization holds up a patient", "domain": "clinic prior authorization", "titles": ["Prior authorization coordinator", "Front desk coordinator"]},
+  "topics": [
+   {"heading": "On hold with the payer", "definition": "Checking on a prior authorization means a long wait on hold with the payer.", "excerpt": "You spend an hour on hold with the payer."},
+   {"heading": "Notes asked for again", "definition": "The payer asks again for clinical notes that were already faxed over.", "excerpt": "The payer asks for notes you already sent."},
+   {"heading": "No status until the denial", "definition": "Nobody knows where the authorization stands until the denial letter arrives.", "excerpt": "Nobody knows the status until the denial letter arrives."}
+  ]
+ },
+ "lien": {
+  "person": {"actor": "project accountant", "actor_plural": "project accountants at general contractors", "job": "collect every sub's lien waiver before the payment run", "occasion": "payment run", "circumstance": "lien waivers have to be collected for a payment run", "domain": "construction accounts payable", "titles": ["Project accountant", "AP specialist"]},
+  "topics": [
+   {"heading": "Waiver amount off the invoice", "definition": "The amount on the sub's waiver does not match the invoice for this draw.", "excerpt": "The waiver amount does not match the invoice."},
+   {"heading": "Signer out on site", "definition": "The sub's signer is out on the job and does not check email, so the waiver waits.", "excerpt": "The sub's signer is out on site and doesn't check email."},
+   {"heading": "A different waiver form each time", "definition": "Every general contractor or owner wants their own waiver form, so waivers are redone.", "excerpt": "Every general contractor wants a different waiver form."}
+  ]
+ }
+}

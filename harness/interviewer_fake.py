@@ -534,8 +534,21 @@ def follow_up_answer(question: str | None, scripted=None, n: int = 0) -> str:
 
 
 def _board_limits(board: dict | None) -> list[str]:
+    """The board's limitations, by `k`: the rows, or (spec 181, keel-cloud 308 FR-1, where the story has topics) the
+    topics' headings -- `film_told.board_of` reads a story's topics into `limits` with their excerpts in `lines`."""
     limits = (board or {}).get("limits") or []
-    return [str(x.get("limit") if isinstance(x, dict) else x) for x in limits]
+    return [str((x.get("limit") if "limit" in x else x.get("heading")) if isinstance(x, dict) else x) for x in limits]
+
+
+def _board_limit_lines(board: dict | None) -> list[str]:
+    """What the fake reading writes a topic's question from (keel-cloud 308 judgement call 16: on a board of topics the
+    excerpt, `FakeStoryReadings.limitTexts`): the board's `lines` where it carries them, else each topic's excerpt, else
+    the rows."""
+    b = board or {}
+    if isinstance(b.get("lines"), list) and len(b["lines"]) == len(b.get("limits") or []):
+        return [str(x) for x in b["lines"]]
+    return [str((x.get("limit") or x.get("excerpt") or x.get("definition") or x.get("heading"))
+                if isinstance(x, dict) else x) for x in b.get("limits") or []]
 
 
 def _board_costs(board: dict | None) -> list[str]:
@@ -574,7 +587,7 @@ def story_follow_up_faults(served, asked=None, board: dict | None = None, *, sto
     ids = [f.get("itemId") for f in served]
     if any(not i for i in ids) or len(set(ids)) != len(ids) or (story_item and story_item in ids):
         faults.append(f"the follow-ups' windows are not their own items: {ids}")
-    limits, costs = _board_limits(board), _board_costs(board)
+    limits, costs = _board_limit_lines(board), _board_costs(board)
     ks = [f.get("limitK") for f in served if f.get("kind") == "limit" and f.get("limitK") is not None]
     if ks != sorted(set(ks)):
         faults.append(f"the limitations not asked once each in the board's order: {ks}")

@@ -21,6 +21,10 @@ The plan (`StoryFollowUps.plan`, spec 298 FR-1), at most `MAX` across the story'
 4. then the cost: `pain` null or `pain_match` differs -> every board pain by `cost_questions`, a refused one `STORY_COST`
    once and no further; no board pain and none said -> `STORY_COST`.
 
+Spec 181 (keel-cloud 308 FR-2): where the founder's story has topics, the board's limitations ARE the topics
+(`{k, heading, definition, excerpt}`, `k` the topic's index) and the plan asks them by `k` exactly as it asked the rows;
+a topic already asked on the story (a `limit` follow-up in `asked` with its `k`) is never asked again.
+
 Nothing here calls a model or the stack.
 """
 
@@ -129,6 +133,9 @@ def plan(result: dict | None, board: dict | None, founder_first: str | None, sto
         return planned
     limits = board_limits(board)
     hit = _indexes(result.get("limits_hit"))
+    # spec 181 (keel-cloud 308 FR-2): a topic already asked on this story is never asked again
+    asked_ks = [one.get("k") for one in asked if isinstance(one, dict) and one.get("kind") == LIMIT
+                and isinstance(one.get("k"), int) and not isinstance(one.get("k"), bool)]
     limit_questions = _questions(result.get("limit_questions"))
     own = result.get("own_limits")
     own_said = isinstance(own, list) and len(own) > 0
@@ -149,7 +156,7 @@ def plan(result: dict | None, board: dict | None, founder_first: str | None, sto
             planned.append(Planned.fixed(LIMIT))
     else:
         for k in range(len(limits)):
-            if k in hit:
+            if k in hit or k in asked_ks:
                 continue
             question = limit_questions.get(k)
             why = refusal(question, LIMIT, founder_first, story)
@@ -178,9 +185,10 @@ def plan(result: dict | None, board: dict | None, founder_first: str | None, sto
 
 
 def board_limits(board: dict | None) -> list[str]:
-    """`ExperienceTold.Board.limits()` off the context's board: the limitations' words, in the founder's order."""
+    """`ExperienceTold.Board.limits()` off the context's board: the limitations' words, in the founder's order -- on a
+    board of topics (keel-cloud 308 FR-1) the topics' headings, `k` the topic's index."""
     rows = (board or {}).get("limits") or []
-    return [str(r.get("limit") if isinstance(r, dict) else r) for r in rows]
+    return [str((r.get("limit") if "limit" in r else r.get("heading")) if isinstance(r, dict) else r) for r in rows]
 
 
 def board_costs(board: dict | None) -> list[str]:

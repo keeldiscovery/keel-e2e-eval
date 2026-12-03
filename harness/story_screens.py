@@ -1767,6 +1767,69 @@ class StoryWalk(Conversation):
             return {"landed": landed, "said": asked.get("asked"), "film": asked, "verdict_seen": retired}
 
 
+#: Spec 181 FR-4 (keel-cloud 308 FR-6, contract 114): the three changes `POST story/topics` takes.
+TOPIC_OPS = ("merge", "split", "rename")
+#: Spec 181 FR-4 (keel-cloud 307 / 308, contracts 113 / 114): the fields of `StoryView.topics[]`.
+STORY_TOPIC_FIELDS = ("id", "heading", "definition", "excerpt", "rows", "theirs", "tellers")
+
+
+def fake_story_topics(limits: list[str]) -> list[dict]:
+    """Spec 181 FR-4: the topics a stub story gains at its yes, as the stack's fake reading writes them
+    (`FakeStoryReadings.storyTopics` on a story with no scripted entry, keel-cloud 307): one topic a row, in order --
+    the heading the row's first five words (no digit or currency sign, no refused character; a heading alike another
+    gets " too"), the definition and the excerpt the row capitalised with a full stop -- `theirs` false, `tellers` 0, a
+    stable id. (`RowCap.cut` to 20 words is held only on rows of 20 words or fewer, the stubs' rows; a longer row is cut
+    at the word.)"""
+    topics, headings = [], set()
+    for k, row in enumerate(limits or []):
+        bare = re.sub(r"[.!?\s]+$", "", str(row or "").strip())
+        bare = re.sub(r"\s+", " ", re.sub(r"[;\[\]/\"“”„«»]", " ", bare)).strip()
+        plain = re.sub(r"\s+", " ", re.sub(r"[\d$£€¥₹]", " ", bare)).strip()
+        heading = re.sub(r"[\s.,;:!?\-]+$", "", " ".join(plain.split()[:5])) or "Where it falls short"
+        while heading.lower() in headings:
+            heading += " too"
+        headings.add(heading.lower())
+        cut = lambda text, most: " ".join(text.split()[:most])                      # noqa: E731
+        said = bare[:1].upper() + bare[1:]
+        topics.append({"id": f"00000000-0000-4000-8000-{k:012d}", "heading": heading,
+                       "definition": cut(said, 20) + ".", "excerpt": cut(said, 20) + ".", "rows": [k],
+                       "theirs": False, "tellers": 0})
+    return topics
+
+
+def story_topics_faults(view: dict | None) -> list[str]:
+    """Spec 181 FR-4: `StoryView.topics` as contracts 113 / 114 serve it -- `[]` before the yes; after it every topic
+    `{id, heading, definition, excerpt, rows, theirs, tellers}`, the founder's first (`theirs` false, `rows` at least
+    one, 0-based into `limits`, each row in one topic at most), then the strangers' (`theirs` true, `rows` `[]`);
+    `tellers` a count from 0. The faults, by name; none is right."""
+    view = view or {}
+    topics = view.get("topics")
+    if not isinstance(topics, list):
+        return ["StoryView.topics is missing (contract 113 serves it, [] before the yes)"]
+    faults, seen_theirs, placed = [], False, []
+    limits = view.get("limits") or []
+    for i, t in enumerate(topics):
+        missing = [f for f in STORY_TOPIC_FIELDS if f not in (t or {})]
+        if missing:
+            faults.append(f"topics[{i}] has no {missing}")
+            continue
+        if t["theirs"]:
+            seen_theirs = True
+            if t["rows"]:
+                faults.append(f"topics[{i}] '{t['heading']}' is the strangers' and holds rows {t['rows']}")
+        else:
+            if seen_theirs:
+                faults.append(f"topics[{i}] '{t['heading']}' is the founder's after a strangers' topic")
+            if not t["rows"] or any(not isinstance(k, int) or not 0 <= k < len(limits) for k in t["rows"]):
+                faults.append(f"topics[{i}] '{t['heading']}' rows {t['rows']} are not indexes into limits")
+            placed += list(t["rows"])
+        if not isinstance(t["tellers"], int) or t["tellers"] < 0:
+            faults.append(f"topics[{i}] tellers {t['tellers']!r} is not a count")
+    if len(placed) != len(set(placed)):
+        faults.append(f"a row under two topics: {placed}")
+    return faults
+
+
 class StoryWire:
     """Spec 161 (keel-cloud 268-270 on contract 87): the founder's story told on the wire, as keel-web 257's page sends
     it -- each beat's words whole (`PUT story/turns/{n}`, the done words never in them), beat 3's list and beat 7's rows
@@ -1838,6 +1901,14 @@ class StoryWire:
 
     def confirm(self) -> dict:
         return self._w("POST", "story/confirm", None)
+
+    def change_topics(self, op: str, **fields) -> dict:
+        """Spec 181 FR-4 (keel-cloud 308 FR-6, contract 114): the founder's Change on the topics -- `POST story/topics`
+        `{op: merge, keep, into}` | `{op: split, topicId, rows}` | `{op: rename, topicId, heading}`, after the yes and
+        before the lock; the answer is the whole `StoryView` (the film is not redrawn by it)."""
+        if op not in TOPIC_OPS:
+            raise ValueError(f"no topic op {op!r}: one of {TOPIC_OPS}")
+        return self._w("POST", "story/topics", {"op": op, **fields})
 
     def built(self, *, timeout_s: float = 120) -> dict:
         deadline = time.monotonic() + timeout_s

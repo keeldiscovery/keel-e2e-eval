@@ -337,6 +337,9 @@ CONTRACT_175 = 99
 #: is spec 177's mirror; the walks read the served words and pin no line.
 CONTRACT_176 = 103
 CONTRACT = CONTRACT_176
+#: Spec 181 FR-4: from keel-cloud 307's contract the yes reads the rows into topics (`StoryView.topics`); the walk holds
+#: them where the stack serves it, and says nothing on an older one.
+CONTRACT_181_TOPICS = 113
 
 
 def contract_version(keel_cloud) -> int | None:
@@ -705,6 +708,14 @@ def tell_on_the_wire(run: Run, leg: Leg, project_id: str, label: str, *, telling
               and ((built.get("build") or {}).get("checked") or {}).get("pass") is True,
               screen="the build", view="wire", detail={k: (built.get("build") or {}).get(k) for k in ("state", "checked")})
     scenes_checks(run, leg, label, drawn, built.get("cost"), view="wire", where="GET story (the build's story)")
+    if (run.__dict__.get("contract_read") or 0) >= CONTRACT_181_TOPICS:
+        # spec 181 FR-4 (keel-cloud 307 / 308, contracts 113 / 114): the yes reads the rows into topics
+        topic_faults = ss.story_topics_faults(built)
+        leg.check(run, f"{label}: the topics on the wire after the yes (StoryView.topics: the founder's, each with its "
+                       "rows, theirs false, tellers 0)", not topic_faults and bool(built.get("topics")),
+                  screen="the board (the yes)", view="wire", stop=False,
+                  detail={"faults": topic_faults, "topics": [{k: t.get(k) for k in ("heading", "rows", "theirs")}
+                                                             for t in built.get("topics") or []]})
     verdict_wire_checks(run, leg, label, project_id, built, view="wire")
     pending_web(run, leg, "257", label, SCREEN_CHECKS_257, screen="define/story/* (keel-web 257)")
     keep_founder(run, label, project_id, wire.story(), wire=True, beats=beats, telling=telling)

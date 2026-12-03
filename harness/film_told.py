@@ -83,10 +83,16 @@ class ToldError(fr.FilmRubricError):
 def board_of(story: dict | None) -> dict:
     """The founder's board as the film was built from it (the problem film's served story): the way (`act`, else the
     steps joined), the limitations in order (`limits[]`, the index keel-cloud 281's `limitsHit` points into), the
-    pain (`cost`)."""
+    pain (`cost`). Spec 181 (keel-cloud 308, contract 114): where the story has topics (`StoryView.topics`, the
+    founder's first, then the strangers'), the limitations ARE the topics -- `limits` their headings, `lines` their
+    excerpts, `topics` the topics as served -- and every `k` on the strangers' side indexes them."""
     story = story or {}
     steps = [s for s in story.get("steps") or [] if s]
     way = story.get("act") or ("; then ".join(steps) if steps else None)
+    topics = [t for t in story.get("topics") or [] if isinstance(t, dict)]
+    if topics:
+        return {"way": way, "steps": steps, "limits": [t.get("heading") for t in topics],
+                "lines": [t.get("excerpt") for t in topics], "topics": topics, "pain": story.get("cost")}
     return {"way": way, "steps": steps, "limits": [x for x in story.get("limits") or [] if x],
             "pain": story.get("cost")}
 
@@ -460,14 +466,59 @@ def compare_rows(captured: dict, truth: dict) -> list[dict]:
 
 
 def theirs_rows(captured: dict) -> list[dict]:
-    """The amber rows as served, numbered in the card's order (the way's, the limitations', the pain's)."""
+    """The amber rows as served, numbered in the card's order (the way's, the limitations', the pain's). Spec 181
+    (keel-cloud 308, contract 114): the limitations' `theirs` are the strangers' topics -- `{topicId, heading,
+    definition, count, phrasings}` -- read as label = heading, words = phrasings; `limits.candidates` (one teller's,
+    counted in no verdict) are no amber row."""
     told = (captured.get("wire") or {}).get("told") or {}
     out = []
     for block in ("way", "limits", "pain"):
         for r in (told.get(block) or {}).get("theirs") or []:
-            out.append({"row": len(out) + 1, "block": block, "label": r.get("label"), "count": r.get("count"),
-                        "words": list(r.get("words") or [])})
+            label = r.get("heading") if "heading" in r else r.get("label")
+            words = r.get("phrasings") if "phrasings" in r else r.get("words")
+            out.append({"row": len(out) + 1, "block": block, "label": label, "count": r.get("count"),
+                        "words": list(words or []), "topicId": r.get("topicId")})
     return out
+
+
+def told_by_topic_faults(told: dict | None, story: dict | None) -> list[str]:
+    """Spec 181 FR-4 (keel-cloud 308 FR-5, contract 114): the told card's limitations on a story with topics --
+    `yours` one row per founder's topic in order (`k`, `count`, `band`, `topicId`, `heading`, `phrasings` at most 12,
+    `unsure`), `theirs` the strangers' topics (`topicId`, `heading`, `definition`, `count`, `phrasings`; no `label` /
+    `words`), most tellers first, `candidates` `{words, count: 1}`. On a story without topics `topicId` / `heading` null
+    and `phrasings` `[]`. The faults, by name; none is right."""
+    limits = (told or {}).get("limits") or {}
+    topics = [t for t in (story or {}).get("topics") or [] if isinstance(t, dict)]
+    founders = [t for t in topics if not t.get("theirs")]
+    faults = []
+    for key in ("yours", "theirs", "candidates"):
+        if not isinstance(limits.get(key), list):
+            faults.append(f"limits.{key} is not a list")
+    yours = limits.get("yours") or []
+    if topics:
+        if [r.get("topicId") for r in yours] != [t.get("id") for t in founders]:
+            faults.append("limits.yours is not one row per founder's topic, in order")
+        for r in yours:
+            if r.get("heading") != next((t.get("heading") for t in founders if t.get("id") == r.get("topicId")), None):
+                faults.append(f"limits.yours k={r.get('k')}: the heading is not its topic's")
+            if len(r.get("phrasings") or []) > 12 or not isinstance(r.get("unsure"), int):
+                faults.append(f"limits.yours k={r.get('k')}: phrasings over 12 or no unsure count")
+    else:
+        for r in yours:
+            if r.get("topicId") is not None or r.get("heading") is not None or (r.get("phrasings") or []):
+                faults.append(f"limits.yours k={r.get('k')}: a topic's fields on a story without topics")
+    theirs = limits.get("theirs") or []
+    for r in theirs:
+        if "label" in r or "words" in r or not {"topicId", "heading", "definition", "count", "phrasings"} <= set(r):
+            faults.append(f"limits.theirs '{r.get('heading') or r.get('label')}' is not a strangers' topic "
+                          "{topicId, heading, definition, count, phrasings}")
+    counts = [int(r.get("count") or 0) for r in theirs]
+    if counts != sorted(counts, reverse=True):
+        faults.append("limits.theirs not most tellers first")
+    for c in limits.get("candidates") or []:
+        if c.get("count") != 1 or not c.get("words"):
+            faults.append(f"limits.candidates {c!r} is not {{words, count: 1}}")
+    return faults
 
 
 def compare_verdict(captured: dict, truth: dict, placed: list[dict] | None = None) -> dict:
