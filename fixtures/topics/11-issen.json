@@ -32,7 +32,7 @@
    {"rows": [2, 3], "words": ["streak", "speaking", "conversation"], "heading": "Apps that reward the streak", "definition": "The apps reward keeping a streak, not conversation, so they never make the learner speak at real speed.", "excerpt": "The apps reward the streak, not the conversation."}
   ]
  },
- "opening": "Thursday evening I finally had forty minutes free and sat down to practise my Japanese.",
+ "opening": "Thursday evening after dinner I sat down to practise my Japanese.",
  "strangers": [
   {"says": "My tutor's in Osaka and her open slots were all around four in the morning my time, so there was nothing I could book.", "expect": 0, "kind": "other-words"},
   {"says": "So I did my lesson on the app, kept the streak going, and didn't say a single word out loud.", "expect": 2, "kind": "other-words"},

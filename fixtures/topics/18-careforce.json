@@ -33,7 +33,7 @@
    {"rows": [3], "words": ["voicemail", "outreach", "callback"], "heading": "No time for second tries", "definition": "Nobody has time to try a patient again after voicemail, so most are reached once or never.", "excerpt": "Nobody has time for the second and third try when it goes to voicemail."}
   ]
  },
- "opening": "Monday I had forty-some names on the overdue mammogram and A1C list next to my keyboard and a full schedule out front.",
+ "opening": "Monday I had forty-some names on the overdue mammogram and A1C list next to my keyboard.",
  "strangers": [
   {"says": "I got maybe six calls in all day because every time I picked up the phone someone walked up to the window.", "expect": 0, "kind": "other-words"},
   {"says": "I booked a lady in the scheduling portal and then had to type her whole visit into the EHR again by hand.", "expect": 1, "kind": "other-words"},
