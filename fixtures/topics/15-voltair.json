@@ -1,0 +1,44 @@
+{
+ "case": "15-voltair",
+ "entry": "15-voltair",
+ "source": "Holdout entry 15-voltair (quality/cycle.toml [film] holdout): the person from keel-cloud canon/designs/measured-beliefs/backtest/15-voltair.yaml context and roles; the founder's words after the founder's doc 'Nine problem studies to try out loud' (2026-12-01), case 5, said as one run-on answer.",
+ "window": {"count": 3, "unit": "MONTHS"},
+ "person": {
+  "actor": "lineman",
+  "actor_plural": "linemen who inspect poles at US power utilities",
+  "job": "confirm every pole and line is sound before it fails",
+  "occasion": "pole inspection patrol",
+  "circumstance": "the poles on a circuit are due for inspection and have to be checked one by one from the ground",
+  "domain": "electric utility line inspection",
+  "titles": ["Lineman", "Line inspector"]
+ },
+ "act": "walking the circuit and checking each pole from the ground with binoculars",
+ "steps": [
+  "Drive out to the circuit",
+  "Walk up to each pole",
+  "Check it with binoculars",
+  "Mark it on the clipboard or the iPad"
+ ],
+ "founder": {
+  "short_answer": "Today we drive out on a foot patrol with a clipboard or an iPad, park, walk up to the pole and glass it with binoculars, then on to the next one. Where it falls short, a lineman can only get through fifty to a hundred and fifty poles a day, and the co-op has fifty thousand of them, and from the ground with binoculars you can't see the top of the pole properly, the crossarm and the insulators, and like I said, the top is where it fails and that's the part you can't see, and the crew gets pulled off the patrol for storm work and trouble calls, so the circuit takes months longer than it should, and because the patrol keeps getting broken up, nobody knows which poles on the circuit actually got checked.",
+  "rows_expected": [
+   {"tag": "limit", "text": "A lineman can only get through fifty to a hundred and fifty poles a day", "match": ["a day", "poles a day", "fifty thousand", "only get through"]},
+   {"tag": "limit", "text": "From the ground with binoculars you can't see the top of the pole properly", "match": ["top of the pole", "crossarm", "insulator", "can't see", "cannot see", "the top"]},
+   {"tag": "limit", "text": "The crew gets pulled off the patrol for storm work and trouble calls", "match": ["pulled off", "storm", "trouble call"]},
+   {"tag": "limit", "text": "Nobody knows which poles on the circuit actually got checked", "match": ["which poles", "got checked", "nobody knows"]},
+   {"tag": "cost", "text": "The circuit takes months longer than it should", "match": ["months longer", "takes months", "longer than it should"]}
+  ],
+  "topics_expected": [
+   {"rows": [0], "words": ["pole", "poles", "co-op"], "heading": "Too few poles a day", "definition": "A lineman on foot gets through only so many poles a day against the tens of thousands the co-op owns.", "excerpt": "You can only get through fifty to a hundred and fifty poles a day."},
+   {"rows": [1], "words": ["crossarm", "insulator", "binoculars"], "heading": "Can't see the top from the ground", "definition": "From the ground with binoculars the crossarm and the insulators can't be seen properly, and that is where poles fail.", "excerpt": "From the ground with binoculars you can't see the top of the pole properly."},
+   {"rows": [2, 3], "words": ["patrol", "storm", "circuit"], "heading": "Patrol pulled off for storm work", "definition": "Storm work and trouble calls pull the crew off the patrol, so nobody knows which poles got checked.", "excerpt": "The crew gets pulled off the patrol for storm work and trouble calls."}
+  ]
+ },
+ "opening": "Back in September I had a rural circuit, about eleven miles of three-phase, me and an apprentice in the truck.",
+ "strangers": [
+  {"says": "Half the time you're squinting up into the sun and you honestly can't tell if that crossarm is split or it's just a shadow.", "expect": 1, "kind": "other-words"},
+  {"says": "Two days in they yanked us for a storm callout down south and we never made it back out there to finish.", "expect": 2, "kind": "other-words"},
+  {"says": "A good stretch of that line runs through a fenced pasture with a bull in it, so those poles just didn't get looked at.", "expect": "none", "kind": "other-mechanism"},
+  {"says": "That run cost us a couple grand in truck time and overtime.", "expect": "cost", "kind": "cost"}
+ ]
+}

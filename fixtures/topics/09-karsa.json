@@ -1,0 +1,44 @@
+{
+ "case": "09-karsa",
+ "entry": "09-karsa",
+ "source": "Holdout entry 09-karsa (quality/cycle.toml [film] holdout): the person from keel-cloud canon/designs/measured-beliefs/backtest/09-karsa.yaml context and roles; the founder's words after the founder's doc 'Nine problem studies to try out loud' (2026-12-01), case 1, said as one run-on answer.",
+ "window": {"count": 3, "unit": "MONTHS"},
+ "person": {
+  "actor": "saver",
+  "actor_plural": "people in Pakistan who earn in rupees and save",
+  "job": "keep their savings from losing value",
+  "occasion": "payday",
+  "circumstance": "they have rupees left over and want to turn them into dollars",
+  "domain": "personal savings in Pakistan",
+  "titles": ["Teacher", "Bank clerk", "Shop owner"]
+ },
+ "act": "buying dollars from an exchange company or from strangers on Binance",
+ "steps": [
+  "Go to an exchange company and buy dollars over the counter",
+  "Or buy stablecoins from strangers on Binance"
+ ],
+ "founder": {
+  "short_answer": "Today they either go to an exchange company and buy dollars over the counter, or they open Binance on the phone and buy stablecoins from strangers. Where it falls short, the exchange companies ration the dollars, you go in for eight hundred and they'll sell you two hundred, and the banks won't open a foreign currency account for a normal salaried person, and on Binance every dollar costs a few percent over the real rate, and you're trusting a stranger with the money because there's nobody in the middle holding it until both sides are done, and like I said, you never get the full amount you came for, and because they only get part of it, the rest of the money stays in rupees for another month and loses value while they wait.",
+  "rows_expected": [
+   {"tag": "limit", "text": "The exchange companies ration the dollars", "match": ["ration", "two hundred", "full amount", "eight hundred"]},
+   {"tag": "limit", "text": "The banks won't open a foreign currency account for a normal salaried person", "match": ["foreign currency account", "currency account", "open an account", "won't open"]},
+   {"tag": "limit", "text": "They're trusting a stranger with the money because nobody holds it in the middle", "match": ["stranger", "in the middle", "nobody holding", "nobody holds"]},
+   {"tag": "limit", "text": "The rest of the money stays in rupees for another month", "match": ["stays in rupees", "in rupees for", "the rest of the money", "another month"]},
+   {"tag": "cost", "text": "Every dollar on Binance costs a few percent over the real rate", "match": ["few percent", "over the real rate", "premium"]},
+   {"tag": "cost", "text": "It loses value while they wait", "match": ["loses value", "losing value", "lose value"]}
+  ],
+  "topics_expected": [
+   {"rows": [0, 3], "words": ["ration", "exchange", "dollar"], "heading": "Exchange companies ration dollars", "definition": "The exchange companies sell only part of the dollars asked for, so the rest of the savings stays in rupees.", "excerpt": "The exchange companies ration the dollars, so you never get the full amount you came for."},
+   {"rows": [1], "words": ["account", "currency", "bank"], "heading": "No foreign currency account", "definition": "The banks won't open a foreign currency account for a normal salaried person, so dollars have nowhere official to stay.", "excerpt": "The banks won't open a foreign currency account for you."},
+   {"rows": [2], "words": ["binance", "stranger", "seller"], "heading": "Trusting a stranger on Binance", "definition": "On Binance nobody holds the money in the middle until both sides are done, so they trust a stranger.", "excerpt": "On Binance you're trusting a stranger with the money, with nobody in the middle."}
+  ]
+ },
+ "opening": "Last payday, after the rent and the electricity bill, I had about forty thousand rupees left and I went to get it into dollars.",
+ "strangers": [
+  {"says": "The man at the exchange counter said a hundred and fifty is all he can give me today, come back next week for more.", "expect": 0, "kind": "other-words"},
+  {"says": "On Binance I sent my rupees first and then the seller just went quiet for an hour, I didn't know if I would ever see the dollars.", "expect": 2, "kind": "other-words"},
+  {"says": "My bank told me a dollar account is only for people with remittance coming in from abroad, not for salary people like me.", "expect": 1, "kind": "other-words"},
+  {"says": "My cousin in Dubai was going to send dollars back for me, but his transfer got held in the bank's checks.", "expect": "none", "kind": "other-mechanism"},
+  {"says": "By the time I had the dollars the rupee had dropped again, I lost maybe two thousand on it.", "expect": "cost", "kind": "cost"}
+ ]
+}

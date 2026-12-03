@@ -1,0 +1,44 @@
+{
+ "case": "14-code-four",
+ "entry": "14-code-four",
+ "source": "Holdout entry 14-code-four (quality/cycle.toml [film] holdout): the person from keel-cloud canon/designs/measured-beliefs/backtest/14-code-four.yaml context and roles; the founder's words after the founder's doc 'Nine problem studies to try out loud' (2026-12-01), case 4, said as one run-on answer.",
+ "window": {"count": 7, "unit": "DAYS"},
+ "person": {
+  "actor": "patrol officer",
+  "actor_plural": "patrol officers at small and mid-sized police departments",
+  "job": "get every call written up as an accurate report",
+  "occasion": "incident report",
+  "circumstance": "a call is over and its body-cam footage still has to be turned into a written report",
+  "domain": "police patrol and records",
+  "titles": ["Patrol officer", "Deputy"]
+ },
+ "act": "watching the body-cam footage back and typing the report across separate tools",
+ "steps": [
+  "Watch the body-cam footage back",
+  "Type up what happened",
+  "Fill in the forms",
+  "Find the clips across the different systems"
+ ],
+ "founder": {
+  "short_answer": "Today the officer pulls up the body-cam footage, watches it back and types up what happened, then fills in the forms and goes hunting for the clips across eight or ten tools. Where it falls short, the officer has to sit and watch the whole video back to type it, which takes longer than the call did, and the forms want the same facts typed again in three places because none of the tools talk to each other, and finding the right clip means logging into one system for the camera and another for the evidence, again because nothing talks to anything, and like I said, every fact gets keyed in over and over, and because the watching back eats the shift, the reports from the end of the night get written the next day from memory, and those are the ones that get picked apart in court.",
+  "rows_expected": [
+   {"tag": "limit", "text": "The officer has to sit and watch the whole video back to type it", "match": ["watch the whole", "watch it back", "watches it back", "sit and watch", "watch the video", "watching back"]},
+   {"tag": "limit", "text": "The forms want the same facts typed again in three places because none of the tools talk to each other", "match": ["three places", "same facts", "keyed in", "over and over"]},
+   {"tag": "limit", "text": "Finding the right clip means logging into one system for the camera and another for the evidence", "match": ["clip", "logging into", "another for the evidence", "one system for the camera"]},
+   {"tag": "limit", "text": "The reports from the end of the night get written the next day from memory", "match": ["next day", "from memory"]},
+   {"tag": "cost", "text": "It takes longer than the call did", "match": ["longer than the call"]},
+   {"tag": "cost", "text": "Those reports get picked apart in court", "match": ["picked apart", "in court"]}
+  ],
+  "topics_expected": [
+   {"rows": [0, 3], "words": ["footage", "video", "body-cam"], "heading": "Watching the footage back", "definition": "The officer watches the whole body-cam video back to type the report, so late calls get written from memory.", "excerpt": "You have to sit and watch the whole video back to type it."},
+   {"rows": [1, 2], "words": ["forms", "clip", "evidence"], "heading": "Tools that don't talk to each other", "definition": "None of the tools share anything, so the same facts are typed again and every clip is hunted down.", "excerpt": "The forms want the same facts typed again because none of the tools talk to each other."}
+  ]
+ },
+ "opening": "Sunday night I took a domestic just before end of watch, then sat in the car with the laptop to do the report.",
+ "strangers": [
+  {"says": "I had to scrub through forty minutes of body-cam just to get the timeline right before I could write a word.", "expect": 0, "kind": "other-words"},
+  {"says": "I typed his name, date of birth and address into the RMS, then again on the arrest form, then again for the property sheet.", "expect": 1, "kind": "other-words"},
+  {"says": "Sergeant kicked it back twice because the narrative format changed and nobody told us, so it sat in my queue till Tuesday.", "expect": "none", "kind": "other-mechanism"},
+  {"says": "I was still in the lot an hour after shift ended, on my own time.", "expect": "cost", "kind": "cost"}
+ ]
+}

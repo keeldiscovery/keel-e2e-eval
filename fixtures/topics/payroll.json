@@ -1,0 +1,44 @@
+{
+ "case": "payroll",
+ "entry": null,
+ "source": "The 29 Nov 2026 limitations test (memory limitations-split-and-dedupe-2026-11-29): the founder-style words of its case D, which read a limitation fused with its cost 3 of 3 (\"The payroll run waits while each big difference is worked out by hand\") and two costs in one row 3 of 3; the person as that test handed beat 3. Quoted verbatim, never tightened.",
+ "window": {"count": 5, "unit": "WORKING_DAYS"},
+ "occasion_stem": "the last time you were running payroll",
+ "person": {
+  "actor": "payroll practitioner",
+  "actor_plural": "payroll practitioners",
+  "job": "run and approve payroll without errors",
+  "occasion": "pay period",
+  "circumstance": "running payroll",
+  "domain": "payroll",
+  "titles": ["Payroll practitioner", "Payroll administrator"]
+ },
+ "act": "comparing the latest payroll register with the previous one by hand",
+ "steps": [
+  "Take the latest payroll register",
+  "Compare it with the previous one",
+  "Check each employee's pay difference",
+  "Work out each big difference by hand"
+ ],
+ "founder": {
+  "short_answer": "It is mostly done manually. They compare the latest payroll register with the previous one, checking each employee's pay difference. Errors are very hard to find, each difference could be seasonality or an error. So they work out each big difference by hand and the payroll run waits. Payroll processing takes a long time and it is prone to errors.",
+  "rows_expected": [
+   {"tag": "limit", "text": "Errors are very hard to find", "match": ["hard to find", "seasonality", "seasonal", "could be an error", "real error"]},
+   {"tag": "limit", "text": "Each big difference is worked out by hand", "match": ["by hand", "manually", "manual", "work out each", "worked out"]},
+   {"tag": "cost", "text": "The payroll run waits", "match": ["run waits", "payroll run waits", "waits"]},
+   {"tag": "cost", "text": "Payroll processing takes a long time", "match": ["takes a long time", "long time"]},
+   {"tag": "cost", "text": "It is prone to errors", "match": ["prone to error"]}
+  ],
+  "topics_expected": [
+   {"rows": [0], "words": ["seasonal", "seasonality", "payroll"], "heading": "Errors that look like seasonal swings", "definition": "Each pay difference could be seasonality or an error, so the real errors are very hard to find.", "excerpt": "Each pay difference could be seasonality or an error."},
+   {"rows": [1], "words": ["register", "difference", "pay"], "heading": "Every big difference worked out by hand", "definition": "Each big pay difference on the register is worked out by hand before the run can be approved.", "excerpt": "You work out each big difference by hand."}
+  ]
+ },
+ "opening": "Last pay run, the twenty-eighth, I pulled the register and put it next to last month's and went down it.",
+ "strangers": [
+  {"says": "Half the lines that jumped were just the holiday overtime and the temps coming and going, so I couldn't tell which ones were actual mistakes.", "expect": 0, "kind": "other-words"},
+  {"says": "I ended up going down every line over a hundred dollars with a highlighter and a calculator.", "expect": 1, "kind": "other-words"},
+  {"says": "One guy's direct deposit bounced because his bank details changed and HR never sent the new ones over.", "expect": "none", "kind": "other-mechanism"},
+  {"says": "The file didn't go to the bank till the next morning.", "expect": "cost", "kind": "cost"}
+ ]
+}

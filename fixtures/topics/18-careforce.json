@@ -1,0 +1,44 @@
+{
+ "case": "18-careforce",
+ "entry": "18-careforce",
+ "source": "Holdout entry 18-careforce (quality/cycle.toml [film] holdout): the person from keel-cloud canon/designs/measured-beliefs/backtest/18-careforce.yaml context and roles; the founder's words after the founder's doc 'Nine problem studies to try out loud' (2026-12-01), case 7, said as one run-on answer.",
+ "window": {"count": 5, "unit": "WORKING_DAYS"},
+ "person": {
+  "actor": "medical assistant",
+  "actor_plural": "medical assistants at community health centers",
+  "job": "get every patient who is due for a screening or visit called and booked",
+  "occasion": "outreach call list",
+  "circumstance": "the day's list of patients due for a screening or visit still has to be called",
+  "domain": "community health center patient outreach",
+  "titles": ["Medical assistant", "Patient outreach coordinator"]
+ },
+ "act": "calling, texting and faxing patients between front desk and intake work",
+ "steps": [
+  "Print the day's outreach list",
+  "Call, text or fax each patient between front desk and intake",
+  "Book the ones who answer"
+ ],
+ "founder": {
+  "short_answer": "Today we call, text and fax the patients on the list in between front desk and intake, across three or four systems that don't talk to each other. Where it falls short, the same MA is covering the front desk and intake, so the calls only get made in the gaps, and every patient has to be keyed in again in each system, and because the systems don't talk, a patient booked in one is still sitting on the list in the other, and like I said, nobody gets a stretch of time to just work the list, and nobody has time for the second and third try when it goes to voicemail, so a lot of the patients who are due never get booked.",
+  "rows_expected": [
+   {"tag": "limit", "text": "The calls only get made in the gaps between front desk and intake", "match": ["gaps", "stretch of time", "covering the front desk", "same ma", "work the list"]},
+   {"tag": "limit", "text": "Every patient has to be keyed in again in each system", "match": ["keyed in", "each system", "every system", "entered again"]},
+   {"tag": "limit", "text": "A patient booked in one system is still sitting on the list in the other", "match": ["still sitting", "still on the list", "booked in one", "in the other"]},
+   {"tag": "limit", "text": "Nobody has time for the second and third try when it goes to voicemail", "match": ["second and third", "voicemail", "third try"]},
+   {"tag": "cost", "text": "A lot of the patients who are due never get booked", "match": ["never get booked", "never booked", "never gets booked"]}
+  ],
+  "topics_expected": [
+   {"rows": [0], "words": ["desk", "intake", "gaps"], "heading": "Calls squeezed into the gaps", "definition": "The same medical assistant covers the front desk and intake, so outreach calls only happen in the gaps.", "excerpt": "The calls only get made in the gaps between front desk and intake."},
+   {"rows": [1, 2], "words": ["patient", "booked", "list"], "heading": "Systems that don't talk to each other", "definition": "Every patient is keyed in again in each system, and a booked patient still sits on the other list.", "excerpt": "A patient booked in one system is still sitting on the list in the other."},
+   {"rows": [3], "words": ["voicemail", "outreach", "callback"], "heading": "No time for second tries", "definition": "Nobody has time to try a patient again after voicemail, so most are reached once or never.", "excerpt": "Nobody has time for the second and third try when it goes to voicemail."}
+  ]
+ },
+ "opening": "Monday I had forty-some names on the overdue mammogram and A1C list next to my keyboard and a full schedule out front.",
+ "strangers": [
+  {"says": "I got maybe six calls in all day because every time I picked up the phone someone walked up to the window.", "expect": 0, "kind": "other-words"},
+  {"says": "I booked a lady in the scheduling portal and then had to type her whole visit into the EHR again by hand.", "expect": 1, "kind": "other-words"},
+  {"says": "Most of them went to voicemail and I just never got back around to trying them again.", "expect": 2, "kind": "other-words"},
+  {"says": "A bunch of the phone numbers on that list were disconnected or wrong, so there was nobody to reach.", "expect": "none", "kind": "other-mechanism"},
+  {"says": "We ended the week with something like thirty overdue screenings still not on the books.", "expect": "cost", "kind": "cost"}
+ ]
+}

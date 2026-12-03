@@ -1,0 +1,42 @@
+{
+ "case": "11-issen",
+ "entry": "11-issen",
+ "source": "Holdout entry 11-issen (quality/cycle.toml [film] holdout): the person from keel-cloud canon/designs/measured-beliefs/backtest/11-issen.yaml context and roles; the founder's words after the founder's doc 'Nine problem studies to try out loud' (2026-12-01), case 2, said as one run-on answer.",
+ "window": {"count": 7, "unit": "DAYS"},
+ "person": {
+  "actor": "language learner",
+  "actor_plural": "intermediate and advanced learners of a foreign language",
+  "job": "become able to hold a real conversation in the language",
+  "occasion": "practice session",
+  "circumstance": "they want to practise speaking the language",
+  "domain": "learning a foreign language",
+  "titles": []
+ },
+ "act": "booking a tutor online when they can and otherwise practising alone in an app",
+ "steps": [
+  "Book a tutor online when they can afford it and fit it in",
+  "Otherwise practise alone in an app that rewards streaks"
+ ],
+ "founder": {
+  "short_answer": "Today, if they can afford it and fit it in, they book a tutor online, and the rest of the time they practise alone in an app that rewards streaks. Where it falls short, a tutor is hard to schedule because you're matching your one free evening with somebody in another time zone, and it usually takes a few tries to find a tutor you actually click with, and every bad one costs you an hour and twenty dollars, and the apps reward the streak, not the conversation, and like I said, finding a good tutor is hit and miss, and because the apps are built around the streak, they never make you answer back out loud at real speed.",
+  "rows_expected": [
+   {"tag": "limit", "text": "A tutor is hard to schedule", "match": ["hard to schedule", "time zone", "free evening", "schedule"]},
+   {"tag": "limit", "text": "It takes a few tries to find a tutor they actually click with", "match": ["few tries", "click with", "hit and miss", "find a tutor", "finding a good tutor", "good tutor"]},
+   {"tag": "limit", "text": "The apps reward the streak, not the conversation", "match": ["reward the streak", "rewards the streak", "streak, not", "not the conversation"]},
+   {"tag": "limit", "text": "The apps never make them answer back out loud at real speed", "match": ["real speed", "answer back", "out loud", "never make"]},
+   {"tag": "cost", "text": "Every bad tutor costs an hour and twenty dollars", "match": ["twenty dollars", "costs you an hour", "an hour and"]}
+  ],
+  "topics_expected": [
+   {"rows": [0], "words": ["tutor", "lesson", "zone"], "heading": "Tutors hard to schedule", "definition": "A tutor's free hours rarely meet the learner's one free evening across time zones.", "excerpt": "A tutor is hard to schedule around your one free evening."},
+   {"rows": [1], "words": ["tutor", "teacher"], "heading": "Finding a tutor you click with", "definition": "It takes a few tries to find a tutor who suits them, and each bad one is wasted.", "excerpt": "It takes a few tries to find a tutor you actually click with."},
+   {"rows": [2, 3], "words": ["streak", "speaking", "conversation"], "heading": "Apps that reward the streak", "definition": "The apps reward keeping a streak, not conversation, so they never make the learner speak at real speed.", "excerpt": "The apps reward the streak, not the conversation."}
+  ]
+ },
+ "opening": "Thursday evening I finally had forty minutes free and sat down to practise my Japanese.",
+ "strangers": [
+  {"says": "My tutor's in Osaka and her open slots were all around four in the morning my time, so there was nothing I could book.", "expect": 0, "kind": "other-words"},
+  {"says": "So I did my lesson on the app, kept the streak going, and didn't say a single word out loud.", "expect": 2, "kind": "other-words"},
+  {"says": "My roommate was home and I get too self-conscious to talk out loud with someone in the next room.", "expect": "none", "kind": "other-mechanism"},
+  {"says": "So that's another week gone, and honestly my speaking is going backwards.", "expect": "cost", "kind": "cost"}
+ ]
+}

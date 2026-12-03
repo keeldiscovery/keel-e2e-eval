@@ -1,0 +1,48 @@
+{
+ "case": "19-veles",
+ "entry": "19-veles",
+ "source": "Holdout entry 19-veles (quality/cycle.toml [film] holdout): the person from keel-cloud canon/designs/measured-beliefs/backtest/19-veles.yaml context and roles; the founder's words after the founder's doc 'Nine problem studies to try out loud' (2026-12-01), case 8, said as one run-on answer.",
+ "window": {"count": 4, "unit": "WEEKS"},
+ "person": {
+  "actor": "account executive",
+  "actor_plural": "account executives selling software to enterprises",
+  "job": "price each enterprise deal on terms the company stands behind",
+  "occasion": "deal quote",
+  "circumstance": "a buyer has asked for a quote and the pricing has to be worked out and approved",
+  "domain": "enterprise software sales",
+  "titles": ["Account executive", "Enterprise sales rep"]
+ },
+ "act": "pricing the deal in a spreadsheet, building slides, typing it into the CRM and chasing approval by email",
+ "steps": [
+  "Price the deal in the pricing spreadsheet",
+  "Build a few slides",
+  "Type the numbers into the CRM by hand",
+  "Chase approval over an email chain"
+ ],
+ "founder": {
+  "short_answer": "Today the rep prices the deal in a complicated Google Sheet somebody built two years ago, builds a few slides, types the numbers into the CRM by hand and then chases approval over an email chain. Where it falls short, the pricing strategy is poorly documented, so a new rep takes five to seven months to learn what they're allowed to offer, and the sheet, the slides, the CRM and the email all hold a different version of the same deal, and approval goes through an email chain so a quote waits days for someone to reply, and leadership can't see how deals are actually being negotiated, and like I said, nobody ever wrote down what a rep is allowed to give, and because every copy of the deal is typed separately, the number the buyer sees isn't always the number that got approved.",
+  "rows_expected": [
+   {"tag": "limit", "text": "The pricing strategy is poorly documented", "match": ["poorly documented", "pricing strategy", "allowed to give", "wrote down"]},
+   {"tag": "limit", "text": "The sheet, the slides, the CRM and the email all hold a different version of the same deal", "match": ["different version", "version of the same deal"]},
+   {"tag": "limit", "text": "Approval goes through an email chain", "match": ["approval goes", "goes through an email", "email chain"]},
+   {"tag": "limit", "text": "Leadership can't see how deals are actually being negotiated", "match": ["leadership", "negotiated"]},
+   {"tag": "limit", "text": "The number the buyer sees isn't always the number that got approved", "match": ["buyer sees", "number that got approved", "isn't always the number"]},
+   {"tag": "cost", "text": "A new rep takes five to seven months to learn what they're allowed to offer", "match": ["five to seven months", "months to learn"]},
+   {"tag": "cost", "text": "A quote waits days for someone to reply", "match": ["waits days", "wait days", "days for someone"]}
+  ],
+  "topics_expected": [
+   {"rows": [0], "words": ["pricing", "discount", "rep"], "heading": "Pricing rules nobody wrote down", "definition": "Nobody documented what a rep is allowed to offer, so every rep learns the pricing by trial.", "excerpt": "The pricing strategy is poorly documented."},
+   {"rows": [1, 4], "words": ["deal", "quote", "crm"], "heading": "A different version of every deal", "definition": "The sheet, slides, CRM and email each hold their own copy, so the quoted number drifts from the approved one.", "excerpt": "The sheet, the slides, the CRM and the email all hold a different version of the same deal."},
+   {"rows": [2], "words": ["approval", "email", "sign-off"], "heading": "Approval over an email chain", "definition": "Approval runs through an email chain, so nobody owns getting a quote signed off.", "excerpt": "Your approval goes through an email chain."},
+   {"rows": [3], "words": ["leadership", "negotiation", "visibility"], "heading": "Leadership blind to negotiations", "definition": "Leadership cannot see how deals are being negotiated until the discount is already given.", "excerpt": "Leadership can't see how your deals are actually being negotiated."}
+  ]
+ },
+ "opening": "Last month I had a four-hundred-seat renewal with a two-year term and the buyer wanted a number from me by Friday.",
+ "strangers": [
+  {"says": "I put the discount request on a thread to my VP and the CFO and then just kept refreshing my inbox.", "expect": 2, "kind": "other-words"},
+  {"says": "Nobody could tell me if I was even allowed to throw in the second year at the same rate, it's all tribal knowledge on our team.", "expect": 0, "kind": "other-words"},
+  {"says": "The deck said fifteen percent off but the CRM still had the old twelve percent, and their procurement caught it.", "expect": 1, "kind": "other-words"},
+  {"says": "We lost it in the end because their procurement had a hard rule on payment terms that we just couldn't meet.", "expect": "none", "kind": "other-mechanism"},
+  {"says": "That one slipped a whole quarter, which took a real bite out of my number.", "expect": "cost", "kind": "cost"}
+ ]
+}

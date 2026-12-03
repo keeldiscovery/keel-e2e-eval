@@ -1,0 +1,44 @@
+{
+ "case": "16-pairio",
+ "entry": "16-pairio",
+ "source": "Holdout entry 16-pairio (quality/cycle.toml [film] holdout): the person from keel-cloud canon/designs/measured-beliefs/backtest/16-pairio.yaml context and roles; the founder's words after the founder's doc 'Nine problem studies to try out loud' (2026-12-01), case 6, said as one run-on answer.",
+ "window": {"count": 5, "unit": "WORKING_DAYS"},
+ "person": {
+  "actor": "maintenance technician",
+  "actor_plural": "maintenance technicians at US manufacturing plants",
+  "job": "get a broken machine running again fast and leave a record of the fix",
+  "occasion": "machine breakdown",
+  "circumstance": "a machine on the line goes down and has to be brought back up",
+  "domain": "plant maintenance",
+  "titles": ["Maintenance technician", "Industrial mechanic"]
+ },
+ "act": "asking around for whoever has seen the fault and digging through the OEM manuals",
+ "steps": [
+  "Ask around on the radio for whoever has seen the fault before",
+  "Dig through the OEM manuals",
+  "Get the line back up"
+ ],
+ "founder": {
+  "short_answer": "Today you get on the radio and ask around for whoever's seen that fault before, and if they're not on you dig through the OEM manuals, and once the line's back up that's it. Where it falls short, how fast it gets fixed depends on whether the one guy who's seen it before is on shift, and if he's on vacation the line just sits there down, and the answer's buried in four hundred pages of OEM manual written for the people who built the machine, not the people who fix it, and after you get the line back up nobody writes down what the fault actually was, and like I said, the guy who knows it is the only place that fix lives, and because nothing gets written down, the next tech who gets that machine has no history of it to look at.",
+  "rows_expected": [
+   {"tag": "limit", "text": "How fast it gets fixed depends on whether the one person who has seen it before is on shift", "match": ["on shift", "seen it before", "one guy", "who knows it", "only place", "one person"]},
+   {"tag": "limit", "text": "The answer is buried in four hundred pages of OEM manual written for the people who built the machine", "match": ["four hundred pages", "oem manual", "buried", "people who built"]},
+   {"tag": "limit", "text": "Nobody writes down what the fault actually was", "match": ["writes down", "write down", "written down", "fault actually was"]},
+   {"tag": "limit", "text": "The next tech who gets that machine has no history of it to look at", "match": ["no history", "history"]},
+   {"tag": "cost", "text": "The line just sits there down", "match": ["sits there", "line sits", "sits down", "line just sits"]}
+  ],
+  "topics_expected": [
+   {"rows": [0], "words": ["technician", "tech", "expert"], "heading": "Waiting on the one tech who knows", "definition": "The fix depends on the one technician who has seen the fault being on shift that day.", "excerpt": "How fast it gets fixed depends on whether the one guy who's seen it is on shift."},
+   {"rows": [1], "words": ["oem", "manual", "manuals"], "heading": "Answers buried in OEM manuals", "definition": "The answer sits in hundreds of pages of OEM manual written for the builders, not the people who fix it.", "excerpt": "The answer's buried in four hundred pages of OEM manual."},
+   {"rows": [2, 3], "words": ["fault", "breakdown", "machine"], "heading": "Fixes never written down", "definition": "Nobody writes down what the fault was, so the next technician has no history of the machine.", "excerpt": "After the line is back up, nobody writes down what the fault actually was."}
+  ]
+ },
+ "opening": "Wednesday second shift the case packer on line three faulted out and they radioed me over.",
+ "strangers": [
+  {"says": "The book for that packer is a binder the size of a phone book from the German builder, and the drive section is two pages that tell you nothing.", "expect": 1, "kind": "other-words"},
+  {"says": "Only one of the day-shift guys has ever fixed that drive and he'd gone home, so I was guessing.", "expect": 0, "kind": "other-words"},
+  {"says": "Turns out we'd had the exact same fault in March, but whoever fixed it never put a word in the CMMS.", "expect": 2, "kind": "other-words"},
+  {"says": "Then the replacement prox sensor wasn't in the crib, so we had to get one run over from the other plant.", "expect": "none", "kind": "other-mechanism"},
+  {"says": "Line was down a little over five hours, that's most of a shift of product.", "expect": "cost", "kind": "cost"}
+ ]
+}

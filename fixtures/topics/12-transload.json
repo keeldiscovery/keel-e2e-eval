@@ -1,0 +1,43 @@
+{
+ "case": "12-transload",
+ "entry": "12-transload",
+ "source": "Holdout entry 12-transload (quality/cycle.toml [film] holdout): the person from keel-cloud canon/designs/measured-beliefs/backtest/12-transload.yaml context and roles; the founder's words after the founder's doc 'Nine problem studies to try out loud' (2026-12-01), case 3, said as one run-on answer.",
+ "window": {"count": 5, "unit": "WORKING_DAYS"},
+ "person": {
+  "actor": "dock supervisor",
+  "actor_plural": "dock supervisors at LTL cross-dock terminals",
+  "job": "get every shipment billed at its true size without slowing the dock",
+  "occasion": "dock shift",
+  "circumstance": "freight crosses the dock faster than it can be measured",
+  "domain": "LTL freight cross-docking",
+  "titles": ["Dock supervisor", "Shift supervisor"]
+ },
+ "act": "sending a sample of shipments through the dimensioning station and billing the rest by the paperwork",
+ "steps": [
+  "Send a sample of shipments through the dimensioning station",
+  "Bill everything else by the size on the bill of lading"
+ ],
+ "founder": {
+  "short_answer": "Today the terminal runs a sample through the dimensioning station, the big camera frame down by door one, and bills everything else by the size on the paperwork. Where it falls short, only a sample gets measured, maybe one pallet in ten on a good night, and the billing goes off the size the shipper writes on the bill of lading, and shippers round down, and getting a pallet to the station means a forklift hauling it all the way across the dock and back so the doors back up while it's gone, and because of that haul, on a busy night the crew just stops sending freight to the station at all, and like I said, most of what crosses the dock never sees the frame.",
+  "rows_expected": [
+   {"tag": "limit", "text": "Only a sample gets measured", "match": ["sample", "one pallet in ten", "never sees the frame", "sees the frame"]},
+   {"tag": "limit", "text": "The billing goes off the size the shipper writes on the bill of lading", "match": ["bill of lading", "paperwork", "shipper writes", "round down", "declared"]},
+   {"tag": "limit", "text": "Getting a pallet to the station means a forklift hauling it across the dock and back", "match": ["across the dock and back", "hauling it", "hauling a pallet", "forklift hauling", "forklift has to"]},
+   {"tag": "limit", "text": "On a busy night the crew stops sending freight to the station", "match": ["busy night", "stops sending", "stop sending"]},
+   {"tag": "cost", "text": "The doors back up while the forklift is gone", "match": ["back up", "backs up", "backed up"]}
+  ],
+  "topics_expected": [
+   {"rows": [0], "words": ["sample", "measure", "dimensioning"], "heading": "Only a sample measured", "definition": "Only a sample of the freight goes through the dimensioning station, so most shipments are never measured.", "excerpt": "Only a sample of your freight gets measured."},
+   {"rows": [1], "words": ["paperwork", "lading", "shipper"], "heading": "Billing off the paperwork", "definition": "Billing goes off the size the shipper writes on the bill of lading, and shippers round down.", "excerpt": "Your billing goes off the size the shipper writes on the bill of lading."},
+   {"rows": [2, 3], "words": ["forklift", "station", "haul"], "heading": "Forklift hauls to the station", "definition": "Every pallet measured needs a forklift haul across the dock, so on busy nights nothing gets sent.", "excerpt": "Getting a pallet to the station means a forklift hauling it across the dock and back."}
+  ]
+ },
+ "opening": "Last Thursday, second shift, forty-two doors working. I had the dimensioner running down at door one and the crew pulling freight across like any other night.",
+ "strangers": [
+  {"says": "We got maybe a dozen pallets through the frame all night out of a few hundred, the rest just went straight across untouched.", "expect": 0, "kind": "other-words"},
+  {"says": "Half these shippers put a standard skid size on the BOL whether it's true or not, and we bill whatever they wrote.", "expect": 1, "kind": "other-words"},
+  {"says": "Every time I want something cubed somebody has to drive it clear across the floor on a hi-lo and bring it back.", "expect": 2, "kind": "other-words"},
+  {"says": "The frame kept misreading the big crated stuff, reading the pallet twice, so those went out on the paper size anyway.", "expect": "none", "kind": "other-mechanism"},
+  {"says": "A trailer sat at door nine for forty minutes on the last of its freight and we missed the linehaul cut.", "expect": "cost", "kind": "cost"}
+ ]
+}

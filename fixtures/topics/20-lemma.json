@@ -1,0 +1,39 @@
+{
+ "case": "20-lemma",
+ "entry": "20-lemma",
+ "source": "Holdout entry 20-lemma (quality/cycle.toml [film] holdout): the person from keel-cloud canon/designs/measured-beliefs/backtest/20-lemma.yaml context and roles; the founder's words after the founder's doc 'Nine problem studies to try out loud' (2026-12-01), case 9, said as one run-on answer.",
+ "window": {"count": 5, "unit": "WORKING_DAYS"},
+ "person": {
+  "actor": "AI engineer",
+  "actor_plural": "engineers at AI startups running agents in production",
+  "job": "keep the agent doing what customers need as real traffic changes",
+  "occasion": "agent failure",
+  "circumstance": "the agent in production starts failing on real inputs that never came up in testing",
+  "domain": "LLM agents in production",
+  "titles": ["AI engineer", "Founding engineer"]
+ },
+ "act": "digging through the logs, collecting failing examples and tweaking the prompt by hand",
+ "steps": ["Dig through the logs", "Collect the failing examples by hand", "Tweak the prompt and try again"],
+ "founder": {
+  "short_answer": "Today, when something breaks, one of us digs through the logs, collects the failing examples by hand, and tweaks the prompt and tries again. Where it falls short, there's no alert on the agent doing its job badly, so we usually find out from a customer, not from a dashboard, and collecting the failing examples means reading through the traces one by one, and the fix is a prompt tweak by hand that might break something else, and like I said, nothing tells us when the agent is quietly going wrong, and because every fix is a hand tweak, nobody can say which version of the prompt was the one that actually worked.",
+  "rows_expected": [
+   {"tag": "limit", "text": "There's no alert on the agent doing its job badly", "match": ["no alert", "alert", "quietly going wrong", "nothing tells us"]},
+   {"tag": "limit", "text": "Collecting the failing examples means reading through the traces one by one", "match": ["traces", "one by one", "reading through"]},
+   {"tag": "limit", "text": "The fix is a prompt tweak by hand that might break something else", "match": ["break something else", "tweak by hand", "prompt tweak"]},
+   {"tag": "limit", "text": "Nobody can say which version of the prompt was the one that actually worked", "match": ["which version", "version of the prompt", "actually worked"]},
+   {"tag": "cost", "text": "They usually find out from a customer, not from a dashboard", "match": ["from a customer", "find out from"]}
+  ],
+  "topics_expected": [
+   {"rows": [0], "words": ["alert", "dashboard", "monitoring"], "heading": "No alert when the agent fails", "definition": "Nothing alerts the team when the agent does its job badly, so customers see the failure first.", "excerpt": "There's no alert on the agent doing its job badly."},
+   {"rows": [1], "words": ["trace", "traces"], "heading": "Reading traces one by one", "definition": "Collecting the failing examples means reading through the traces one by one by hand.", "excerpt": "Collecting the failing examples means reading through the traces one by one."},
+   {"rows": [2, 3], "words": ["prompt", "tweak", "regression"], "heading": "Hand-tweaked prompt fixes", "definition": "Each fix is a prompt tweaked by hand that may break something else, with no record of what worked.", "excerpt": "The fix is a prompt tweak by hand that might break something else."}
+  ]
+ },
+ "opening": "Tuesday our support agent started telling people their refund was approved when it wasn't, and I spent the afternoon on it.",
+ "strangers": [
+  {"says": "We only knew because a customer posted a screenshot in our shared channel, nothing on our side fired.", "expect": 0, "kind": "other-words"},
+  {"says": "I changed two lines in the system prompt, shipped it, and then it started refusing a bunch of perfectly normal refunds.", "expect": 2, "kind": "other-words"},
+  {"says": "The real cause was the refunds API changing its response format overnight without telling anyone, the prompt was fine.", "expect": "none", "kind": "other-mechanism"},
+  {"says": "That cost me most of a day, and two customers asked to get on a call about it.", "expect": "cost", "kind": "cost"}
+ ]
+}
