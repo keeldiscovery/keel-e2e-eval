@@ -3,7 +3,7 @@
 One PROBLEM study of the dock / transload case (back-test entry 12-transload) told on **Keel's door**: a founder outside
 `fake-for` registered on the stub (`@keel-backtest.test`, so Keel's AI reads every story -- `run_film.PAID_DOMAIN`),
 signed up through `/signup`, the project made on the wire, the entry's beats told on the wire as the page sends them
-(`story_screens.StoryWire`, `film_frames.entry_beats` -- the film walk's founder), the boxes' yes, the build waited for,
+(`story_screens.StoryWire`; the seven beats of keel-cloud 319 led by the served `next`, `told_scenarios.FOUNDER_BEATS`), the boxes' yes, the build waited for,
 the lock pressed on the ready page (`film_strangers.lock_project`, `press_on_the_ready_page`). Then six TEXT links, one
 a scripted stranger (`evals/told_scenarios.STRANGERS`), each answered on the wire as the page sends it (the interview
 read, the follow-ups asked on the route with the rungs already asked, the response posted typed) and, before the next
@@ -63,6 +63,34 @@ def _poll(read, *, timeout_s: float, every_s: float = 3.0):
         time.sleep(every_s)
         done, value = read()
     return value, round(time.monotonic() - started, 1)
+
+
+def tell_by_next(wire) -> list[dict]:
+    """The founder's seven beats on the wire, led by the served `next` (keel-cloud 319): beat 1 first; each beat's words
+    put (`PUT story/turns/{n}`), its one `ask` answered once, an open beat (4, 7) closed by `done: true` where `next`
+    stays on it; then the beat `next` names, until `check` (the boxes). A refused beat stops the walk by name."""
+    told: list[dict] = []
+    n, guard = 1, 0
+    while guard < 20:
+        guard += 1
+        put = wire._w("PUT", f"story/turns/{n}", {"text": tsc.FOUNDER_BEATS[n]})
+        if (put.get("status") or 500) >= 400:
+            raise AssertionError(f"beat {n} refused on the wire {put.get('status')}: {put.get('body')}")
+        body = put.get("body") or {}
+        if body.get("ask") and tsc.next_beat(body) == str(n) and n in tsc.BEAT_ASK_ANSWER:
+            put = wire._w("PUT", f"story/turns/{n}", {"text": tsc.BEAT_ASK_ANSWER[n]})
+            body = put.get("body") or {}
+        if tsc.next_beat(body) == str(n) and n in tsc.OPEN_BEATS:
+            put = wire._w("PUT", f"story/turns/{n}", {"done": True})
+            body = put.get("body") or {}
+        nxt = tsc.next_beat(body)
+        told.append({"turn": n, "next": nxt, "ask": body.get("ask"), "readback": body.get("readback")})
+        if not nxt.isdigit():
+            return told
+        if int(nxt) == n:
+            raise AssertionError(f"beat {n} stays open after its words and done: {body}")
+        n = int(nxt)
+    raise AssertionError(f"the beats did not reach the boxes in 20 turns: {told}")
 
 
 def walk_whys(run, token: str, answers: list[dict], frequency_item: str | None) -> list[dict]:
@@ -137,8 +165,9 @@ def test_e2e_182_told_scenarios(stack, browser):
         wire = ss.StoryWire(run.call, project_id)
         with recorder.step("spec 182: the founder's beats told on the wire (the entry's own words)",
                            party="founder") as h:
-            told = wire.tell(ff.entry_beats(entry))
-            h.record_wire({"beats": len(told)}, {"next": [b.get("next") for b in told]})
+            told = tell_by_next(wire)
+            h.record_wire({"beats": [b["turn"] for b in told]}, {"next": [b.get("next") for b in told]})
+        (bundle / "beats.json").write_text(json.dumps(wire.writes, indent=1, default=str), encoding="utf-8")
         confirmed = wire.confirm()
         assert confirmed.get("status") == 200, ("story/confirm", confirmed.get("status"), confirmed.get("body"))
         story = ff.wait_built(wire.story, timeout_s=BUILD_WAIT_S)

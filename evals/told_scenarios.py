@@ -45,6 +45,37 @@ FREQUENCY_CODES = ("every_time", "most_times", "about_half", "now_and_then", "ne
 FREQUENCY_LABELS = ("Every time", "Most times", "About half the time", "Now and then", "Never")
 
 
+# ------------------------------------------------------------------------------------------------ the founder's beats
+
+#: keel-cloud 319 (contract 116): the founder's SEVEN beats, in their order -- 1 who; 2 the job and when; 3 today's way
+#: (the steps); 4 what gets in the way (open until `done: true`); 5 the cost; 6 all of them or some; 7 the role's other
+#: tasks (open until two rows or `done`). The case's words, after back-test entry 12-transload (its context, its
+#: `current_solution.today`, its problem statement and the Importance rows after the founder's own).
+FOUNDER_BEATS: dict[int, str] = {
+    1: "Dock supervisors at LTL cross-dock terminals in the US.",
+    2: "They need to get every shipment billed at its true size without slowing the dock, and it comes up every "
+       "shift, when freight crosses the dock faster than anyone can measure it.",
+    3: "They send a sample of shipments through the dimensioning station, the camera frame down by door one, and bill "
+       "everything else by the size the shipper wrote on the bill of lading.",
+    4: "Only a sample gets measured, maybe one pallet in ten. The billing goes off the size on the paperwork, and "
+       "shippers round down. Getting a pallet to the station means a forklift hauling it across the dock and back, "
+       "and on a busy night the crew stops sending freight to the station at all.",
+    5: "Shipments go out billed short at the declared size, so the carrier undercharges and still gives up the "
+       "trailer space.",
+    6: "Just some of them: the ones at busy terminals that only measure a sample.",
+    7: "Getting trailers loaded and out on time, and covering the doors with the crew on hand.",
+}
+#: The beats `next` keeps open until the founder closes them (`done: true`): the limitations and the other tasks.
+OPEN_BEATS = (4, 7)
+#: A beat's one clarifying `ask` is answered once with the beat's own words again (319: the way's ask on beat 3).
+BEAT_ASK_ANSWER = {3: FOUNDER_BEATS[3]}
+
+
+def next_beat(answer: dict | None) -> str:
+    """The served `next` of a beat's answer -- a beat number as a string, or `check` for the boxes."""
+    return str((answer or {}).get("next") or "")
+
+
 # ------------------------------------------------------------------------------------------------ the six strangers
 
 @dataclass(frozen=True)

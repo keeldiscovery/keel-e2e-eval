@@ -280,3 +280,10 @@ def test_backtest_card_reader_reads_326s_ids():
     from evals import backtest
     assert "dimension-under" in backtest.CARD_JS and "card-founder-mark" in backtest.CARD_JS
     assert "[data-testid=dimension-count]" in backtest.STAGE_JS
+
+
+def test_the_founders_seven_beats_after_319():
+    assert sorted(tsc.FOUNDER_BEATS) == [1, 2, 3, 4, 5, 6, 7] and tsc.OPEN_BEATS == (4, 7)
+    assert "bill of lading" in tsc.FOUNDER_BEATS[3] and "forklift" in tsc.FOUNDER_BEATS[4]
+    assert "billed short" in tsc.FOUNDER_BEATS[5]
+    assert tsc.next_beat({"next": 5}) == "5" and tsc.next_beat({"next": "check"}) == "check" and tsc.next_beat(None) == ""

@@ -15,8 +15,9 @@ trailer space given away.
 ## Rules
 
 - **FR-1 The founder on Keel's door.** A stub identity outside `fake-for` (`@keel-backtest.test`, as the film walk's
-  paid founder), signed up through `/signup` (`aiPath` KEEL); a PROBLEM project made on the wire; the entry's beats
-  told on the wire as the page sends them (`StoryWire`, `film_frames.entry_beats`); the boxes' yes; the build waited
+  paid founder), signed up through `/signup` (`aiPath` KEEL); a PROBLEM project made on the wire; the founder's seven
+  beats of keel-cloud 319 told on the wire as the page sends them, led by the served `next` (`StoryWire`,
+  `told_scenarios.FOUNDER_BEATS`, the case's words after the entry); the boxes' yes; the build waited
   for; the window, the calibration and the ready page's lock (`film_strangers.lock_project`); the questions READY. No
   second walker: the film walk's founder, the 161 wire helpers for the strangers.
 - **FR-2 Six scripted strangers, typed.** Six TEXT links (`invitations/batch`), one a stranger, answered on the wire as
