@@ -117,6 +117,35 @@ def walk_whys(run, token: str, answers: list[dict], frequency_item: str | None) 
     return asked
 
 
+#: The first read of a link speaks every passage not yet spoken (keel-cloud 267 judgement call 6) -- on Keel's real
+#: voice that took past `three_views_strangers.interview_of`'s 20 s on the first live run (2026-12-06 18:43 ET); the read
+#: is idempotent, so it is given longer and tried again.
+READ_TIMEOUT_MS = 90_000
+READ_TRIES = 4
+
+
+def read_link(run, url: str, *, timeout_s: float = 120) -> dict:
+    """The link's interview as a stranger reads it (no cookie), read again until `interviewer` is served."""
+    token = url.rstrip("/").split("/")[-1].split("?")[0]
+    last: Exception | None = None
+    deadline = time.monotonic() + timeout_s
+    interview: dict = {}
+    for _ in range(READ_TRIES):
+        stranger = run.browser.new_context()
+        try:
+            interview = stranger.request.get(f"{run.cloud}/v2/i/{token}/interview", timeout=READ_TIMEOUT_MS).json()
+            if interview.get("interviewer") or time.monotonic() > deadline:
+                return interview
+            time.sleep(3)
+        except Exception as e:  # noqa: BLE001 - a slow first read (the passages spoken): read again
+            last = e
+        finally:
+            stranger.close()
+    if interview:
+        return interview
+    raise AssertionError(f"the link's interview could not be read in {READ_TRIES} tries: {last}")
+
+
 def read_results(run, project_id: str, invitation: str | None) -> tuple[dict, dict, dict]:
     standings = run.get(f"/v2/projects/{project_id}/standings") or {}
     overview = run.get(f"/v2/projects/{project_id}/overview") or {}
@@ -181,13 +210,14 @@ def test_e2e_182_told_scenarios(stack, browser):
         from evals import three_views_strangers as tvs                     # noqa: PLC0415
         own, tasks, _ = tvs.owner_row_and_tasks(run, project_id)
         links = tvs.make_links(run, project_id, [s.name for s in tsc.STRANGERS])
+        (bundle / "links.json").write_text(json.dumps(links, indent=1, default=str), encoding="utf-8")
         before = tsc.snapshot(*read_results(run, project_id, None))
         snapshots.append({"after": "the lock", **before})
         for stranger, link in zip(tsc.STRANGERS, links):
             verdict = tsc.Verdict(stranger.key, stranger.scenario)
             try:
                 token = tvs.token_of(link["url"])
-                interview, _ = tvs.read_served(run, link["url"])
+                interview = read_link(run, link["url"])
                 (bundle / f"interview-{stranger.n}.json").write_text(json.dumps(interview, indent=1, default=str),
                                                                     encoding="utf-8")
                 if not link_checks:
