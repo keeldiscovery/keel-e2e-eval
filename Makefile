@@ -5,7 +5,7 @@ PLAYWRIGHT := $(VENV)/bin/playwright
 
 .PHONY: up down eval eval-live eval-all report venv unit instruction-eval instruction-screen acceptance oidc-image \
         matrix-check keels-ai sample backtest gallery noise-check copilot-bench copilot-prototype read-screens read-table \
-        quality-walk quality-advise quality-accept quality-due remote e2e-157 e2e-176 follow-ups-judge \
+        quality-walk quality-advise quality-accept quality-due remote e2e-157 e2e-176 e2e-182 follow-ups-judge \
         film-walk film-leg read-films read-film-table film-advise story-reads topics
 
 # Idempotent: safe to depend on from every other target. Re-run costs a few seconds once the
@@ -58,6 +58,16 @@ e2e-157: venv
 # report.md (MAX_FOLLOW_UPS named) and the bundle beside it. `make up` first (or it boots one).
 e2e-176: venv
 	KEEL_EVAL_PROFILE=$(if $(PROFILE),$(PROFILE),eval) $(PY) -m pytest evals/e2e_176_no_sayer.py -q -s -p no:cacheprovider
+
+# make e2e-182 (spec 182): THE TOLD SCENARIOS, END TO END -- one PROBLEM study of the dock / transload case (back-test
+# entry 12-transload) told on Keel's door by a founder outside fake-for, locked, then six scripted strangers on its TEXT
+# links (reinforce, a new limitation, a new pain, a new way, a general answer, a follow-up), the founder's results read
+# after each: the told card, the ways panel, the stranger's record. PAID (Keel's own AI on the twin, about $2) and it
+# writes to the twin (one founder, one project, six answers; nothing deleted): PROFILE=remote with the gate pair in the
+# shell (README's *remote profile*), `make up PROFILE=remote` first. Writes runs/182/<stamp>/report.md.
+#   make e2e-182 PROFILE=remote
+e2e-182: venv
+	KEEL_EVAL_PROFILE=$(if $(PROFILE),$(PROFILE),eval) $(PY) -m pytest evals/e2e_182_told_scenarios.py -q -s -p no:cacheprovider
 
 # make follow-ups-judge (spec 177 FR-3; keel-cloud 293 FR-6): the judge of every follow-up heard. A scripted walk on the
 # local stack (the fake interviewer, the fake voice; Keel's door stood in around each lock) puts a person against on

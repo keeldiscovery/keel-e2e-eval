@@ -833,6 +833,8 @@ STAGE_JS = """() => {
       dimension: row.getAttribute("data-dim") || row.getAttribute("id"), n: one(".dimrow__n", row),
       name: one(".dimrow__name", row), belief: one(".dimrow__belief", row),
       status: t(either("dimension-verdict", "span.status", row)),
+      // spec 182 (keel-web 326): the head's ONE count; `dimension-verdict` is drawn only under an opened, callable card
+      count: t(row.querySelector("[data-testid=dimension-count]")) || null,
       opens: row.hasAttribute("data-opens") ? row.getAttribute("data-opens") === "true"
           : !!row.querySelector("button.dimrow__head"),
       open: row.getAttribute("data-open") === "true"}));
@@ -911,6 +913,16 @@ CARD_JS = """(key) => {
                   count_line: one("[data-testid=dimension-count-line]") || null,
                   so: one("[data-testid=dimension-so]") || null,
                   asked_line: one("[data-testid=dimension-asked]") || null,
+                  // spec 182 (keel-web 326): the line under the one chart -- needed, the expectation, and More or the
+                  // served call; the founder's mark. The ids 326 removed (bar-strip*, dimension-count-line,
+                  // dimension-rule, dimension-so, founder-range, most-often, problem-you-named, chart-caption) read
+                  // null on a 326 page and fail nothing
+                  under: one("[data-testid=dimension-under]") || null,
+                  needed: one("[data-testid=dimension-needed]") || null,
+                  expectation: one("[data-testid=dimension-expectation]") || null,
+                  more: one("[data-testid=dimension-more]") || null,
+                  founder_mark: one("[data-testid=card-founder-mark]") || null,
+                  chart_kind: drawing ? drawing.getAttribute("data-chart") : null,
                   strips: Array.from(row.querySelectorAll("[data-testid=bar-strip]")).map(strip),
                   parts: Array.from(row.querySelectorAll("[data-testid=price-part]")).map((part) => ({
                       step: part.getAttribute("data-step"), head: t(part.querySelector(".achart__parthead")),
@@ -931,7 +943,12 @@ CARD_JS = """(key) => {
                           || (li.querySelector("[data-testid=dimension-person]") || {getAttribute: () => null})
                               .getAttribute("data-side"),
                       why: t(li.querySelector("[data-testid=dimension-person-why]")) || null,
-                      band: t(li.querySelector("[data-testid=dimension-person-band]")) || null}))},
+                      band: t(li.querySelector("[data-testid=dimension-person-band]")) || null})),
+                  // spec 182 (keel-web 326): the people as 326 draws them -- the tone, the reason, the muted line
+                  persons: Array.from(row.querySelectorAll("[data-testid=dimension-person]")).map((p) => ({
+                      tone: p.getAttribute("data-tone"), text: t(p),
+                      quote: t(p.querySelector("[data-testid=dimension-person-quote]")) || null,
+                      why: t(p.querySelector("[data-testid=dimension-person-why]")) || null}))},
           open: !!row.querySelector(".dimrow__body"), by_ids: row.getAttribute("data-testid") === "stage-dimension",
           strip_drawn: !!row.querySelector("[data-testid=bar-strip]"),
           text: t(row).slice(0, 6000)};

@@ -338,6 +338,9 @@ class Dimension:
     lullaby: dict = field(default_factory=dict)
     #: keel-cloud 071: calibrated and asked only when the persona is B2B (074: Purchase friction alone).
     b2b_only: bool = False
+    #: Spec 182 (keel-cloud 332, registry 11): the founder-facing name served beside `name` (*How often* beside
+    #: Frequency); `name` stays the working term every scorer reads. Empty on a registry before 11.
+    plain_name: str = ""
     #: The entry's own top-level keys as exported, so invariant 0 can name a removed one.
     raw_keys: tuple = ()
 
@@ -537,7 +540,7 @@ def _dimension(raw: dict) -> Dimension:
         founder=dict(raw.get("founder") or {}),
         respondent=dict(raw.get("respondent") or {}), answers=dict(raw.get("answers") or {}),
         left_out=dict(raw.get("left_out") or {}), lullaby=dict(raw.get("lullaby") or {}),
-        b2b_only=raw.get("b2b_only") is True, raw_keys=tuple(raw))
+        b2b_only=raw.get("b2b_only") is True, plain_name=str(raw.get("plain_name") or ""), raw_keys=tuple(raw))
 
 
 def from_document(document, *, source: str = "", check: bool = True) -> Registry:
