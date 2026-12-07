@@ -74,3 +74,11 @@ FAIL on *one more teller* (served 0) and *a new pain row* (served none) -- the H
 the stranger's record before the told card counted them, and the pain row (count 1, *hours on the phone, credit issued
 for whole*) and the teller landed on the next snapshot. Fixed after the run (`settled(..., before)`: the told card must
 count the stranger -- one more teller, or one more guess); not re-run.
+
+## Run 4 on staging `1841d52` with the settle fix (the coordinator's word; 19:50-19:57 ET, 416 s)
+
+Founder `told-182-005058`, project `f1817c33-8347-430f-8586-7472d582ea6f`; report `report-staging-1841d52-run2.md`.
+**All six PASS, both link checks PASS** -- the Frequency question served *How often do you have a shipment go out
+billed short at its declared size?*. The told card's lag after each answer (seconds from the 201 to the card counting
+the stranger, read every second; then to settled): Reinforce 11.5 / 11.5, New limitation 8.1 / 10.4, New cost 9.1 /
+9.1, New way 11.4 / 11.4, General answer 3.5 / 8.0, Follow-up 8.0 / 8.0. The last run allowed (no re-run after it).
