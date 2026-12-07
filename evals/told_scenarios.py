@@ -201,6 +201,16 @@ def story_ask_served(interview: dict | None) -> str | None:
     return None
 
 
+#: keel-cloud 336 (the story ask's first sentence grammatical): never an article after "last" ("your last a shift").
+STORY_ASK_BROKEN = re.compile(r"\blast\s+(a|an|the)\s", re.IGNORECASE)
+
+
+def story_ask_faults(ask: str | None) -> list[str]:
+    if ask is None:
+        return ["no story ask served"]
+    return ["an article after 'last' (\"your last a ...\")"] if STORY_ASK_BROKEN.search(ask) else []
+
+
 def frequency_question(interview: dict | None) -> str | None:
     q = item_of(interview, PROBLEM_FREQUENCY).get("question")
     return str(q) if q else None
@@ -515,6 +525,8 @@ def link_checks(interview: dict | None) -> list[Check]:
     q = frequency_question(interview)
     return [Check("the story ask: 'Tell me when it was, how you did it, what got in your way, and what it cost you.'",
                   ask is not None, ask, STORY_ASK),
+            Check("the story ask's first sentence is grammatical (keel-cloud 336: never 'your last a ...')",
+                  not story_ask_faults(ask), ask, story_ask_faults(ask)),
             Check("the Frequency question names what goes wrong", not frequency_faults(q), q, frequency_faults(q))]
 
 

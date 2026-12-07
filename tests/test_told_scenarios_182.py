@@ -316,3 +316,9 @@ def test_report_carries_the_lags():
     text = tsc.report_markdown({}, [], [], [{"scenario": "Reinforce", "counted_s": 7.2, "settled_s": 9.6},
                                             {"scenario": "General answer", "counted_s": None, "settled_s": 300}])
     assert "| Reinforce | 7.2 | 9.6 |" in text and "| General answer | never | 300 |" in text
+
+
+def test_the_story_asks_first_sentence_has_no_article_after_last():
+    assert tsc.story_ask_faults("Think of your last shift. " + tsc.STORY_ASK) == []
+    assert tsc.story_ask_faults("Think of your last a shift when freight crosses the dock. " + tsc.STORY_ASK)
+    assert tsc.story_ask_faults(None)
