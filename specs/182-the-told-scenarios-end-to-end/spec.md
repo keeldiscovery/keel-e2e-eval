@@ -95,6 +95,30 @@ trailer space given away.
   yard driver to spot the empty trailers at the right doors before the shift starts, instead of hunting for them all
   night."*) must make a NEW topic of one while every earlier topic keeps its exact name and sentence (334 FR-2a). Part
   of `make e2e-182`; `KEEL_182_PROJECT` + `KEEL_182_FOUNDER` run it alone on a study already walked.
+- **FR-9 The price wizard's money studies start on a solution (amendment, 2026-12-07; keel-cloud 340, contract 127).**
+  `make e2e-339` (`evals/e2e_339_price_wizard.py`, `evals/price_wizard.py`; committed on this spec's branch at
+  `e887127` with no eval spec of its own, so it is recorded here, beside the walk whose founder beats it tells) created
+  each of its three COMMERCIAL studies name-only: a problem parent plus `offerName` (keel-cloud 263 FR-10). keel-cloud
+  340 removes that create (`CreateProjectRequest.offerName` gone; a problem parent is 422 `NEEDS_SOLUTION_PROJECT`).
+  The walk now makes each money study the one way left, on the wire, under the study's own founder:
+  1. `POST /v2/projects` scope PROBLEM; its story told by `tell_by_next`, `story/confirm`, the build waited for, the
+     window stored (`PUT context/window`) -- as before;
+  2. `POST /v2/projects` scope SOLUTION, `parentProjectId` the problem (lineage names it); its idea told by
+     `story_screens.IdeaWire` in the entry's own words (`film_frames.entry_idea_beats`, the one rule every walk uses):
+     `story/confirm` (the stamp), `PUT idea/brand`, the four `PUT idea/turns/{n}`, `POST idea/confirm` (the agreed idea
+     keel-cloud 261 FR-1 asks for). Nothing more on the solution: its build is not waited for, no pilot answer, no
+     calibration, no lock (keel-cloud's `requireSolutionParent` reads only the idea's `confirmedAt`);
+  3. `POST /v2/projects` scope COMMERCIAL, `parentProjectId` the solution, no `offerName` (lineage names both); the
+     rest of the walk as before. The idea's name the money study reads (`GET idea`: `shortName`, else `name`, as
+     `VectorCorridor.ideaName`) is the name the composed sign-off is held to (`price_wizard.composed_sign_off(...,
+     name=)`; no default name).
+  One path: no name-only create, no fallback to it, no flag. Three founders still (a Keel's-AI founder's 2,000 credits
+  buy one lock and a money study's parent must be the founder's own), so three problems and three solutions, none
+  locked, none deleted. Acceptance: `tests/test_price_wizard_339.py` holds the three create bodies (SOLUTION on the
+  problem, COMMERCIAL on the solution, no `offerName` key anywhere), the lineage check (a COMMERCIAL lineage that does
+  not name the solution, or names the problem with no solution, is a fault), the idea's name as the corridor reads it,
+  and the sign-off composed with the served name; `make unit` adds 0 failures. The live run (`make e2e-339
+  PROFILE=remote`) reaches the price wizard on all three studies with no 422 on the money create.
 
 ## Running it
 
