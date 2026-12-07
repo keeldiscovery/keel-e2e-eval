@@ -364,6 +364,19 @@ def settled(standings: dict | None, overview: dict | None, detail: dict | None, 
     return waiting
 
 
+def counted(standings: dict | None, detail: dict | None, before: dict | None) -> bool:
+    """The told card counts this stranger: their anchoring read and one more teller (ANCHORED) or one more guess
+    (GUESSED) than in `before`."""
+    anchoring = ((detail or {}).get("interview") or {}).get("anchoring")
+    told = told_of(standings)
+    b = before or {}
+    if anchoring == "ANCHORED":
+        return int(told.get("tellers") or 0) > int(b.get("tellers") or 0)
+    if anchoring == "GUESSED":
+        return int(told.get("guessed") or 0) > int(b.get("guessed") or 0)
+    return False
+
+
 def holds_key(words: list[str] | str | None, keys: tuple) -> bool:
     text = _bare(" ".join(words) if isinstance(words, list) else words)
     return any(_bare(k) in text for k in keys)
@@ -513,7 +526,7 @@ def _quote(value: Any, n: int = 400) -> str:
     return text if len(text) <= n else text[:n] + " ..."
 
 
-def report_markdown(meta: dict, verdicts: list[Verdict], link: list[Check]) -> str:
+def report_markdown(meta: dict, verdicts: list[Verdict], link: list[Check], lags: list[dict] | None = None) -> str:
     lines = [f"# Spec 182 -- the told scenarios, end to end ({meta.get('started', '?')})", "",
              f"- Profile: `{meta.get('profile')}` · web {meta.get('web_url')} · project `{meta.get('project_id')}`",
              f"- Founder: `{meta.get('founder')}` (Keel's door: aiPath {meta.get('aiPath')})",
@@ -528,6 +541,14 @@ def report_markdown(meta: dict, verdicts: list[Verdict], link: list[Check]) -> s
         why = v.error or "; ".join(f"{c.what}: served {_quote(c.served, 200)} vs {_quote(c.expected, 120)}" for c in bad)
         lines.append(f"| {i} | {v.scenario} | {'PASS' if v.passed else 'FAIL'} | {why.replace('|', '/') or '--'} |")
     lines += [""]
+    if lags:
+        lines += ["## How long the told card took to count each stranger", "",
+                  "Seconds from the answer taken (201) to the told card counting them (one more teller, or one more "
+                  "guess), read every second; and to everything settled (the ways, the topics, Insights).", "",
+                  "| Scenario | Counted after (s) | Settled after (s) |", "|---|---|---|"]
+        lines += [f"| {x.get('scenario')} | {x.get('counted_s') if x.get('counted_s') is not None else 'never'} | "
+                  f"{x.get('settled_s')} |" for x in lags]
+        lines += [""]
     for v in verdicts:
         lines += [f"### {v.scenario} ({'PASS' if v.passed else 'FAIL'})", ""]
         if v.error:

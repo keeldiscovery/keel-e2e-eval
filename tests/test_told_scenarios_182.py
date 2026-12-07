@@ -300,3 +300,19 @@ def test_settled_waits_for_the_told_card_to_count_the_stranger():
     assert "the told card not yet counting this guess" in tsc.settled(standings, {}, guess, before)
     assert tsc.settled({"facts": {"problem": {"told": told(tellers=2, guessed=1)}}}, {}, guess, before) == []
     assert tsc.settled(standings, {}, detail) == []          # without `before`, as before
+
+
+def test_counted_reads_one_more_teller_or_guess():
+    before = snap(told(tellers=2, guessed=1))
+    anchored = {"interview": {"anchoring": "ANCHORED"}}
+    guessed = {"interview": {"anchoring": "GUESSED"}}
+    assert not tsc.counted({"facts": {"problem": {"told": told(tellers=2)}}}, anchored, before)
+    assert tsc.counted({"facts": {"problem": {"told": told(tellers=3)}}}, anchored, before)
+    assert tsc.counted({"facts": {"problem": {"told": told(tellers=2, guessed=2)}}}, guessed, before)
+    assert not tsc.counted({}, {"interview": {"anchoring": None}}, before)
+
+
+def test_report_carries_the_lags():
+    text = tsc.report_markdown({}, [], [], [{"scenario": "Reinforce", "counted_s": 7.2, "settled_s": 9.6},
+                                            {"scenario": "General answer", "counted_s": None, "settled_s": 300}])
+    assert "| Reinforce | 7.2 | 9.6 |" in text and "| General answer | never | 300 |" in text

@@ -166,6 +166,9 @@ def test_e2e_182_told_scenarios(stack, browser):
     link_checks: list[tsc.Check] = []
     snapshots: list[dict] = []
     walks: list[dict] = []
+    #: The coordinator, 2026-12-06: how long the told card took to count each stranger after their answer (seconds
+    #: from the response's 201, read every second) -- the lag a founder watching the page sees.
+    lags: list[dict] = []
     context = browser.new_context()
     try:
         page = context.new_page()
@@ -232,12 +235,20 @@ def test_e2e_182_told_scenarios(stack, browser):
                 walks.append(walk)
                 invitation = link.get("invitationId")
 
+                answered_at = time.monotonic()
+                lag: dict = {}
+
                 def read():
                     got = read_results(run, project_id, invitation)
+                    # what a founder watching the page waits for: the told card counting this stranger
+                    if "counted" not in lag and status == 201 and tsc.counted(got[0], got[2], before):
+                        lag["counted"] = round(time.monotonic() - answered_at, 1)
                     return (status != 201 or not tsc.settled(*got, before)), got
-                got, waited = _poll(read, timeout_s=SETTLE_WAIT_S)
+                got, waited = _poll(read, timeout_s=SETTLE_WAIT_S, every_s=1.0)
                 after = tsc.snapshot(*got)
-                snapshots.append({"after": stranger.key, "waited_s": waited, "still": tsc.settled(*got, before), **after})
+                lags.append({"scenario": stranger.scenario, "counted_s": lag.get("counted"), "settled_s": waited})
+                snapshots.append({"after": stranger.key, "waited_s": waited, "count_lag_s": lag.get("counted"),
+                                  "still": tsc.settled(*got, before), **after})
                 verdict = tsc.judge(stranger, before, after, walk)
                 before = after
             except Exception as stopped:  # noqa: BLE001 - one stranger's stop is that scenario's error; the rest walk
@@ -248,9 +259,9 @@ def test_e2e_182_told_scenarios(stack, browser):
         meta["credits_after"] = me.get("creditsAvailable")
     finally:
         meta["seconds"] = round(time.monotonic() - started)
-        (bundle / "snapshots.json").write_text(json.dumps({"meta": meta, "walks": walks, "snapshots": snapshots},
+        (bundle / "snapshots.json").write_text(json.dumps({"meta": meta, "walks": walks, "snapshots": snapshots, "lags": lags},
                                                           indent=1, default=str, ensure_ascii=False), encoding="utf-8")
-        (bundle / "report.md").write_text(tsc.report_markdown(meta, verdicts, link_checks), encoding="utf-8")
+        (bundle / "report.md").write_text(tsc.report_markdown(meta, verdicts, link_checks, lags), encoding="utf-8")
         print(f"\nreport: {bundle / 'report.md'}")
         context.close()
     failed = [v.scenario for v in verdicts if not v.passed] + [c.what for c in link_checks if not c.ok]
