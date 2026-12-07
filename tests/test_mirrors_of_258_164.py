@@ -104,8 +104,9 @@ def test_the_cards_machine_opens_two_follow_ups_a_call_and_the_second_stem_on_ne
     assert ts.card_follow_ups(passages, [("i2", ["r0", "r1"])]) == []
     # the gate's No with a follow-up opens it at once; two a call at most
     assert ts.card_follow_ups(passages, [("g", ["NO"]), ("i2", ["r0"]), ("i1", ["about_half"])]) == [
-        {"itemId": "g", "hint": ts.PREVALENCE_WHY}, {"itemId": "i2", "hint": "What mattered more to you?"}]
-    assert ts.CARD_MAX_FOLLOW_UPS == 2
+        {"itemId": "g", "hint": ts.PREVALENCE_WHY}, {"itemId": "i2", "hint": "What mattered more to you?"},
+        {"itemId": "i1", "hint": "What makes the difference between the times it happens and the times it does not?"}]
+    assert ts.CARD_MAX_FOLLOW_UPS == 3  # keel-web 327 (copilot/machine.ts)
 
 
 def test_a_no_on_a_gate_with_a_follow_up_goes_on_to_importance_alone():

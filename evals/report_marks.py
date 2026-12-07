@@ -492,10 +492,12 @@ def insight_faults(standings: dict, page: dict, *, strict: bool, names: dict) ->
         if state == "GROUPED":
             own = [t for t in themes if t.get("label") == fake.ON_THEIR_OWN]
             named = [t for t in themes if t.get("label") != fake.ON_THEIR_OWN]
-            if len(named) > fake.THEMES_MAX or len(own) > 1 or (own and themes[-1] is not own[0]):
-                faults.append({key: "at most three themes, then ON_THEIR_OWN last", "themes": themes})
+            # keel-cloud 334 (contract 125): no cap on the topics; ON_THEIR_OWN at most once, last; a quote giving two
+            # reasons sits in two topics, so every quote is covered at least once (was exactly once)
+            if len(own) > 1 or (own and themes[-1] is not own[0]):
+                faults.append({key: "ON_THEIR_OWN at most once, last", "themes": themes})
             ids = [q.get("invitationId") for t in themes for q in t.get("quotes") or []]
-            if sorted(map(str, ids)) != sorted(str(q.get("invitationId")) for q in quotes):
+            if sorted(set(map(str, ids))) != sorted({str(q.get("invitationId")) for q in quotes}):
                 faults.append({key: "the themes do not cover every quote once", "themes": ids,
                                "quotes": [q.get("invitationId") for q in quotes]})
             for t in themes:

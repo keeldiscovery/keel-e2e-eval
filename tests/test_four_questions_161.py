@@ -267,7 +267,8 @@ def test_the_roster_is_owed_every_why_up_to_two():
         assert ts.owed_whys(person["gate"], person["frequency"], person["own"]) == person["owed"], person["who"]
     assert ts.owed_whys(True, "every_time", True) == []                   # held and the own row picked: nothing asked
     assert ts.owed_whys(False, None, False) == [ts.PREVALENCE, ts.IMPORTANCE]
-    assert len(ts.owed_whys(True, "now_and_then", False)) == ts.MAX_FOLLOW_UPS
+    # keel-cloud 327: the cap is three; a yes-sayer on a problem link is owed at most two (Frequency, Importance)
+    assert len(ts.owed_whys(True, "now_and_then", False)) == 2 < ts.MAX_FOLLOW_UPS
 
 
 def _interview() -> dict:
@@ -353,8 +354,8 @@ def test_the_founders_page_on_bands():
 def test_the_ways_panel_and_the_insights_cards():
     grouped = {"ways": {"state": "GROUPED", "read": 4, "groups": [{"label": "x", "count": 2, "founders": True}]}}
     assert ts.ways_faults(grouped, {"insights": []}, stories=4, founder_way="x") == []
-    assert ts.ways_faults({}, {}, stories=1) == []                      # under two stories: no panel
-    assert ts.ways_faults({}, {}, stories=2) != []
+    assert ts.ways_faults({}, {}, stories=0) == []                      # keel-cloud 323: no story, no panel
+    assert ts.ways_faults({}, {}, stories=1) != []                      # one story is enough
     assert ts.ways_faults({"ways": {"state": "RAW"}}, {}, stories=3) != []
     good = {"dimension": ts.PREVALENCE, "name": "Prevalence", "rungHeading": ts.PREVALENCE_HEADING, "against": 1,
             "asked": 1, "capped": 0, "quotes": [{"option": "No", "text": "x"}], "dissent": True,

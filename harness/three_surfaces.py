@@ -134,7 +134,7 @@ IMPORTANCE_FALLBACK = "Why did the ones you picked matter more to you?"
 #: keel-cloud 270 FR-1: Frequency's rung is against on these two; its second stem on `never` after a yes.
 FREQUENCY_AGAINST = ("about_half", "now_and_then")
 #: keel-cloud 270 FR-2: at most two whys an interview (`MAX_FOLLOW_UPS`).
-MAX_FOLLOW_UPS = 2
+MAX_FOLLOW_UPS = 3
 #: The three PROBLEM rungs (keel-cloud 269 FR-5: Current solution gone).
 PREVALENCE, FREQUENCY, IMPORTANCE = "problem.prevalence", "problem.frequency", "problem.importance"
 CURRENT_SOLUTION = "problem.current_solution_satisfaction"
@@ -447,7 +447,7 @@ def card_no_path(passages: list[dict]) -> list[str]:
 
 
 #: keel-web 258 FR-5 (`CARD_MAX_FOLLOW_UPS`): two follow-ups a call, as on the orb and the face (188's one is gone).
-CARD_MAX_FOLLOW_UPS = 2
+CARD_MAX_FOLLOW_UPS = 3
 #: keel-web 258 FR-5 (`ChoiceRows` `badge="digit"`): Frequency's five bubbles on the card carry the digits their keys
 #: hold; every other question's bubbles stay lettered.
 FREQUENCY_DIGITS = ("1", "2", "3", "4", "5")
@@ -837,10 +837,11 @@ def ways_faults(overview: dict, standings: dict, *, stories: int, founder_way: s
     group is labelled by it; nothing of it on `insights[]`."""
     faults = []
     ways = (overview or {}).get("ways")
-    if stories < 2:
-        return [{"ways": "served under two stories"}] if ways else []
+    # keel-cloud 323 (contract 119): the ways are served from ONE story told (two until 118)
+    if stories < 1:
+        return [{"ways": "served with no story told"}] if ways else []
     if not ways:
-        return [{"ways": "absent with two or more stories"}]
+        return [{"ways": "absent with a story told"}]
     if ways.get("state") != "GROUPED":
         faults.append({"state": ways.get("state"), "read": ways.get("read")})
     groups = ways.get("groups") or []

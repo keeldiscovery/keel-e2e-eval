@@ -82,3 +82,44 @@ Founder `told-182-005058`, project `f1817c33-8347-430f-8586-7472d582ea6f`; repor
 billed short at its declared size?*. The told card's lag after each answer (seconds from the 201 to the card counting
 the stranger, read every second; then to settled): Reinforce 11.5 / 11.5, New limitation 8.1 / 10.4, New cost 9.1 /
 9.1, New way 11.4 / 11.4, General answer 3.5 / 8.0, Follow-up 8.0 / 8.0. The last run allowed (no re-run after it).
+
+## The night of 2026-12-06: staging `51f3052` (keel-cloud b47ea559, 334 + 335, contract 125; keel-web 5474675e, 336)
+
+### Job 1 -- run 5 (22:34-22:41 ET, 378 s; founder `told-182-033428`, project `a1673996-e228-4077-acab-8e27cdce8295`)
+
+Reinforce, New limitation, New cost, General answer, Follow-up PASS; New way FAIL on one check, the Frequency question,
+and the link's Frequency check FAIL on the same: served *How often do you have a shipment leave the dock without going
+through the dimensioning station?* -- the writer named a limitation (328 F5 allows it), not the billing the founder's
+acceptance names. Not loosened. The story ask's first sentence read *Think of your last a shift when freight crosses
+the dock faster than anyone can measure it.* (a grammar defect; the four-part check passes). Lags: counted 4.8-9.3 s.
+Report `report-staging-51f3052.md`.
+
+### Job 2 -- the Insights topics (FR-8), on run 5's project (22:41-22:42 ET)
+
+Two cards with topics after the six (Frequency: Teresa's why; Importance: Angela's), every topic holding every rule;
+the join stranger JOINED (*Shippers put the wrong size on paperwork*, the same sentence, 1 -> 2, no topic added); the
+new stranger made *Empty trailers not spotted at the doors* (count 1) and the first topic kept its name and sentence.
+No Prevalence card: nobody said No. `insights-staging-51f3052.md`.
+
+### Job 3 -- the mirrors owed to tonight's changes
+
+- The fake THEMES grouper at screen contract 27 (`interviewer_fake.themes`): every pile a topic (no cap), `what`
+  *Their answers name the {word}.*, `placed: []`, ON_THEIR_OWN only for answers with no first noun (empty `what`);
+  `THEMES_MAX` gone; `themes_with_junk` and `vectors_script.themes_entries` carry `what`. `report_marks`: no cap on the
+  topics, a quote may sit in two. `test_report_marks`: held to the export where the checkout is at 334 (the local
+  keel-cloud-docs master `7ee02347` is before it: skipped by name); the two runtime-resolution tests skip by name where
+  keel-runtime's ScriptedExecutor still answers `{label, answerIds}` (its mirror of 334 is owed in keel-runtime).
+- keel-web 336's Insights ids read by `vectors_screens.Answers.insights` beside the old (`insights-card`, the topics
+  `insights-topic[data-source]` with name / count / what / quotes, `insights-count`, `-more-needed`, `-raw`,
+  `-no-reason`, `-nothing`); the removed classes and ids read empty there. NOT re-cut: the marks that read the old
+  structure (`report_marks`' Insights D-rules over `themes` / `count_line` / `capped`, `corpus_scenario`'s insights
+  screens, `three_views_strangers.founder_page_on_screen`) -- a spec of its own on the founder's word; they fail truly
+  on a 336 page until then.
+- The cap of three (keel-cloud 327, keel-web 327) and one story enough (323): `three_surfaces.MAX_FOLLOW_UPS`,
+  `CARD_MAX_FOLLOW_UPS`, `interviewer_fake`, `interviewer_screens`, `interviewer_marks` 2 -> 3; `ways_faults` from one
+  story; `solution_surfaces.SOLUTION_ROSTER`'s three-No person owed all three; the pinned tests re-cut (075, 161, 164,
+  166, 176, the IM23 seeds now four asked); 176's cloud-constant test skips by name on a checkout before 327.
+- `make unit` (22:46-23:02 ET): the base `7072374` (archived, the same siblings) **143 failed, 6485 passed, 192
+  skipped**; the branch **142 failed, 6480 passed, 198 skipped** -- 0 new; one base failure gone
+  (`test_the_themes_fake_is_held_to_keel_clouds_cases`, now a named skip on the pre-334 checkout); six named skips added
+  (the export before 334, keel-runtime's resolver before its 334 mirror, the cloud constant before 327).

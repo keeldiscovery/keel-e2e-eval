@@ -400,7 +400,7 @@ def test_the_corpus_is_read_through_272():
 def test_the_roster_owes_a_why_after_every_no_two_at_most():
     assert [p["owed"] for p in sol.SOLUTION_ROSTER] == [list(sol.owed(p["picks"])[0]) for p in sol.SOLUTION_ROSTER]
     assert [p["capped"] for p in sol.SOLUTION_ROSTER] == [list(sol.owed(p["picks"])[1]) for p in sol.SOLUTION_ROSTER]
-    assert sol.SOLUTION_ROSTER[0]["owed"] == [] and sol.SOLUTION_ROSTER[-1]["capped"] == [sol.ADOPTION_FRICTION]
+    assert sol.SOLUTION_ROSTER[0]["owed"] == [] and sol.SOLUTION_ROSTER[-1]["capped"] == []  # keel-cloud 327: three Nos, three whys
     assert {tuple(p["owed"]) for p in sol.SOLUTION_ROSTER[1:4]} == {(k,) for k in sol.SOLUTION_DIMENSIONS}
     body = sol.response_for(sol.SOLUTION_ROSTER[-1], _interview(), fmt="TEXT",
                             whys=[{"dimension": sol.COMPATIBILITY}, {"dimension": sol.RELATIVE_ADVANTAGE}])

@@ -666,9 +666,12 @@ SEEDED = [
     ("IM23", ["follow_up", "text", 4, "screens", 0, "kicker"], "About that"),              # v11: the retired spot's words
     ("IM23", ["follow_up", "text", 0, "routes", 2, "sent"], {"answers": []}),              # the first rung not `asked`
     ("IM23", ["follow_up", "text", 0, "routes"],
-     lambda r: r + [{"status": 204, "sent": {"answers": [], "asked": [IMP, CUR]}}]),      # a call once two were asked
+     lambda r: r + [{"status": 204, "sent": {"answers": [], "asked": [IMP, CUR, RA, "solution.adoption_friction"]}}]),
+     # a call once four were asked (keel-cloud 327: the cap is three)
     ("IM23", ["follow_up", "text", 0],
-     lambda t: _text_walk("Tom", [(IMP, IMP), (CUR, CUR), (RA, RA)], {IMP: "a", CUR: "b", RA: "c"})),  # three asked
+     lambda t: _text_walk("Tom", [(IMP, IMP), (CUR, CUR), (RA, RA), ("solution.adoption_friction",
+                                                                     "solution.adoption_friction")],
+                          {IMP: "a", CUR: "b", RA: "c", "solution.adoption_friction": "d"})),  # four asked (cap 3)
     ("IM23", ["follow_up", "ai", "walk", "windows", 1, "clip"], str(uuid.uuid4())),       # another rung's clip played
     ("IM23", ["follow_up", "ai", "walk", "follow_ups", 0, "windows", 1, "kicker"], "One last thing"),
     ("IM23", ["follow_up", "ai", "asked", 2, "body", "text"], "You said it."),            # the second ask's text

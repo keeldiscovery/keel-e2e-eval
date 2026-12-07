@@ -779,7 +779,7 @@ def test_the_solution_studys_people_answer_yes_or_no_in_their_recorded_words():
     assert by["Ben"]["picks"] == {c: "no", r: "no", a: "no"} and by["Ben"]["why"] == "It would not fit our week."
     assert by["Cy"]["remapped"] == [{"dimension": r, "recorded": None, "sent": "no"}]
     assert by["Di"]["gate"] is False and by["Ed"]["screener"] == "no"
-    assert fs.owed_whys(by["Ben"]) == [c, r] and fs.owed_whys(by["Di"]) == [] and fs.owed_whys(by["Ana"]) == []
+    assert fs.owed_whys(by["Ben"]) == [c, r, "solution.adoption_friction"] and fs.owed_whys(by["Di"]) == [] and fs.owed_whys(by["Ana"]) == []
     assert fs.solution_watched(plans) == "Ben"
     assert fs.solution_walk_plan(by["Ben"]) == {"who": "Ben", "screener": "yes", "gate": True,
                                                 "picks": by["Ben"]["picks"], "why": "It would not fit our week."}

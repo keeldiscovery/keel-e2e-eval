@@ -5350,8 +5350,19 @@ class Answers:
                 except Exception:  # noqa: BLE001 - a fold already open is read as it stands
                     pass
             boxes, own_lines = [], []
-            for box in view.locator("section.rp-ibox").all():
+            # keel-web 336 (keel-cloud 334, contract 125): a card is `insights-card[data-dim,data-status,data-state,
+            # data-body]`; the topics `insights-topic[data-source]` (`insights-topic-name`, `-count`, `-what`, the quotes
+            # `insights-quote` under `insights-words`); `insights-count`, `insights-more-needed`, `insights-raw`,
+            # `insights-no-reason`, `insights-nothing`. The classes and ids it removed (`.rp-themes*`, `.rp-concern`,
+            # `.rp-frame`, `insights-count-line`, `insights-capped`, ...) read empty there; spec 182 reads both
+            for box in view.locator("section.rp-ibox, [data-testid=insights-card]").all():
                 text = _words(box)
+                topics = [{"source": t.get_attribute("data-source"),
+                           "name": _tc(t.get_by_test_id("insights-topic-name")) or None,
+                           "count": _tc(t.get_by_test_id("insights-topic-count")) or None,
+                           "what": _tc(t.get_by_test_id("insights-topic-what")) or None,
+                           "quotes": [_tc(q) for q in t.get_by_test_id("insights-quote").all()]}
+                          for t in box.get_by_test_id("insights-topic").all()]
 
                 def picks_of(scope):
                     out = []
@@ -5399,14 +5410,24 @@ class Answers:
                     # keel-web 106 FR-4: a GUESSED person's words, drawn apart at the box's foot under their own line
                     "guessed": [_tc(q) for q in box.get_by_test_id("insights-guessed").locator(".rp-quote").all()],
                     "guessed_head": _tc(box.locator(".rp-guessed__head")) or None,
-                    "picks": picks_of(box)})
+                    "picks": picks_of(box),
+                    # keel-web 336: the card's body, its one count, the topics and the lines around them
+                    "body": box.get_attribute("data-body"), "topics": topics,
+                    "count": _tc(box.get_by_test_id("insights-count")) or None,
+                    "more_needed": _tc(box.get_by_test_id("insights-more-needed")) or None,
+                    "raw_336": [_tc(q) for q in box.get_by_test_id("insights-raw").locator(
+                        "[data-testid=insights-quote]").all()],
+                    "no_reason": _tc(box.get_by_test_id("insights-no-reason")) or None,
+                    "nothing": _tc(box.get_by_test_id("insights-nothing")) or None})
             not_asked = [{"key": li.get_attribute("data-dim"), "text": _tc(li)}
                          for li in view.locator("[data-testid=insights-not-asked] li[data-dim]").all()]
             text = _words(view)
             h.capture_text("stage_screen", text)
             h.add_screenshot(self._b.screenshot("report-insights"))
             return {"boxes": boxes, "empty": _tc(view.locator(".rp-inone")) or None, "not_asked": not_asked,
-                    "quotes": [_tc(q) for q in view.locator(".rp-quote, .rp-opt").all()], "own_lines": own_lines,
+                    "quotes": [_tc(q) for q in view.locator(".rp-quote, .rp-opt, [data-testid=insights-quote]").all()],
+                    "own_lines": own_lines,
+                    "nothing": _tc(view.get_by_test_id("insights-nothing")) or None,
                     "text": text}
 
     def pilot(self, project_id: str) -> dict:

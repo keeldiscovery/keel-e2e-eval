@@ -517,7 +517,7 @@ GO_BACK = "go back"
 #: where-word, the text link's kicker (124's *About that* and 076's *One last thing* are gone).
 FOLLOW_UP_KICKER = "One more thing"
 #: keel-web 124 (keel-cloud 142, `MAX_FOLLOW_UPS`): at most two follow-ups an interview, a skipped one counted.
-MAX_FOLLOW_UPS = 2
+MAX_FOLLOW_UPS = 3
 FOLLOW_UP_NOTE = "In your own words. A sentence or two is plenty."
 FOLLOW_UP_SKIP = "Skip this one"
 FOLLOW_UP_HINT = "The only extra question."

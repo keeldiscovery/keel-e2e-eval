@@ -186,7 +186,7 @@ GAP_OPTION_MS = 2_000
 #: keel-web 076 / keel-cloud 103's words and numbers, restated where the marks read them. keel-web 126 FR-5 (spec 075
 #: FR-5): the one kicker, on the spot and at the end; keel-cloud 142's cap.
 FOLLOW_UP_KICKER = "One more thing"
-MAX_FOLLOW_UPS = 2
+MAX_FOLLOW_UPS = 3
 LAST_QUESTION = "Last question"
 #: keel-web 082: the recorded path's silence on a free-text window (`SILENCE_FREE_MS`; options are 2.0 s).
 SILENCE_FREE_MS = 4_000

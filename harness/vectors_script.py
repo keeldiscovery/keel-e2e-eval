@@ -4691,7 +4691,8 @@ def themes_entries(entry, follow_ups) -> list[dict]:
             for i in pile["answerIds"]:
                 if texts[int(i)] not in said:
                     said.append(texts[int(i)])
-            themes.append({"label": pile["label"], "answers": said})
+            # keel-cloud 334 (screen contract 27): each pile's sentence rides with it (empty on the fixed groups)
+            themes.append({"label": pile["label"], "what": pile.get("what", ""), "answers": said})
         out.append({"dimension": key, "outcome": "COMPLETED", "result": {"themes": themes}})
     out.append({"outcome": "COMPLETED", "result": {"themes": []}})
     return out

@@ -1301,7 +1301,7 @@ FOLLOW_UP_KICKER = "One more thing"
 #: re-rendered once each, at no charge (144 FR-2); no clip composed since says it.
 RETIRED_LEAD_IN = "One last thing."
 #: Spec 075 (keel-cloud 142 `MAX_FOLLOW_UPS`, keel-web 124): at most two follow-ups an interview, a skipped one counted.
-MAX_FOLLOW_UPS = 2
+MAX_FOLLOW_UPS = 3
 #: Buyer and payer's fixed answers and the one that supports when "Nobody else" is tested (`Compare.BUYER_DECIDED_ALONE`)
 #: -- with a named role tested the registry's `supports`: since keel-cloud 145 FR-2 (spec 076 FR-2) direction-aware,
 #: `had_to_agree` and `decided_alone` both (the two *someone else* answers count against).
@@ -2104,8 +2104,9 @@ def normal(text: str) -> str:
 # stop-word list, C3 Compatibility's and S03 Importance's cases) so this copy is held to it word for word
 # (`tests/test_report_marks.py`). The eval predicts the Insights view from the people's follow-up answers with it.
 
-#: `FakeThemes.MAX`: at most three themes, as the real job.
-THEMES_MAX = 3
+#: keel-cloud 334 (screen contract 27): no cap -- every pile is a topic, one answer enough (`FakeThemes.MAX` is gone; the
+#: export carries `what` instead of `max`). `THEMES_WHAT` is each topic's sentence with its word filled in.
+THEMES_WHAT = "Their answers name the %s."
 #: `FakeThemes.STOP_WORDS`, the words a first noun is never (cloud-docs `9a033fe`; held to the export's list).
 THEMES_STOP_WORDS = frozenset((
     "a", "about", "all", "also", "always", "am", "an", "and", "another", "any", "anything", "are", "as", "at", "be",
@@ -2146,10 +2147,12 @@ ON_THEIR_OWN = "ON_THEIR_OWN"
 
 
 def themes(answers, name: str = "") -> dict:
-    """`FakeThemes.themes(name, answers)`: `answers` is `[{id, text}]` in the job's order; the result is
-    `{themes: [{label, answerIds}]}` -- piles by first noun, by size descending, ties by first appearance, the first
-    three; since keel-cloud 119 every other answer, in the order handed, in one last `ON_THEIR_OWN` group, so every
-    answer is in exactly one group."""
+    """`FakeThemes.themes(name, answers)` at screen contract 27 (keel-cloud 334): `answers` is `[{id, text}]` in the
+    job's order; the result is `{placed: [], themes: [{label, what, answerIds}]}` -- piles by first noun, by size
+    descending, ties by first appearance, EVERY pile a topic (no cap, one answer enough), labelled with its word, its
+    `what` `THEMES_WHAT` with the word filled in; every answer with no such word, in the order handed, in one last
+    `ON_THEIR_OWN` group with an empty `what` -- so every answer is in exactly one group. Nothing is placed on topics
+    already made (the fake is handed none)."""
     name_words = frozenset(_theme_words(name))
     piles: dict[str, list[str]] = {}
     for answer in answers or []:
@@ -2157,12 +2160,12 @@ def themes(answers, name: str = "") -> dict:
         if noun is not None:
             piles.setdefault(noun, []).append(answer.get("id"))
     ordered_piles = sorted(piles.items(), key=lambda pile: -len(pile[1]))  # stable: first pile first on a tie
-    out = [{"label": label, "answerIds": list(ids)} for label, ids in ordered_piles[:THEMES_MAX]]
+    out = [{"label": label, "what": THEMES_WHAT % label, "answerIds": list(ids)} for label, ids in ordered_piles]
     grouped = {i for t in out for i in t["answerIds"]}
     leftovers = [a.get("id") for a in answers or [] if a.get("id") not in grouped]
     if leftovers:
-        out.append({"label": ON_THEIR_OWN, "answerIds": leftovers})
-    return {"themes": out}
+        out.append({"label": ON_THEIR_OWN, "what": "", "answerIds": leftovers})
+    return {"placed": [], "themes": out}
 
 
 #: keel-cloud 145 FR-6 (`Insight.NOT_ABOUT_THIS`, themes.md): the fixed group for an answer that is junk, abuse or has
@@ -2182,8 +2185,8 @@ def themes_with_junk(answers, name: str = "") -> dict:
     rest = [a for a in answers or [] if a.get("text") not in NOT_ABOUT_THIS_TEXTS]
     out = themes(rest, name)["themes"] if rest else []
     if junk:
-        out.append({"label": NOT_ABOUT_THIS, "answerIds": [a.get("id") for a in junk]})
-    return {"themes": out}
+        out.append({"label": NOT_ABOUT_THIS, "what": "", "answerIds": [a.get("id") for a in junk]})
+    return {"placed": [], "themes": out}
 
 
 def not_about_this_line(n: int) -> str:

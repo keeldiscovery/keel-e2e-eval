@@ -343,7 +343,7 @@ SOLUTION_ROSTER = (
                                                          ADOPTION_FRICTION: "no"},
      "owed": [ADOPTION_FRICTION], "capped": []},
     {"who": "three Nos", "picks": {COMPATIBILITY: "no", RELATIVE_ADVANTAGE: "no", ADOPTION_FRICTION: "no"},
-     "owed": [COMPATIBILITY, RELATIVE_ADVANTAGE], "capped": [ADOPTION_FRICTION]},
+     "owed": [COMPATIBILITY, RELATIVE_ADVANTAGE, ADOPTION_FRICTION], "capped": []},   # keel-cloud 327: three
 )
 #: What each person says to a why (any words; the fake transcriber hears them as said).
 WHY_SAID = {COMPATIBILITY: "We would have to change how the whole team signs off first.",

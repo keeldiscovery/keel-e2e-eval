@@ -329,7 +329,7 @@ def test_the_script_groups_the_junk_not_about_this(corpus):
     assert vs.follow_up_line(countly, aisha, {"dimension": rung}) == "Meow, you are a fool."
     entries = vs.themes_entries(countly, vs.walked_follow_ups(countly, people))
     current = next(e for e in entries if e.get("dimension") == rung)
-    assert current["result"]["themes"][-1] == {"label": fake.NOT_ABOUT_THIS, "answers": ["Meow, you are a fool."]}
+    assert current["result"]["themes"][-1] == {"label": fake.NOT_ABOUT_THIS, "what": "", "answers": ["Meow, you are a fool."]}
     # nowhere else, and not on the scope journeys' copies
     assert all(fake.NOT_ABOUT_THIS not in [t["label"] for t in (e.get("result") or {}).get("themes") or []]
                for e in entries if e.get("dimension") != rung)

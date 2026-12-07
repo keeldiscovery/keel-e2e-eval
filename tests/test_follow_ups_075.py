@@ -71,8 +71,10 @@ def test_the_route_passes_over_what_was_asked():
 def test_each_follow_up_is_asked_right_after_its_item_and_two_at_most():
     picks = [_pick(IMP, "rival_1", "rival_2"), _pick(CUR, "outcome_1"), _pick(COMPAT, "no"), _pick(RA, "no_difference")]
     plan = fake.asks(picks, FOUNDER, B2B_ORDER, b2b=True)
-    assert plan == [{"dimension": IMP, "also": False, "on": IMP}, {"dimension": CUR, "also": False, "on": CUR}]
-    assert len(plan) == fake.MAX_FOLLOW_UPS == ivs.MAX_FOLLOW_UPS == marks.MAX_FOLLOW_UPS == 2
+    # keel-cloud 327: three whys an interview (two until contract 121) -- the third owed rung is asked too
+    assert plan == [{"dimension": IMP, "also": False, "on": IMP}, {"dimension": CUR, "also": False, "on": CUR},
+                    {"dimension": "solution.compatibility", "also": False, "on": "solution.compatibility"}]
+    assert len(plan) == fake.MAX_FOLLOW_UPS == ivs.MAX_FOLLOW_UPS == marks.MAX_FOLLOW_UPS == 3  # keel-cloud 327 / keel-web 327
 
 
 def test_an_answer_owing_none_asks_nothing_and_a_later_one_is_asked_on_its_own_item():
@@ -105,7 +107,7 @@ def test_only_a_rung_the_link_walks_calls_and_none_after_a_skip_counts_less():
     # spec 118 re-pin (keel-cloud 182 FR-3): on a list with no time *a long time* is Purchase friction's answer against
     picks = [_pick(BUYER, "someone_else_decided"), _pick(FRICTION, "yes_long"), _pick(COMMIT, "no")]
     plan = fake.asks(picks, FOUNDER, order, "COMMERCIAL_B2B", b2b=True)
-    assert [a["dimension"] for a in plan] == [BUYER, FRICTION]
+    assert [a["dimension"] for a in plan] == [BUYER, FRICTION, "commercial.commitment"]   # keel-cloud 327: three
     # where the served rungs are fewer, an item that is none asks nothing; the end's call still walks the ladder
     assert fake.asks(picks, FOUNDER, order, "COMMERCIAL_B2B", b2b=True, rungs=[COMMIT]) == [
         {"dimension": BUYER, "also": False, "on": None}]
@@ -119,7 +121,8 @@ def test_the_plan_composes_each_question_and_where_it_hangs():
     plan = vs.follow_up_plan(entry, talia.picks, vs.LINK_PRIMARY, interview, "tok")
     # spec 161 (keel-cloud 269 FR-5): Current solution is not asked -- the second why is the next rung she is against
     # on, Compatibility (keel-cloud 129 FR-3's said-as-it-reads wording of Current solution retired with it)
-    assert [(a["dimension"], a["on"]) for a in plan] == [(IMP, IMP), ("solution.compatibility", "solution.compatibility")]
+    assert [(a["dimension"], a["on"]) for a in plan] == [(IMP, IMP), ("solution.compatibility", "solution.compatibility"),
+                                                         ("solution.relative_advantage", "solution.relative_advantage")]
     assert CUR not in [a["dimension"] for a in plan]
     # the first rung's call held past the beat: every later call returns that earlier rung, so nothing more is asked on
     # the spot and the end asks it
