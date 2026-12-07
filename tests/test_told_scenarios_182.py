@@ -279,7 +279,7 @@ def test_make_target_names_the_walker_and_it_is_never_collected():
 def test_backtest_card_reader_reads_326s_ids():
     from evals import backtest
     assert "dimension-under" in backtest.CARD_JS and "card-founder-mark" in backtest.CARD_JS
-    assert "[data-testid=dimension-count]" in backtest.STAGE_JS
+    assert 'count: t(either("dimension-count"' in backtest.STAGE_JS
 
 
 def test_the_founders_seven_beats_after_319():

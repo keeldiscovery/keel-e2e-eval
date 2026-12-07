@@ -834,7 +834,7 @@ STAGE_JS = """() => {
       name: one(".dimrow__name", row), belief: one(".dimrow__belief", row),
       status: t(either("dimension-verdict", "span.status", row)),
       // spec 182 (keel-web 326): the head's ONE count; `dimension-verdict` is drawn only under an opened, callable card
-      count: t(row.querySelector("[data-testid=dimension-count]")) || null,
+      count: t(either("dimension-count", "span.status .sub", row)) || null,
       opens: row.hasAttribute("data-opens") ? row.getAttribute("data-opens") === "true"
           : !!row.querySelector("button.dimrow__head"),
       open: row.getAttribute("data-open") === "true"}));
