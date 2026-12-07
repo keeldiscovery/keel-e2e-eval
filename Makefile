@@ -5,7 +5,7 @@ PLAYWRIGHT := $(VENV)/bin/playwright
 
 .PHONY: up down eval eval-live eval-all report venv unit instruction-eval instruction-screen acceptance oidc-image \
         matrix-check keels-ai sample backtest gallery noise-check copilot-bench copilot-prototype read-screens read-table \
-        quality-walk quality-advise quality-accept quality-due remote e2e-157 e2e-176 e2e-182 follow-ups-judge \
+        quality-walk quality-advise quality-accept quality-due remote e2e-157 e2e-176 e2e-182 e2e-339 follow-ups-judge \
         film-walk film-leg read-films read-film-table film-advise story-reads topics
 
 # Idempotent: safe to depend on from every other target. Re-run costs a few seconds once the
@@ -68,6 +68,18 @@ e2e-176: venv
 #   make e2e-182 PROFILE=remote
 e2e-182: venv
 	KEEL_EVAL_PROFILE=$(if $(PROFILE),$(PROFILE),eval) $(PY) -m pytest evals/e2e_182_told_scenarios.py -q -s -p no:cacheprovider
+
+# make e2e-339 (keel-cloud 339 / keel-web 337, keel-cloud 338): THE PRICE WIZARD AND THE SIGN-OFF CHECK on the real model
+# -- three money studies of the Transload story (a fee with $10,000 up front in the cost's unit; $40 a month per camera,
+# the comparing number asked; one price paid once), each under its own founder on Keel's door: the wizard walked on the
+# wire step by step (each POST timed), saved, locked, the wait for the questions to leave WRITING timed, the stored
+# sign-off read against code's composed form, the Overview's priceWords. PAID (Keel's own AI on the twin: three stories,
+# three films, the money readings, three sign-off checks); it writes three founders, three problems and three locked
+# money studies (nothing deleted, no link answered): PROFILE=remote with the gate pair in the shell. Writes
+# runs/339/<stamp>/report.md.
+#   make e2e-339 PROFILE=remote
+e2e-339: venv
+	KEEL_EVAL_PROFILE=$(if $(PROFILE),$(PROFILE),eval) $(PY) -m pytest evals/e2e_339_price_wizard.py -q -s -p no:cacheprovider
 
 # make follow-ups-judge (spec 177 FR-3; keel-cloud 293 FR-6): the judge of every follow-up heard. A scripted walk on the
 # local stack (the fake interviewer, the fake voice; Keel's door stood in around each lock) puts a person against on
