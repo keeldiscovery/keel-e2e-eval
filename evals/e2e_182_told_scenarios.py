@@ -168,11 +168,13 @@ def answer_one(run, project_id: str, stranger, link: dict, own, tasks, before: d
     return walk, got, waited
 
 
-def settled_insights(run, project_id: str) -> tuple[dict, float]:
-    """The standings once no Insights card is GROUPING (keel-cloud 334: 10-30 s a dimension), or at the time out."""
+def settled_insights(run, project_id: str, quote: str | None = None) -> tuple[dict, float]:
+    """The standings once no Insights card is GROUPING (keel-cloud 334: 10-30 s a dimension) and, given a stranger's
+    words, once they are in a topic of the Importance card (`insight_topics.placed`), or at the time out."""
     def read():
         standings = run.get(f"/v2/projects/{project_id}/standings") or {}
-        return not itp.grouping(standings), standings
+        done = not itp.grouping(standings) and (quote is None or itp.placed(standings, tsc.PROBLEM_IMPORTANCE, quote))
+        return done, standings
     return _poll(read, timeout_s=itp.GROUPING_WAIT_S, every_s=3.0)
 
 
@@ -191,7 +193,7 @@ def insights_leg(run, project_id: str, bundle: Path) -> dict:
         card_before = itp.importance(run.get(f"/v2/projects/{project_id}/standings") or {})
         walk, got, waited_told = answer_one(run, project_id, stranger, link, own, tasks, before)
         before = tsc.snapshot(*got)
-        standings, waited = settled_insights(run, project_id)
+        standings, waited = settled_insights(run, project_id, stranger.whys[tsc.PROBLEM_IMPORTANCE])
         card_after = itp.importance(standings)
         verdict = judge(card_before, card_after, stranger.whys[tsc.PROBLEM_IMPORTANCE])
         out[stranger.key] = {"status": walk["status"], "whys": [w.get("dimension") for w in walk["whys"]],

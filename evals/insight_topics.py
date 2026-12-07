@@ -69,6 +69,16 @@ def grouping(standings: dict | None) -> list[str]:
     return [i.get("dimension") for i in insights_of(standings) if i.get("state") == "GROUPING"]
 
 
+def placed(standings: dict | None, dimension: str, quote: str) -> bool:
+    """keel-cloud 334 FR-2a: while a new answer is read the card serves its topics as they stand (state GROUPED), so
+    the reading of one answer is done only once its words are in a topic of the card -- or the card fell to RAW.
+    Staging `ba63585` (2026-12-06 23:5x ET) served the new stranger's card GROUPED without them for seconds."""
+    card = next((i for i in insights_of(standings) if i.get("dimension") == dimension), {})
+    if card.get("state") == "RAW":
+        return True
+    return any(p.get("text") == quote for t in card.get("notWorking") or [] for p in t.get("people") or [])
+
+
 def topic_record(t: dict) -> dict:
     return {"name": t.get("name"), "what": t.get("what"), "count": t.get("count"), "of": t.get("of"),
             "source": t.get("source"),

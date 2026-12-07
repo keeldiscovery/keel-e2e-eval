@@ -89,3 +89,13 @@ def test_the_report_quotes_every_topic_verbatim():
     out = {"after_six": {"waited_s": 12, "grouping": [], "cards": [_card(topic())]}}
     text = itp.report_markdown(out)
     assert "*Wrong sizes on the paperwork*" in text and SAID in text and "holds every rule" in text
+
+
+def test_placed_waits_for_the_strangers_words_in_a_topic():
+    quote = itp.NEW.whys[tsc.PROBLEM_IMPORTANCE]
+    before = {"insights": [{"dimension": tsc.PROBLEM_IMPORTANCE, "state": "GROUPED", "notWorking": [topic()]}]}
+    assert not itp.placed(before, tsc.PROBLEM_IMPORTANCE, quote)
+    new = topic(name="Empty trailers", people=[{"name": "Priya", "text": quote, "side": "AGAINST"}])
+    after = {"insights": [{"dimension": tsc.PROBLEM_IMPORTANCE, "state": "GROUPED", "notWorking": [topic(), new]}]}
+    assert itp.placed(after, tsc.PROBLEM_IMPORTANCE, quote)
+    assert itp.placed({"insights": [{"dimension": tsc.PROBLEM_IMPORTANCE, "state": "RAW"}]}, tsc.PROBLEM_IMPORTANCE, quote)
