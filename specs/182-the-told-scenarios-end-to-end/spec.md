@@ -83,6 +83,19 @@ trailer space given away.
 - **FR-7 Unit.** `make unit` green against the base: the new rules held without a stack
   (`tests/test_told_scenarios_182.py`), 0 new failures.
 
+- **FR-8 The Insights topics (amendment, 2026-12-06 night; keel-cloud 334, contract 125).** After the six, the
+  Insights wire (`GET standings` `insights[]`) read once no card is GROUPING (up to 180 s); per dimension its status,
+  state and every topic of `notWorking` (`name`, `what`, `count`, `of`, `source`, the people's quotes), judged
+  (`evals/insight_topics.topic_faults`): the name 1 to 8 words, no digit, not a sentence, sharing a word with its
+  quotes; `what` ONE sentence ending in a full stop, at most 25 words, no advice or word to the founder (334 W3's list),
+  no number its people did not say, sharing a word with its quotes; every topic has people, every person AGAINST.
+  Then two more strangers on new links, both *None of these* on Importance: Luis Ortega (*"Getting the shippers to
+  write the real size on the bill of lading in the first place, so we're not stuck chasing corrections."*) must JOIN the
+  follow-up stranger's topic (the same name and sentence, count + 1, no topic added); Priya Natarajan (*"Getting the
+  yard driver to spot the empty trailers at the right doors before the shift starts, instead of hunting for them all
+  night."*) must make a NEW topic of one while every earlier topic keeps its exact name and sentence (334 FR-2a). Part
+  of `make e2e-182`; `KEEL_182_PROJECT` + `KEEL_182_FOUNDER` run it alone on a study already walked.
+
 ## Running it
 
 `make up PROFILE=remote && make e2e-182 PROFILE=remote` with `KEEL_REMOTE_WEB_URL` and the gate pair in the shell

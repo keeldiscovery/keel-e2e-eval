@@ -27,6 +27,9 @@ from pathlib import Path
 import pytest
 import yaml
 
+import os
+
+from evals import insight_topics as itp
 from evals import told_scenarios as tsc
 from harness import film_frames as ff
 from harness import film_strangers as fs
@@ -146,6 +149,68 @@ def read_link(run, url: str, *, timeout_s: float = 120) -> dict:
     raise AssertionError(f"the link's interview could not be read in {READ_TRIES} tries: {last}")
 
 
+def answer_one(run, project_id: str, stranger, link: dict, own, tasks, before: dict) -> tuple[dict, tuple, float]:
+    """One stranger on their link, as the six are walked: read, answered typed with their whys, then the founder's
+    results read until settled (the told card counting them). Returns (the walk, the results read, seconds waited)."""
+    from evals import three_views_strangers as tvs                         # noqa: PLC0415
+    token = tvs.token_of(link["url"])
+    interview = read_link(run, link["url"])
+    answers = tsc.answers_for(stranger, interview, own_label=own, other_tasks=tasks)
+    whys = walk_whys(run, token, answers, tsc.item_of(interview, tsc.PROBLEM_FREQUENCY).get("itemId"))
+    body = tsc.response_body(stranger, answers, whys)
+    status, refused = tvs.stranger_call(run, "POST", f"/v2/i/{token}/interview/response", body)
+    walk = {"stranger": stranger.key, "status": status, "refused": refused, "whys": whys, "sent": body}
+
+    def read():
+        got = read_results(run, project_id, link.get("invitationId"))
+        return (status != 201 or not tsc.settled(*got, before)), got
+    got, waited = _poll(read, timeout_s=SETTLE_WAIT_S, every_s=1.0)
+    return walk, got, waited
+
+
+def settled_insights(run, project_id: str) -> tuple[dict, float]:
+    """The standings once no Insights card is GROUPING (keel-cloud 334: 10-30 s a dimension), or at the time out."""
+    def read():
+        standings = run.get(f"/v2/projects/{project_id}/standings") or {}
+        return not itp.grouping(standings), standings
+    return _poll(read, timeout_s=itp.GROUPING_WAIT_S, every_s=3.0)
+
+
+def insights_leg(run, project_id: str, bundle: Path) -> dict:
+    """Spec 182 amendment (keel-cloud 334): the Insights topics after the six, judged; then two more strangers on the
+    Importance card -- one whose reason is an existing topic's (JOIN), one whose reason is new (NEW)."""
+    from evals import three_views_strangers as tvs                         # noqa: PLC0415
+    out: dict = {}
+    standings, waited = settled_insights(run, project_id)
+    out["after_six"] = {"waited_s": waited, "grouping": itp.grouping(standings), "cards": itp.cards(standings)}
+    out["faults"] = {c["dimension"]: itp.card_faults(c) for c in out["after_six"]["cards"] if itp.card_faults(c)}
+    own, tasks, _ = tvs.owner_row_and_tasks(run, project_id)
+    links = tvs.make_links(run, project_id, [itp.JOIN.name, itp.NEW.name])
+    before = tsc.snapshot(*read_results(run, project_id, None))
+    for stranger, link, judge in ((itp.JOIN, links[0], itp.judge_join), (itp.NEW, links[1], itp.judge_new)):
+        card_before = itp.importance(run.get(f"/v2/projects/{project_id}/standings") or {})
+        walk, got, waited_told = answer_one(run, project_id, stranger, link, own, tasks, before)
+        before = tsc.snapshot(*got)
+        standings, waited = settled_insights(run, project_id)
+        card_after = itp.importance(standings)
+        verdict = judge(card_before, card_after, stranger.whys[tsc.PROBLEM_IMPORTANCE])
+        out[stranger.key] = {"status": walk["status"], "whys": [w.get("dimension") for w in walk["whys"]],
+                             "told_waited_s": waited_told, "insights_waited_s": waited,
+                             "before": card_before, "after": card_after, "passed": verdict.passed,
+                             "checks": [{"what": w, "ok": ok, "served": sv} for w, ok, sv in verdict.checks]}
+        out[f"{stranger.key}_faults"] = itp.card_faults(card_after)
+    (bundle / "insights.json").write_text(json.dumps(out, indent=1, default=str, ensure_ascii=False), encoding="utf-8")
+    (bundle / "insights.md").write_text(itp.report_markdown(out), encoding="utf-8")
+    return out
+
+
+def insights_passed(out: dict) -> list[str]:
+    failed = [f"Insights topic faults on {d}: {f}" for d, f in (out.get("faults") or {}).items()]
+    failed += [f"{k}: " + "; ".join(c["what"] for c in out[k]["checks"] if not c["ok"])
+               for k in ("join", "new") if k in out and not out[k]["passed"]]
+    return failed
+
+
 def read_results(run, project_id: str, invitation: str | None) -> tuple[dict, dict, dict]:
     standings = run.get(f"/v2/projects/{project_id}/standings") or {}
     overview = run.get(f"/v2/projects/{project_id}/overview") or {}
@@ -154,6 +219,8 @@ def read_results(run, project_id: str, invitation: str | None) -> tuple[dict, di
 
 
 def test_e2e_182_told_scenarios(stack, browser):
+    if ON_PROJECT:
+        pytest.skip("KEEL_182_PROJECT set: the Insights leg alone on that project")
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     bundle = RUNS_DIR / "182" / stamp
     bundle.mkdir(parents=True, exist_ok=False)
@@ -255,6 +322,7 @@ def test_e2e_182_told_scenarios(stack, browser):
                 verdict.error = f"{type(stopped).__name__}: {str(stopped)[:600]}"
             verdicts.append(verdict)
             print(f"spec 182: {stranger.scenario}: {'PASS' if verdict.passed else 'FAIL'}")
+        insights = insights_leg(run, project_id, bundle)
         me = run.get("/v2/me") or {}
         meta["credits_after"] = me.get("creditsAvailable")
     finally:
@@ -265,4 +333,35 @@ def test_e2e_182_told_scenarios(stack, browser):
         print(f"\nreport: {bundle / 'report.md'}")
         context.close()
     failed = [v.scenario for v in verdicts if not v.passed] + [c.what for c in link_checks if not c.ok]
+    failed += insights_passed(insights)
     assert len(verdicts) == len(tsc.STRANGERS) and not failed, failed
+
+
+#: The Insights leg alone on a study already walked (its founder signs in again): `KEEL_182_PROJECT` and
+#: `KEEL_182_FOUNDER` (the stub identity's id). Used on 2026-12-06 for run 5's project, walked before the leg was built.
+ON_PROJECT = (os.environ.get("KEEL_182_PROJECT") or "").strip()
+ON_FOUNDER = (os.environ.get("KEEL_182_FOUNDER") or "").strip()
+
+
+def test_e2e_182_insights_on_a_walked_project(stack, browser):
+    if not (ON_PROJECT and ON_FOUNDER):
+        pytest.skip("KEEL_182_PROJECT / KEEL_182_FOUNDER not set: the leg runs inside the whole walk")
+    from stack.auth import StubFounder                                     # noqa: PLC0415
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    bundle = RUNS_DIR / "182" / f"{stamp}-insights"
+    bundle.mkdir(parents=True, exist_ok=False)
+    recorder = Recorder(bundle)
+    context = browser.new_context()
+    try:
+        page = context.new_page()
+        page.set_default_navigation_timeout(90_000)
+        founder = StubFounder(id=ON_FOUNDER, sub=f"cell-{ON_FOUNDER}", email=f"{ON_FOUNDER}@{PAID_DOMAIN}",
+                              name=ON_FOUNDER)
+        Auth(page, recorder, stack.web_base_url).sign_in(founder)
+        run = fs.FilmRun(stack=stack, browser=browser, recorder=recorder, context=context, page=page, stamp="ins")
+        out = insights_leg(run, ON_PROJECT, bundle)
+        print(f"\ninsights: {bundle / 'insights.md'}")
+    finally:
+        context.close()
+    failed = insights_passed(out)
+    assert not failed, failed
