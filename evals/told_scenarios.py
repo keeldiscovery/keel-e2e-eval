@@ -330,10 +330,20 @@ def empty_snapshot() -> dict:
     return snapshot({}, {}, {})
 
 
-def settled(standings: dict | None, overview: dict | None, detail: dict | None) -> list[str]:
+def settled(standings: dict | None, overview: dict | None, detail: dict | None, before: dict | None = None) -> list[str]:
     """What is still being read, by name (empty once settled): the stranger's anchoring and boxes, the ways, the
-    topics' candidates, an Insights line grouping."""
+    topics' candidates, an Insights line grouping -- and, given the snapshot `before` this stranger, the told card not
+    yet counting them (one more teller for an anchored story, one more guess for a guessed one). The run on staging
+    `1841d52` (2026-12-07 00:4x UTC) read the new-pain stranger's boxes on their record 6.5 s after the answer while the
+    told card had not added them yet: they landed on the next stranger's snapshot."""
     waiting = []
+    told_now = told_of(standings)
+    if before is not None and (detail or {}).get("interview"):
+        anchoring = ((detail or {}).get("interview") or {}).get("anchoring")
+        if anchoring == "ANCHORED" and int(told_now.get("tellers") or 0) <= int(before.get("tellers") or 0):
+            waiting.append("the told card not yet counting this teller")
+        if anchoring == "GUESSED" and int(told_now.get("guessed") or 0) <= int(before.get("guessed") or 0):
+            waiting.append("the told card not yet counting this guess")
     interview = (detail or {}).get("interview") or {}
     if not interview:
         waiting.append("the response not on the detail yet")

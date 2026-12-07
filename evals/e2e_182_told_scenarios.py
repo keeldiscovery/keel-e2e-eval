@@ -234,10 +234,10 @@ def test_e2e_182_told_scenarios(stack, browser):
 
                 def read():
                     got = read_results(run, project_id, invitation)
-                    return (status != 201 or not tsc.settled(*got)), got
+                    return (status != 201 or not tsc.settled(*got, before)), got
                 got, waited = _poll(read, timeout_s=SETTLE_WAIT_S)
                 after = tsc.snapshot(*got)
-                snapshots.append({"after": stranger.key, "waited_s": waited, "still": tsc.settled(*got), **after})
+                snapshots.append({"after": stranger.key, "waited_s": waited, "still": tsc.settled(*got, before), **after})
                 verdict = tsc.judge(stranger, before, after, walk)
                 before = after
             except Exception as stopped:  # noqa: BLE001 - one stranger's stop is that scenario's error; the rest walk

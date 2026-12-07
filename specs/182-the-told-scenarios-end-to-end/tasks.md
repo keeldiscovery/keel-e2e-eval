@@ -62,3 +62,15 @@ Pushed after every commit.
   the_back_tests_own_flag`) pass on the branch and alone, untouched by it (an order dependence, not this spec's).
   The first branch run named one new failure, `test_mirror_follows_117::test_the_leg_reads_154s_ids_and_falls_back_to_
   the_classes`: the stage row's new count read by its id alone; it falls back to the class now, as the card's does.
+
+## Run 3 on staging `1841d52` (the coordinator's word; 19:41-19:48 ET, 464 s)
+
+keel-cloud 333 deleted the fixed film line: after the film the stranger is served the project's stored Frequency
+question. Founder `told-182-004104`, project `496cb9a7-529b-4eca-a5c7-89ddd47616c4`; report
+`report-staging-1841d52.md`. The link: the story ask PASS (as run 2), **the Frequency question PASS** -- served *How
+often do you have a shipment go out billed short at the declared size?* (run 2's finding 1 closed by 333). Reinforce,
+New limitation, General answer, Follow-up PASS; New way PASS on every check but *one more teller* (served 2); New cost
+FAIL on *one more teller* (served 0) and *a new pain row* (served none) -- the HARNESS read too early: the boxes were on
+the stranger's record before the told card counted them, and the pain row (count 1, *hours on the phone, credit issued
+for whole*) and the teller landed on the next snapshot. Fixed after the run (`settled(..., before)`: the told card must
+count the stranger -- one more teller, or one more guess); not re-run.

@@ -287,3 +287,16 @@ def test_the_founders_seven_beats_after_319():
     assert "bill of lading" in tsc.FOUNDER_BEATS[3] and "forklift" in tsc.FOUNDER_BEATS[4]
     assert "billed short" in tsc.FOUNDER_BEATS[5]
     assert tsc.next_beat({"next": 5}) == "5" and tsc.next_beat({"next": "check"}) == "check" and tsc.next_beat(None) == ""
+
+
+def test_settled_waits_for_the_told_card_to_count_the_stranger():
+    """Staging 1841d52: the boxes were on the record before the told card counted the teller."""
+    before = snap(told(tellers=2))
+    standings = {"facts": {"problem": {"told": told(tellers=2)}}}
+    detail = {"interview": {"anchoring": "ANCHORED"}, "experience": exp()}
+    assert "the told card not yet counting this teller" in tsc.settled(standings, {}, detail, before)
+    assert tsc.settled({"facts": {"problem": {"told": told(tellers=3)}}}, {}, detail, before) == []
+    guess = {"interview": {"anchoring": "GUESSED"}, "experience": None}
+    assert "the told card not yet counting this guess" in tsc.settled(standings, {}, guess, before)
+    assert tsc.settled({"facts": {"problem": {"told": told(tellers=2, guessed=1)}}}, {}, guess, before) == []
+    assert tsc.settled(standings, {}, detail) == []          # without `before`, as before
