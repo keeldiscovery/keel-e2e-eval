@@ -13,11 +13,14 @@ Pushed after every commit.
 - [x] T3 FR-6 the registry's `plain_name`, keel-web 326's ids in the back-test's readers (`6a27c3d`).
 - [x] T4 the live run on staging `1a4808c`, the report below (`2574ab7`, `b051ccf`).
 - [x] T5 FR-7 `make unit`, this file closed.
-- [ ] T6 FR-9 (keel-cloud 340): `price_wizard` -- the three create bodies, the lineage faults, the idea's name; the
+- [x] T6 FR-9 (keel-cloud 340): `price_wizard` -- the two create bodies, the lineage faults, the idea's name; the
   composed sign-off takes the served name (no `OFFER` default); their tests.
-- [ ] T7 FR-9: `e2e_339_price_wizard.one_study` -- problem, window, solution told and agreed (`IdeaWire`,
-  `entry_idea_beats`), the money study on the solution; the docstring and the Makefile's words.
-- [ ] T8 FR-9: `make unit` against the base `e887127` (142 failed / 6499 passed / 198 skipped), 0 new.
+- [x] T7 FR-9: `e2e_339_price_wizard.one_study` -- problem, window, solution told and agreed (`agree_a_solution`:
+  `IdeaWire`, `entry_idea_beats`), the money study on the solution; the docstring and the Makefile's words. A fake
+  wire (a bakery's synthetic entry) holds the solution's request order and the 422 of the old start.
+- [x] T8 FR-9: `make unit` against the base `e887127` (142 failed / 6499 passed / 198 skipped): the branch **142
+  failed, 6505 passed, 198 skipped** -- 0 new, the six new tests passing. The live run (`make e2e-339 PROFILE=remote`)
+  is NOT run by the builder (the gate pair is the coordinator's): owed.
 
 ## The live runs (staging `1a4808c`, `PROFILE=remote`, the gate pair from the keychain, never printed)
 

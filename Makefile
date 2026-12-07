@@ -71,11 +71,13 @@ e2e-182: venv
 
 # make e2e-339 (keel-cloud 339 / keel-web 337, keel-cloud 338): THE PRICE WIZARD AND THE SIGN-OFF CHECK on the real model
 # -- three money studies of the Transload story (a fee with $10,000 up front in the cost's unit; $40 a month per camera,
-# the comparing number asked; one price paid once), each under its own founder on Keel's door: the wizard walked on the
-# wire step by step (each POST timed), saved, locked, the wait for the questions to leave WRITING timed, the stored
-# sign-off read against code's composed form, the Overview's priceWords. PAID (Keel's own AI on the twin: three stories,
-# three films, the money readings, three sign-off checks); it writes three founders, three problems and three locked
-# money studies (nothing deleted, no link answered): PROFILE=remote with the gate pair in the shell. Writes
+# the comparing number asked; one price paid once), each under its own founder on Keel's door and each started the one
+# way keel-cloud 340 allows (spec 182 FR-9: the problem, a solution on it told and agreed, the money study on the
+# solution): the wizard walked on the wire step by step (each POST timed), saved, locked, the wait for the questions to
+# leave WRITING timed, the stored sign-off read against code's composed form, the Overview's priceWords. PAID (Keel's own
+# AI on the twin: three stories, three ideas, six films, the money readings, three sign-off checks); it writes three
+# founders, three problems, three agreed (unlocked) solutions and three locked money studies (nothing deleted, no link
+# answered): PROFILE=remote with the gate pair in the shell. Writes
 # runs/339/<stamp>/report.md.
 #   make e2e-339 PROFILE=remote
 e2e-339: venv

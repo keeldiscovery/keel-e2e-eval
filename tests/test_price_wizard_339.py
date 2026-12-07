@@ -95,25 +95,26 @@ def test_one_amount_never_a_range():
 
 def test_the_composed_sign_off_is_the_clouds():
     # keel-cloud 339 FR-8's two forms, on these studies' prices
-    assert pw.composed_sign_off(pw.STUDIES[0].told, "the terminal manager") == (
+    assert pw.composed_sign_off(pw.STUDIES[0].told, "the terminal manager", name="Transload") == (
         "Transload would be about $1,000 per terminal a month, plus about $10,000 up front. Could you sign off on "
         "that yourself, or would the terminal manager have to agree?")
-    assert pw.composed_sign_off(pw.STUDIES[1].told, "the terminal manager") == (
+    assert pw.composed_sign_off(pw.STUDIES[1].told, "the terminal manager", name="Transload") == (
         "Could you sign off on about $40 per camera a month yourself, or would the terminal manager have to agree?")
-    assert pw.composed_sign_off(pw.STUDIES[2].told, "Terminal manager") == (
+    assert pw.composed_sign_off(pw.STUDIES[2].told, "Terminal manager", name="Transload") == (
         "Could you sign off on about $12,000 per terminal yourself, or would the terminal manager have to agree?")
     # past the cap the fee gives way to the name (spec 128's ladder)
-    assert pw.composed_sign_off(pw.STUDIES[1].told, "the regional vice president of operations") == (
+    assert pw.composed_sign_off(pw.STUDIES[1].told, "the regional vice president of operations",
+                                 name="Transload") == (
         "Could you sign off on Transload yourself, or would the regional vice president of operations have to agree?")
     assert pw.composed_sign_off({"way": "FEE", "amount": 1000, "period": "day", "unit": "terminal", "upfront": True,
-                                 "upfrontAmount": 1000}, "the terminal manager") == (
+                                 "upfrontAmount": 1000}, "the terminal manager", name="Transload") == (
         "Transload would be about $1,000 per terminal a day, plus about $1,000 up front. Could you sign off on that "
         "yourself, or would the terminal manager have to agree?")   # keel-cloud 339 FR-8's own example
 
 
 def test_the_verdict_and_the_spoken_rules():
     told = pw.STUDIES[0].told
-    composed = pw.composed_sign_off(told, "the terminal manager")
+    composed = pw.composed_sign_off(told, "the terminal manager", name="Transload")
     assert pw.sign_off_verdict(composed, composed) == "composed"
     assert pw.sign_off_verdict(composed.replace("Transload would be", "Transload costs"), composed) == "corrected"
     assert pw.sign_off_verdict(None, composed) == "missing"
@@ -125,3 +126,105 @@ def test_the_verdict_and_the_spoken_rules():
     twice = "Could you sign off on about about $40 per camera a month yourself, or would the terminal manager have to agree?"
     whats = {f["what"] for f in pw.sign_off_faults(twice, pw.STUDIES[1].told, "the terminal manager")}
     assert "'about about'" in whats and "a sentence past 20 words" in whats
+
+
+# ------------------------------------------------------------------------------------------------ the chain (340)
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def test_the_money_study_is_made_on_a_solution_never_by_name():
+    # spec 182 FR-9 (keel-cloud 340 FR-1, FR-2): the solution names the problem, the money study names the solution
+    assert pw.solution_create("bakery solution", "p-1") == {
+        "name": "bakery solution", "scope": "SOLUTION", "parentProjectId": "p-1", "market": {"country": "US"}}
+    assert pw.money_create("bakery money", "s-1") == {
+        "name": "bakery money", "scope": "COMMERCIAL", "parentProjectId": "s-1", "market": {"country": "US"}}
+    for body in (pw.solution_create("a", "p"), pw.money_create("b", "s")):
+        assert "offerName" not in body
+    assert not hasattr(pw, "OFFER")
+
+
+def test_the_walk_sends_no_name_only_start():
+    # one path: the walk builds both creates from the chain's bodies and never names an offer
+    walk = (REPO / "evals" / "e2e_339_price_wizard.py").read_text(encoding="utf-8")
+    pure = (REPO / "evals" / "price_wizard.py").read_text(encoding="utf-8")
+    assert '"offerName"' not in walk and '"offerName"' not in pure
+    assert "pw.solution_create(" in walk and "pw.money_create(" in walk
+    assert walk.index("pw.solution_create(") < walk.index("wire.confirm()") < walk.index("pw.money_create(")
+
+
+def test_the_lineage_is_held_to_the_chain():
+    assert pw.lineage_faults({"problemProjectId": "p", "solutionProjectId": None}, problem="p") == []
+    assert pw.lineage_faults({"problemProjectId": "p", "solutionProjectId": "s"}, problem="p", solution="s") == []
+    # a money study that reads like the old name-only start: the problem named, no solution
+    old = pw.lineage_faults({"problemProjectId": "p", "solutionProjectId": None}, problem="p", solution="s")
+    assert [f["what"] for f in old] == ["the lineage does not name the solution"]
+    assert {f["what"] for f in pw.lineage_faults(None, problem="p", solution="s")} == {
+        "the lineage does not name the problem", "the lineage does not name the solution"}
+
+
+def test_the_idea_name_is_the_corridors():
+    # VectorCorridor.ideaName: the mechanism's short name, else the idea's lines' name
+    assert pw.idea_name({"shortName": "Crumbcount", "name": "Crumbcount for bakeries"}) == "Crumbcount"
+    assert pw.idea_name({"shortName": "  ", "name": "Crumbcount"}) == "Crumbcount"
+    assert pw.idea_name({"shortName": None, "name": None, "what": None}) is None
+    assert pw.idea_name(None) is None
+
+
+def test_the_sign_off_is_composed_with_the_served_name():
+    told = {"way": "FEE", "amount": 300, "period": "month", "unit": "bakery", "upfront": True, "upfrontAmount": 500}
+    assert pw.composed_sign_off(told, "the head baker", name="Crumbcount") == (
+        "Crumbcount would be about $300 per bakery a month, plus about $500 up front. Could you sign off on that "
+        "yourself, or would the head baker have to agree?")
+    with pytest.raises(TypeError):
+        pw.composed_sign_off(told, "the head baker")          # no default name: the served one, always
+
+
+#: A bakery's entry, in the back-test's shape (synthetic; no back-test file is read here).
+BAKERY = {"id": "90-crumbcount", "title": "Crumbcount - the end-of-day count for a bakery",
+          "solution_mechanism": {"actor": "The bakery", "trigger": "the shop closes",
+                                 "mechanism": "counts what is left on the shelves with a phone",
+                                 "output": "tomorrow's bake list", "short_name": "end-of-day count"},
+          "statements": {"solution": "Crumbcount counts what is left at closing and writes tomorrow's bake list."}}
+BAKERY_STORY = {"limits": ["The count is done by hand"], "cost": "loaves thrown away every night"}
+
+
+class FakeRun:
+    """The founder's signed-in call, answered as keel-cloud 340 does: a SOLUTION on the problem is 201, every idea
+    write 200 (each beat closed), idea/confirm 200; a COMMERCIAL start is 201 only on the agreed solution."""
+
+    def __init__(self):
+        self.sent: list[tuple[str, str, dict | None]] = []
+        self.agreed: set[str] = set()
+
+    def call(self, method, path, body=None):
+        self.sent.append((method, path, body))
+        if path == "/v2/projects" and body["scope"] == "SOLUTION":
+            return 201, {"projectId": "s-1", "lineage": {"problemProjectId": body["parentProjectId"],
+                                                         "solutionProjectId": None}}
+        if path == "/v2/projects" and body["scope"] == "COMMERCIAL":
+            if body.get("parentProjectId") not in self.agreed or "offerName" in body:
+                return 422, {"code": "NEEDS_SOLUTION_PROJECT", "rule": "lineage"}
+            return 201, {"projectId": "m-1", "lineage": {"problemProjectId": "p-1", "solutionProjectId": "s-1"}}
+        if path.endswith("/idea/confirm"):
+            self.agreed.add(path.split("/")[3])
+            return 200, {"build": {"state": "pending"}}
+        return 200, {"done": True, "next": "check"}
+
+
+def test_the_solution_is_agreed_with_nothing_more_and_the_money_study_starts_on_it():
+    from evals.e2e_339_price_wizard import agree_a_solution
+    run = FakeRun()
+    out = agree_a_solution(run, BAKERY, BAKERY_STORY, "p-1", "339 solution bakery")
+    assert out["id"] == "s-1" and out["confirm"] == 200 and out["brand"]["name"] == "Crumbcount"
+    assert [(m, p) for m, p, _ in run.sent] == [
+        ("POST", "/v2/projects"), ("POST", "/v2/projects/s-1/story/confirm"), ("PUT", "/v2/projects/s-1/idea/brand"),
+        ("PUT", "/v2/projects/s-1/idea/turns/1"), ("PUT", "/v2/projects/s-1/idea/turns/2"),
+        ("PUT", "/v2/projects/s-1/idea/turns/3"), ("PUT", "/v2/projects/s-1/idea/turns/4"),
+        ("POST", "/v2/projects/s-1/idea/confirm")]          # no build waited for, no pilot, no lock
+    assert run.sent[0][2] == pw.solution_create("339 solution bakery", "p-1")
+    status, created = run.call("POST", "/v2/projects", pw.money_create("339 money bakery", out["id"]))
+    assert status == 201 and pw.lineage_faults(created["lineage"], problem="p-1", solution="s-1") == []
+    # the old start, refused as keel-cloud 340 refuses it
+    assert run.call("POST", "/v2/projects", {"name": "x", "scope": "COMMERCIAL", "parentProjectId": "p-1",
+                                             "offerName": "Crumbcount"})[0] == 422

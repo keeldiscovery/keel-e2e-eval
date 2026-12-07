@@ -1,8 +1,9 @@
 """keel-cloud 339 / keel-web 337 (the price card as a wizard) and keel-cloud 338 (the sign-off read before it is asked):
-the pure half of `evals/e2e_339_price_wizard.py` -- the three money studies' plans, the walk of the wizard by its served
-steps, the checks on what it served (one amount, never a range; the comparing number exactly where 339 FR-3 puts it), the
-sign-off as code composes it (`ItemFrames.buyerPayerAtPrice`, to tell a composed sentence from one the 338 check mended)
-and keel-web 337's test ids (the eval's mirror of the card; spec 332's `price-told` ids are gone).
+the pure half of `evals/e2e_339_price_wizard.py` -- the three money studies' plans, the chain each is started on
+(keel-cloud 340: a problem, a solution on it, the money study on the solution; spec 182 FR-9), the walk of the wizard by
+its served steps, the checks on what it served (one amount, never a range; the comparing number exactly where 339 FR-3
+puts it), the sign-off as code composes it (`ItemFrames.buyerPayerAtPrice`, to tell a composed sentence from one the 338
+check mended) and keel-web 337's test ids (the eval's mirror of the card; spec 332's `price-told` ids are gone).
 
 No stack, no model, no network: `tests/test_price_wizard_339.py` holds it.
 """
@@ -66,8 +67,6 @@ class Study:
 #: story says the cost in words only (*billed short ... gives up the trailer space*), so the founder types the number.
 COST = {"mode": "MONEY", "low": 3000, "high": 3000, "period": "month", "measure": "$", "unit": "terminal"}
 COST_UNIT = "terminal"
-#: The offer's name (a money study with only a name, keel-cloud 263 FR-10).
-OFFER = "Transload"
 #: Who decides (the persona) and who else would have to agree (Buyer and payer, read by keel-cloud 288's roles read).
 DECIDER_TITLE = "Operations director"
 WHO_SAYS_YES = "The operations director signs off, but the terminal manager would have to agree too."
@@ -91,6 +90,44 @@ STUDIES: tuple[Study, ...] = (
           finish="They pay about $12,000 once, per terminal.",
           parts=("WAY", "AMOUNT", "UNIT")),
 )
+
+
+# ------------------------------------------------------------------------------------------------ the chain (340)
+
+MARKET = {"country": "US"}
+
+
+def solution_create(name: str, problem_id: str) -> dict:
+    """`POST /v2/projects` for the solution: scope SOLUTION on the problem (keel-cloud 260 FR-1, 271)."""
+    return {"name": name, "scope": "SOLUTION", "parentProjectId": problem_id, "market": dict(MARKET)}
+
+
+def money_create(name: str, solution_id: str) -> dict:
+    """`POST /v2/projects` for the money study: scope COMMERCIAL on an agreed solution project (keel-cloud 261 FR-1,
+    340 FR-1). No `offerName`: the name-only start is gone (340 FR-2, contract 127)."""
+    return {"name": name, "scope": "COMMERCIAL", "parentProjectId": solution_id, "market": dict(MARKET)}
+
+
+def lineage_faults(lineage: dict | None, *, problem: str, solution: str | None = None) -> list[dict]:
+    """The lineage a create answers (`ProjectCreated.lineage`), held to the chain: a solution names its problem; a money
+    study names its solution and that solution's problem."""
+    got = lineage or {}
+    faults = []
+    if got.get("problemProjectId") != problem:
+        faults.append({"what": "the lineage does not name the problem", "lineage": got, "problem": problem})
+    if solution is not None and got.get("solutionProjectId") != solution:
+        faults.append({"what": "the lineage does not name the solution", "lineage": got, "solution": solution})
+    return faults
+
+
+def idea_name(view: dict | None) -> str | None:
+    """The idea's name as the money study reads it (`GET idea`), by keel-cloud's `VectorCorridor.ideaName`: the
+    mechanism's short name where it holds one, else the idea's lines' name. None where neither is there."""
+    for key in ("shortName", "name"):
+        value = str((view or {}).get(key) or "").strip()
+        if value:
+            return value
+    return None
 
 
 def held_after(study: Study, steps: list[dict]) -> dict:
@@ -195,11 +232,12 @@ def the_role(role: str | None) -> str:
     return "the " + (r[0].lower() + r[1:] if not re.match(r"^[A-Z]{2}", r) else r)
 
 
-def composed_sign_off(told: dict, role: str | None, *, name: str = OFFER, cost_unit: str = COST_UNIT,
+def composed_sign_off(told: dict, role: str | None, *, name: str, cost_unit: str = COST_UNIT,
                       symbol: str = "$") -> str:
     """The sign-off as code composes it at the lock (keel-cloud `ItemFrames.buyerPayerAtPrice` with spec 339's
     `PriceTold.words` and spec 128's `priceAsked`), for the three ways these studies take: a fee with something up
-    front (two sentences), a fee alone (one), one price (spec 128's words, *, once* dropped)."""
+    front (two sentences), a fee alone (one), one price (spec 128's words, *, once* dropped). `name` is the idea's name
+    the money study serves (`idea_name`, from its solution: keel-cloud 340)."""
     who = the_role(role)
     way = told.get("way")
     if way == "FEE":
