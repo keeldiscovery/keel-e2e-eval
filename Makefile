@@ -6,7 +6,7 @@ PLAYWRIGHT := $(VENV)/bin/playwright
 .PHONY: up down eval eval-live eval-all report venv unit instruction-eval instruction-screen acceptance oidc-image \
         matrix-check keels-ai sample backtest gallery noise-check copilot-bench copilot-prototype read-screens read-table \
         quality-walk quality-advise quality-accept quality-due remote e2e-157 e2e-176 e2e-182 e2e-339 follow-ups-judge \
-        film-walk film-leg read-films read-film-table film-advise story-reads topics
+        film-walk film-leg read-films read-film-table film-advise story-reads topics story-rules
 
 # Idempotent: safe to depend on from every other target. Re-run costs a few seconds once the
 # venv already exists (pip/playwright no-op when nothing changed).
@@ -420,6 +420,24 @@ story-reads: venv
 topics: venv
 	PYTHONPATH=. $(PY) -m evals.topics $(if $(DRY),--dry-run,) $(if $(K),--k "$(K)",) $(if $(N),--n $(N),) \
 	  $(if $(LEG),--leg "$(LEG)",) $(if $(CLOUD),--cloud "$(CLOUD)",) $(if $(MAX_USD),--max-usd $(MAX_USD),)
+
+# make story-rules (PAID: 16 cases x N=3 -- 57 EXPERIENCE_READ reads on Sonnet 5.5 at medium and 48 INTERPRET calls on
+# Haiku 5.5 at medium through the Anthropic API, 105 calls, about $1.50-2.50 at list; spec 183, keel-cloud 349) -- the
+# founder's Transload board (fixtures/story-rules/) and sixteen dock supervisors' answers to the story question, each
+# read by the cloud's REAL EXPERIENCE_READ request (the seam evals/tools/story_rules/StoryRulesSeam.java, compiled
+# against the sibling's build/classes/java/main), planned as 349 plans (harness/story_plan_349.py, held to the cloud's
+# own StoryFollowUps.plan), a second round where the way alone was asked, INTERPRET on the words told, the guess; every
+# run held to the case and the rules. CLOUD=<path> the keel-cloud checkout with 349 (contract 133+; else
+# $$KEEL_CLOUD_DIR, else stack.toml's). K=<case id>, N= runs (3), DRY=1 builds and prints every request and calls
+# nothing. The sheet: runs/<stamp>-story-rules/story-rules.md (pass rate per case; a failing run's differing fields and
+# questions). The key:
+#
+#   KEEL_ANTHROPIC_API_KEY=$$(security find-generic-password -s keel-anthropic-api-key -w) make story-rules CLOUD=../wt/keel-cloud-349-build
+#
+# inline from the keychain, never echoed, never written. One run is the spec's acceptance.
+story-rules: venv
+	PYTHONPATH=. $(PY) -m evals.story_rules $(if $(DRY),--dry-run,) $(if $(K),--k "$(K)",) $(if $(N),--n $(N),) \
+	  $(if $(CLOUD),--cloud "$(CLOUD)",)
 
 # make read-film-table (FREE): quality/FILM-TABLE.md and quality/cycles/<yyyymmdd>-<cloud7>-film.md -- one row an
 # entry (F1..F8, film_pct, flagged, founder_pct, §A, §B, the dollars), the bar ([film] film_bar_pct), the weak

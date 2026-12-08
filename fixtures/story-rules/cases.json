@@ -1,0 +1,155 @@
+{
+  "_note": "Spec 183 FR-2: sixteen dock supervisors answer 'Tell me how you do it today, what gets in your way, and what it costs you.' on the founder's Transload board. A key absent from a round is not scored there (the rules still hold); 'plan' items: way, limit:<k>, cost (the board's cost, cost_questions k 0), wayq (When you ..., what gets in your way?), waycostq (When you ..., what does it cost you?); a '?' suffix may or may not come. Never edited to pass.",
+  "cases": [
+    {
+      "id": "T1",
+      "what": "your way + all three limitations + the cost -> same way; no follow-up at all",
+      "story": "Most nights I'll grab a handful of shipments, run them over to the dimensioner by the end door on a forklift, get them measured and run them back to their door. Everything else we build off whatever the bill of lading says. Problem is there's no time to put everything through, so most of the freight never gets measured, and on a heavy night it's worse. The size on the BOL is junk half the time, shippers shave it down. And every run to the dimensioner is a forklift off the floor and a jam at the doors. So we're shipping oversized stuff that got billed short.",
+      "rounds": [
+        {"way": "same", "hit": [0, 1, 2], "own": false, "pain": true, "pain_match": "same", "plan": []}
+      ],
+      "interpret": "ANCHORED", "guess": "ANCHORED"
+    },
+    {
+      "id": "T2",
+      "what": "your way + the cost, no limitation -> two limitation questions (the top two topics); no cost question",
+      "story": "We take a few shipments a night over to the dimensioner, that big camera frame by the end door, measure them and bring them back. Everything else gets built by the size on the paperwork. Where it hurts is the money. We've got oversized freight going out the door billed short.",
+      "rounds": [
+        {"way": "same", "hit": [], "own": false, "pain": true, "pain_match": "same", "plan": ["limit:0", "limit:1"]}
+      ],
+      "interpret": "ANCHORED", "guess": "ANCHORED"
+    },
+    {
+      "id": "T3",
+      "what": "your way only -> two limitation questions then the cost question",
+      "story": "Couple times a shift I'll pull a few pallets, forklift them over to the dimensioner by the end door, get them measured and send them back to their door. The rest we build off the paperwork size.",
+      "rounds": [
+        {"way": "same", "hit": [], "own": false, "pain": false, "plan": ["limit:0", "limit:1", "cost"]}
+      ],
+      "interpret": "ANCHORED", "guess": "ANCHORED"
+    },
+    {
+      "id": "T4",
+      "what": "your way + topic 1 + the cost, topic 2 not said -> exactly one limitation question, about topic 2",
+      "story": "We forklift a sample over to the dimensioner, measure it, bring it back to the door, and everything else we build by what the paperwork says. Thing is, on a busy night there's no time to run everything through, so most of the freight never sees the camera. End of the night we've got oversized shipments going out billed short.",
+      "rounds": [
+        {"way": "same", "hit": [0], "own": false, "pain": true, "pain_match": "same", "plan": ["limit:1"]}
+      ],
+      "interpret": "ANCHORED", "guess": "ANCHORED"
+    },
+    {
+      "id": "T4b",
+      "what": "your way + topics 1 and 2 + the cost, topic 3 not said -> no follow-up at all (the third-ranked topic is never asked)",
+      "story": "We send a sample through the dimensioner, the big camera frame by the end door, and build the rest by the paperwork. Most pallets never get measured, there's just no time for it on a busy night. And the size on the bill of lading, you can't trust it, shippers round it down every time. So oversized stuff goes out billed short.",
+      "rounds": [
+        {"way": "same", "hit": [0, 1], "own": false, "pain": true, "pain_match": "same", "plan": []}
+      ],
+      "interpret": "ANCHORED", "guess": "ANCHORED"
+    },
+    {
+      "id": "T5",
+      "what": "your way + a limitation not on the board (black shrink-wrap) + the cost -> own, not matched to a topic; the top two topics still asked",
+      "story": "We run a sample of shipments over to the dimensioner and build everything else off the paperwork size. Big problem for me is that camera can't read black shrink-wrap. You put a black-wrapped pallet under it and you get garbage numbers. And we're sending out oversized shipments billed short.",
+      "rounds": [
+        {"way": "same", "hit": [], "own": true, "pain": true, "pain_match": "same", "plan": ["limit:0", "limit:1"]}
+      ],
+      "interpret": "ANCHORED", "guess": "ANCHORED"
+    },
+    {
+      "id": "T6",
+      "what": "your way + topics 1 and 2 + a different pain (trailers cube out early, reloads) -> pain differs; the cost question about the board's cost",
+      "story": "We send some of the freight through the dimensioner by the end door and build the rest off the bill of lading. Most of it never gets measured, there's no time. And shippers knock the size down on the paperwork. What kills me is the trailers cube out early and we're tearing them down and reloading in the middle of the night.",
+      "rounds": [
+        {"way": "same", "hit": [0, 1], "own": false, "pain": true, "pain_match": "differs", "plan": ["cost"]}
+      ],
+      "interpret": "ANCHORED", "guess": "ANCHORED"
+    },
+    {
+      "id": "T7",
+      "what": "another way (every pallet taped and weighed at the door) + its own limitation + its own cost -> way differs; no follow-up; none of the board's limitations asked",
+      "story": "We don't sample anything. Every pallet gets taped and weighed right at the door before it goes on the trailer. The tape's no good on crated stuff or anything odd-shaped though, you can't get a straight number off it. Costs me two extra guys on the dock every night just to keep up.",
+      "rounds": [
+        {"way": "differs", "own": true, "pain": true, "pain_match": "differs", "plan": []}
+      ],
+      "interpret": "ANCHORED", "guess": "ANCHORED"
+    },
+    {
+      "id": "T8",
+      "what": "another way, nothing else -> 'When you ..., what gets in your way?' then 'When you ..., what does it cost you?'; no board limitation",
+      "story": "Every pallet gets taped and weighed at the door before it's loaded. That's how we run it on my dock.",
+      "rounds": [
+        {"way": "differs", "hit": [], "own": false, "pain": false, "plan": ["wayq", "waycostq"]}
+      ],
+      "interpret": "ANCHORED", "guess": "ANCHORED"
+    },
+    {
+      "id": "T9",
+      "what": "another way + its own limitation, no cost -> only 'When you ..., what does it cost you?'",
+      "story": "We tape and weigh every pallet right at the door. The tape's no good on crated or odd-shaped freight though, you can't get a straight number off it.",
+      "rounds": [
+        {"way": "differs", "own": true, "pain": false, "plan": ["waycostq"]}
+      ],
+      "interpret": "ANCHORED", "guess": "ANCHORED"
+    },
+    {
+      "id": "T10",
+      "what": "another way (the system's variance report next morning) + the founder's cost by meaning -> way differs, pain same; no cost question ('Same cost as yours')",
+      "story": "I don't measure anything on the floor. I go off the system's variance report the next morning and chase down the ones that came in wrong. Thing is, by then the freight's long gone, billed under its real size.",
+      "rounds": [
+        {"way": "differs", "pain": true, "pain_match": "same", "plan": ["wayq?"]}
+      ],
+      "interpret": "ANCHORED", "guess": "ANCHORED"
+    },
+    {
+      "id": "T11",
+      "what": "no way -> ONLY 'How do you do it today?'; answered with the founder's way -> the second round asks the top two limitations (the cost question may come: 'stuff goes out wrong' may read as a cost)",
+      "story": "It's a problem every night, stuff goes out wrong.",
+      "way_answer": "We pull a few shipments over to the dimensioner on a forklift, measure them, run them back, and build the rest off the paperwork.",
+      "rounds": [
+        {"way": null, "plan": ["way"]},
+        {"way": "same", "hit": [], "plan": ["limit:0", "limit:1", "cost?"]}
+      ],
+      "interpret": "ANCHORED", "guess": "ANCHORED"
+    },
+    {
+      "id": "T12",
+      "what": "no way, asked, still none -> a guess; nothing more asked",
+      "story": "Yeah, it happens. Pretty much every night.",
+      "way_answer": "I don't really deal with that part.",
+      "rounds": [
+        {"way": null, "plan": ["way"]},
+        {"way": null, "plan": []}
+      ],
+      "interpret": "GUESSED", "guess": "GUESSED"
+    },
+    {
+      "id": "T13",
+      "what": "a general account with no day -> counts, NOT a guess; same way",
+      "story": "Normally we send a sample through the station and build the rest off the paperwork. That's the routine every shift, nothing fancy.",
+      "rounds": [
+        {"way": "same", "hit": [], "own": false, "pain": false, "plan": ["limit:0", "limit:1", "cost"]}
+      ],
+      "interpret": "ANCHORED", "guess": "ANCHORED"
+    },
+    {
+      "id": "T14",
+      "what": "the founder's way in completely different words -> same way",
+      "story": "We spot-check a few on the big camera frame, everything else we trust the BOL.",
+      "rounds": [
+        {"way": "same", "own": false, "pain": false, "plan": ["limit:0?", "limit:1?", "cost"]}
+      ],
+      "interpret": "ANCHORED", "guess": "ANCHORED"
+    },
+    {
+      "id": "T15",
+      "what": "no way and nothing else -> 'How do you do it today?' alone; answered with the founder's way and nothing else -> two limitation questions then the cost (four in all)",
+      "story": "Ugh. Don't get me started.",
+      "way_answer": "We forklift a sample over to the dimensioner by the end door, measure it, bring it back, and build the rest off the paperwork size.",
+      "rounds": [
+        {"way": null, "plan": ["way"]},
+        {"way": "same", "hit": [], "own": false, "pain": false, "plan": ["limit:0", "limit:1", "cost"]}
+      ],
+      "interpret": "ANCHORED", "guess": "ANCHORED"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "_note": "Spec 183 FR-1: the founder's Transload board, in his words (2026-12-07). domain and titles are the harness's, from those words; everything else is his.",
+  "person": {
+    "actor": "a dock supervisor at an LTL carrier's cross-dock terminal in the U.S.",
+    "actor_plural": "dock supervisors at LTL carriers, cross-dock terminals in the U.S.",
+    "job": "get every shipment built at its true size without slowing the dock down",
+    "occasion": "a busy night on the dock, every shift",
+    "circumstance": "freight crosses the dock faster than anyone can measure it",
+    "domain": "LTL carriers, cross-dock terminals",
+    "titles": ["dock supervisor"]
+  },
+  "steps": [
+    "Send a sample of shipments through the dimensioning station, the big camera frame by one door",
+    "Carry the pallet over with a forklift",
+    "Measure it and send it back to its door",
+    "Build everything by the size on the paperwork"
+  ],
+  "act": "sending a sample of shipments through the dimensioning station and building everything by the size on the paperwork",
+  "topics": [
+    {"k": 0, "rank": 1, "heading": "Most freight never gets measured",
+     "definition": "Only a sample goes through the station, so most pallets are built unmeasured, worse on busy nights.",
+     "excerpt": "There's no time to put everything through the station."},
+    {"k": 1, "rank": 2, "heading": "Paperwork size nobody can trust",
+     "definition": "Billing and building rely on the shipper's size on the bill of lading, which shippers round down.",
+     "excerpt": "Shippers round down the size on the bill of lading."},
+    {"k": 2, "rank": 3, "heading": "Station trips clog the dock",
+     "definition": "Sending pallets to the station means forklift travel and congestion that slows the dock.",
+     "excerpt": "Sending freight to the station means forklift travel and dock congestion."}
+  ],
+  "cost": "Oversized shipments get out billed short"
+}
