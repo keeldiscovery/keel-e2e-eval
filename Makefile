@@ -422,7 +422,7 @@ topics: venv
 	  $(if $(LEG),--leg "$(LEG)",) $(if $(CLOUD),--cloud "$(CLOUD)",) $(if $(MAX_USD),--max-usd $(MAX_USD),)
 
 # make story-rules (PAID: 16 cases x N=3 -- 57 EXPERIENCE_READ reads on Sonnet 5.5 at medium and 48 INTERPRET calls on
-# Haiku 5.5 at medium through the Anthropic API, 105 calls, about $1.50-2.50 at list; spec 183, keel-cloud 349) -- the
+# Haiku 5.5 at medium through the Anthropic API, 105 calls, about $2-3 at list; spec 183, keel-cloud 349) -- the
 # founder's Transload board (fixtures/story-rules/) and sixteen dock supervisors' answers to the story question, each
 # read by the cloud's REAL EXPERIENCE_READ request (the seam evals/tools/story_rules/StoryRulesSeam.java, compiled
 # against the sibling's build/classes/java/main), planned as 349 plans (harness/story_plan_349.py, held to the cloud's

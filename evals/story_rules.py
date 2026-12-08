@@ -13,7 +13,7 @@ failing run the fields that differed and the questions composed.
 
 `DRY=1` builds and prints every request and calls nothing. The key is `KEEL_ANTHROPIC_API_KEY` or `ANTHROPIC_API_KEY`
 in the shell -- read into the header alone, never echoed, never written. Money: one run (16 cases x 3) is 105 calls,
-about $1.50-2.50 at list; nothing else here is paid.
+about $2-3 at list; nothing else here is paid.
 """
 
 from __future__ import annotations

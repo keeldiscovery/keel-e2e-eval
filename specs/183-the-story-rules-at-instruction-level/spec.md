@@ -105,7 +105,7 @@ through the two instructions that carry them, on the real model each is routed t
   runner and the report end to end on a fake reader; the refusals without a key. `make unit` with no new failure
   against the base (`e86f5fa`: 142 failed / 6,505 passed / 198 skipped).
 - **FR-8 Cost and who runs it.** NOT run by the builder. One run is 16 cases x 3 runs: 48 round-one reads, 9 round-two
-  reads (T11, T12, T15) on Sonnet 5.5 and 48 INTERPRET calls on Haiku 5.5 -- 105 calls, about $1.50-2.50 at list. The
+  reads (T11, T12, T15) on Sonnet 5.5 and 48 INTERPRET calls on Haiku 5.5 -- 105 calls, about $2-3 at list. The
   main session runs it once with the key inline (`KEEL_ANTHROPIC_API_KEY` or `ANTHROPIC_API_KEY`, as `make
   story-reads` and `make topics` take it) -- the founder asked for this test, which is the word for the run.
 
